@@ -1,0 +1,63 @@
+name: Build Desktop Pet Companion
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: live-canvas-pet-windows-x64.exe
+            bin_path: desktop-pet/src-tauri/target/release/live-canvas-pet.exe
+          - os: macos-latest
+            artifact: live-canvas-pet-macos-arm64
+            bin_path: desktop-pet/src-tauri/target/release/live-canvas-pet
+          - os: ubuntu-latest
+            artifact: live-canvas-pet-linux-x64
+            bin_path: desktop-pet/src-tauri/target/release/live-canvas-pet
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux WebKitGTK dependencies
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Setup Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-pet/src-tauri
+
+      - name: Build Tauri v2 desktop companion binary
+        working-directory: desktop-pet/src-tauri
+        run: cargo build --release
+
+      - name: Stage binary and SHA-256 checksum
+        shell: bash
+        run: |
+          mkdir -p dist-release
+          cp "${{ matrix.bin_path }}" "dist-release/${{ matrix.artifact }}"
+          (cd dist-release && sha256sum "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256")
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist-release/*

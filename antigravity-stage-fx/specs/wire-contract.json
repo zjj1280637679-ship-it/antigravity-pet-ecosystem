@@ -1,0 +1,525 @@
+{
+  "schemaVersion": "1.1.0",
+  "plugin": "stage-fx",
+  "port": 19520,
+  "shutdownEndpoint": "/api/shutdown",
+  "singleInstanceMutex": "Local\\AntigravityStageFxOverlay_Global",
+  "securityBaseline": {
+    "corsWildcard": false,
+    "originAllowlist": [
+      "127.0.0.1",
+      "localhost"
+    ],
+    "tokenHeader": "X-SFX-Token",
+    "runtimeFile": "runtime.json"
+  },
+  "routes": {
+    "GET": [
+      "/",
+      "/settings",
+      "/settings.html",
+      "/stage",
+      "/stage.html",
+      "/status",
+      "/health",
+      "/healthz",
+      "/probe",
+      "/api/catalog",
+      "/api/policies",
+      "/api/config",
+      "/api/events",
+      "/api/yield-status",
+      "/api/custom-atlas",
+      "/api/custom-sprite",
+      "/assets/*"
+    ],
+    "POST": [
+      "/api/config",
+      "/api/cue",
+      "/api/preview",
+      "/api/handoff/prepare",
+      "/api/lease/release",
+      "/api/restore-cursor",
+      "/api/capture-mask",
+      "/api/yield-resolve",
+      "/api/yield-prompt",
+      "/api/shutdown"
+    ],
+    "apiGET": [
+      "/status",
+      "/health",
+      "/healthz",
+      "/probe",
+      "/api/catalog",
+      "/api/policies",
+      "/api/config",
+      "/api/events",
+      "/api/yield-status",
+      "/api/custom-atlas",
+      "/api/custom-sprite"
+    ],
+    "apiPOST": [
+      "/api/config",
+      "/api/cue",
+      "/api/preview",
+      "/api/handoff/prepare",
+      "/api/lease/release",
+      "/api/restore-cursor",
+      "/api/capture-mask",
+      "/api/yield-resolve",
+      "/api/yield-prompt",
+      "/api/shutdown"
+    ],
+    "sidecarOnlyGET": [
+      "/api/asset",
+      "/api/sidecar-prefs"
+    ],
+    "sidecarOnlyPOST": [
+      "/api/sidecar-launch",
+      "/api/sidecar-prefs"
+    ],
+    "offlineFallbackGET": [
+      "/api/catalog",
+      "/api/policies"
+    ]
+  },
+  "statusHighlightPaths": [
+    "aiSessionActive",
+    "actor.chasing",
+    "frame.fsmState",
+    "config.skin",
+    "config.variant",
+    "config.cursorMode",
+    "config.actorFxPolicy"
+  ],
+  "statusGoldenSnapshot": {
+    "ok": true,
+    "pid": 12345,
+    "httpPort": 19520,
+    "settingsUrl": "http://127.0.0.1:19520/settings",
+    "visible": true,
+    "aiSessionActive": true,
+    "aiOnlyAutoHide": true,
+    "effectiveAlpha": 0.96,
+    "edgeAlpha": 0.96,
+    "pillAlpha": 0.0,
+    "osCursorSuppressed": false,
+    "masked": false,
+    "mood": "spark",
+    "spritePose": "work",
+    "actionPose": "click_strike",
+    "banner": "Gemini Neon · AI Click",
+    "held": false,
+    "skin": "sprite-hero",
+    "variant": "gemini-neon",
+    "cursorMode": "native",
+    "cursorSkin": "prism_blade",
+    "spritePackLoaded": true,
+    "atlasLoaded": false,
+    "watchMode": "injected_only",
+    "followMode": "chase_target",
+    "actorFxPolicy": "auto",
+    "excludeFromCapture": true,
+    "config": {
+      "enabled": true,
+      "skin": "sprite-hero",
+      "variant": "gemini-neon",
+      "variants": {
+        "arthropod": "prism",
+        "fantasy-actor": "odm",
+        "glyph-blueprint": "whale",
+        "sprite-hero": "gemini-neon",
+        "stylized-craft": "ink"
+      },
+      "watchMode": "injected_only",
+      "injectedSourceFilter": "signed_or_api",
+      "allowedInjectedTags": [
+        "0x4147594355413031"
+      ],
+      "aiOnlyAutoHide": true,
+      "aiIdleHideMs": 1800,
+      "followMode": "chase_target",
+      "cursorMode": "native",
+      "cursorSkin": "prism_blade",
+      "actorScale": 1.0,
+      "standoffDx": 74,
+      "standoffSidePolicy": "auto_window_fit",
+      "typingPointerPolicy": "auto_dim",
+      "actorFxPolicy": "auto",
+      "typingIdleHideMs": 1050,
+      "yieldMode": "island_retry",
+      "yieldQuietWaitMs": 3500,
+      "yieldMaxRetries": 3,
+      "showActor": true,
+      "showBeamToTarget": true,
+      "showCursorTrail": true,
+      "showClickRipples": true,
+      "showEdgeAura": true,
+      "showKeySparks": true,
+      "showStatusPill": false,
+      "showAiBadge": true,
+      "subscribeCuaTelemetry": true,
+      "excludeFromCapture": true,
+      "opacity": 0.96,
+      "customSpritePath": "",
+      "customAtlasPath": "",
+      "customAtlasCols": 8,
+      "customAtlasRows": 11
+    },
+    "durableConfig": {
+      "enabled": true,
+      "skin": "sprite-hero",
+      "variant": "gemini-neon",
+      "variants": {
+        "arthropod": "prism",
+        "fantasy-actor": "odm",
+        "glyph-blueprint": "whale",
+        "sprite-hero": "gemini-neon",
+        "stylized-craft": "ink"
+      },
+      "watchMode": "injected_only",
+      "injectedSourceFilter": "signed_or_api",
+      "allowedInjectedTags": [
+        "0x4147594355413031"
+      ],
+      "aiOnlyAutoHide": true,
+      "aiIdleHideMs": 1800,
+      "followMode": "chase_target",
+      "cursorMode": "native",
+      "cursorSkin": "prism_blade",
+      "actorScale": 1.0,
+      "standoffDx": 74,
+      "standoffSidePolicy": "auto_window_fit",
+      "typingPointerPolicy": "auto_dim",
+      "actorFxPolicy": "auto",
+      "typingIdleHideMs": 1050,
+      "yieldMode": "island_retry",
+      "yieldQuietWaitMs": 3500,
+      "yieldMaxRetries": 3,
+      "showActor": true,
+      "showBeamToTarget": true,
+      "showCursorTrail": true,
+      "showClickRipples": true,
+      "showEdgeAura": true,
+      "showKeySparks": true,
+      "showStatusPill": false,
+      "showAiBadge": true,
+      "subscribeCuaTelemetry": true,
+      "excludeFromCapture": true,
+      "opacity": 0.96,
+      "customSpritePath": "",
+      "customAtlasPath": "",
+      "customAtlasCols": 8,
+      "customAtlasRows": 11
+    },
+    "activeVolatileLeases": [],
+    "eventCount": 1,
+    "hookEventCount": 0,
+    "ignoredHumanEvents": 0,
+    "cursor": {
+      "x": 960,
+      "y": 540
+    },
+    "target": {
+      "x": 420,
+      "y": 320,
+      "kind": "click",
+      "source": "os_injected"
+    },
+    "anchor": {
+      "x": 494,
+      "y": 306,
+      "clearanceLogicalPx": 75.3,
+      "side": "right"
+    },
+    "actor": {
+      "x": 494,
+      "y": 306,
+      "vx": 0.0,
+      "vy": 0.0,
+      "facing": -1,
+      "bankDeg": 0.0,
+      "hopArcY": 0.0,
+      "squashX": 1.0,
+      "squashY": 1.0,
+      "chasing": true,
+      "windowX": 304,
+      "windowY": 116,
+      "staticCornerDisk": false
+    },
+    "metrics": {
+      "distToAnchorPx": 0.0,
+      "distToTargetPx": 75.3,
+      "distToTargetLogicalPx": 75.3,
+      "lastChaseDurationMs": 260.0,
+      "totalChases": 1,
+      "landedEvents": 0,
+      "caretResolutions": 0
+    },
+    "screen": {
+      "width": 1920,
+      "height": 1080,
+      "logicalWidth": 1920,
+      "logicalHeight": 1080,
+      "dpiScale": 1.0
+    },
+    "yield": {
+      "active": false,
+      "title": "检测到真人操作 · 已礼让暂停",
+      "reason": "检测到真人操作 · 已礼让暂停",
+      "attempt": 1,
+      "retryIndex": 1,
+      "maxRetries": 3,
+      "remainingSec": 0.0,
+      "remainingMs": 0,
+      "quietWaitSec": 3.5,
+      "totalMs": 3500,
+      "fraction": 0.0,
+      "humanBusy": false,
+      "slideProgress": 0.0
+    },
+    "frame": {
+      "screenW": 1920,
+      "screenH": 1080,
+      "dpiScale": 1.0,
+      "nowSec": 1.0,
+      "effectiveAlpha": 0.96,
+      "aiSessionActive": true,
+      "osCursorSuppressed": false,
+      "masked": false,
+      "fsmState": "CHASING_TARGET",
+      "mood": "spark",
+      "spritePose": "work",
+      "actionPose": "click_strike",
+      "held": false,
+      "banner": "Gemini Neon · AI Click",
+      "triggerSeq": 1,
+      "actor": {
+        "x": 494.0,
+        "y": 306.0,
+        "vx": 0.0,
+        "vy": 0.0,
+        "facing": -1,
+        "anchorX": 494.0,
+        "anchorY": 306.0,
+        "hopArcY": 0.0,
+        "chasing": true
+      },
+      "target": {
+        "x": 420.0,
+        "y": 320.0,
+        "kind": "click",
+        "source": "os_injected"
+      },
+      "pointer": {
+        "x": 960.0,
+        "y": 540.0,
+        "vx": 0.0,
+        "vy": 0.0,
+        "pressed": false,
+        "typingDimMul": 1.0,
+        "visible": false
+      },
+      "trail": [],
+      "ripples": [],
+      "sparks": [],
+      "yield": {
+        "active": false
+      },
+      "config": {
+        "skin": "sprite-hero",
+        "variant": "gemini-neon",
+        "cursorMode": "native",
+        "actorFxPolicy": "auto"
+      }
+    }
+  },
+  "activeFsmStates": [
+    "CHASING_TARGET",
+    "PERFORMING_MOVE",
+    "PERFORMING_HOLD",
+    "PERFORMING_TYPING",
+    "PERFORMING_VERDICT",
+    "MANUAL_TAKEOVER_CUE",
+    "PERFORMING_CLICK",
+    "PERFORMING_DRAG",
+    "PERFORMING_TYPE",
+    "PERFORMING_SCROLL",
+    "YIELDING_TO_HUMAN"
+  ],
+  "rustFsmStates": [
+    "DORMANT",
+    "STANDBY",
+    "CHASING_TARGET",
+    "PERFORMING_MOVE",
+    "PERFORMING_HOLD",
+    "PERFORMING_TYPING",
+    "PERFORMING_VERDICT",
+    "MANUAL_TAKEOVER_CUE",
+    "MASKED_FOR_CAPTURE"
+  ],
+  "allowedEnums": {
+    "cursorMode": [
+      "native",
+      "fx_pointer",
+      "hidden"
+    ],
+    "cursorSkin": [
+      "prism_blade",
+      "star_wand",
+      "neon_paw",
+      "reticle_dot"
+    ],
+    "actorFxPolicy": [
+      "auto",
+      "character_only",
+      "stage_enhanced"
+    ],
+    "standoffSidePolicy": [
+      "auto_window_fit",
+      "prefer_right",
+      "prefer_left",
+      "auto_screen_fit"
+    ],
+    "typingPointerPolicy": [
+      "auto_dim",
+      "keep_visible",
+      "hide_during_typing"
+    ],
+    "yieldMode": [
+      "island_retry",
+      "immediate_cancel"
+    ],
+    "watchMode": [
+      "injected_only",
+      "all_inputs",
+      "api_only"
+    ],
+    "followMode": [
+      "chase_target",
+      "reticle_only"
+    ],
+    "injectedSourceFilter": [
+      "signed_or_api",
+      "mouse_gated_injected",
+      "any_injected"
+    ]
+  },
+  "taxonomy": {
+    "artClasses": [
+      {
+        "id": "sprite-hero",
+        "defaultVariant": "gemini-neon",
+        "objects": [
+          "gemini-neon",
+          "blackcat",
+          "gemini-classic",
+          "warrior"
+        ]
+      },
+      {
+        "id": "arthropod",
+        "defaultVariant": "prism",
+        "objects": [
+          "prism",
+          "carbon",
+          "centipede",
+          "walknet",
+          "limbo"
+        ]
+      },
+      {
+        "id": "glyph-blueprint",
+        "defaultVariant": "whale",
+        "objects": [
+          "whale",
+          "braille-cat",
+          "blueprint-line"
+        ]
+      },
+      {
+        "id": "fantasy-actor",
+        "defaultVariant": "odm",
+        "objects": [
+          "odm",
+          "angel",
+          "cat",
+          "skeleton",
+          "gemini-star"
+        ]
+      },
+      {
+        "id": "stylized-craft",
+        "defaultVariant": "ink",
+        "objects": [
+          "ink",
+          "pixel",
+          "poly3d",
+          "hologram",
+          "origami"
+        ]
+      }
+    ],
+    "stageOnlyObjects": [
+      "minimal-reticle"
+    ],
+    "legacyAliases": {
+      "gemini-neon": {
+        "classId": "sprite-hero",
+        "variant": "gemini-neon"
+      },
+      "gemini-blackcat": {
+        "classId": "sprite-hero",
+        "variant": "blackcat"
+      },
+      "gemini-classic": {
+        "classId": "sprite-hero",
+        "variant": "gemini-classic"
+      },
+      "warrior": {
+        "classId": "sprite-hero",
+        "variant": "warrior"
+      },
+      "ironclad-warrior": {
+        "classId": "sprite-hero",
+        "variant": "warrior"
+      },
+      "spider": {
+        "classId": "arthropod",
+        "variant": "prism"
+      },
+      "whale": {
+        "classId": "glyph-blueprint",
+        "variant": "whale"
+      },
+      "odm": {
+        "classId": "fantasy-actor",
+        "variant": "odm"
+      },
+      "angel": {
+        "classId": "fantasy-actor",
+        "variant": "angel"
+      },
+      "prism-spirit": {
+        "classId": "fantasy-actor",
+        "variant": "angel"
+      },
+      "cat": {
+        "classId": "fantasy-actor",
+        "variant": "cat"
+      },
+      "cyber-cat": {
+        "classId": "fantasy-actor",
+        "variant": "cat"
+      },
+      "skeleton": {
+        "classId": "fantasy-actor",
+        "variant": "skeleton"
+      },
+      "gemini": {
+        "classId": "fantasy-actor",
+        "variant": "gemini-star"
+      }
+    }
+  }
+}

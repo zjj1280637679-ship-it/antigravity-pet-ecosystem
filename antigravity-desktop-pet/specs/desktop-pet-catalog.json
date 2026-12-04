@@ -1,0 +1,370 @@
+{
+  "schemaVersion": "3.0.0",
+  "name": "desktop-pet-catalog",
+  "philosophy": "100% standalone, zero-glue Desktop Pet character & 3D-layered ambient FX catalog organized by the canonical 5 Art Classes -> Default Object + Extension Variants model (22 living objects + custom Codex 1536x2288 atlas) running on an entirely independent native renderer.",
+  "defaultCharacter": "sprite-hero",
+  "defaults": {
+    "enabled": true,
+    "visible": true,
+    "character": "sprite-hero",
+    "variants": {
+      "sprite-hero": "gemini-neon",
+      "arthropod": "prism",
+      "glyph-blueprint": "whale",
+      "fantasy-actor": "odm",
+      "stylized-craft": "ink"
+    },
+    "ambientStyle": "aura_orbit",
+    "shadowMode": "auto",
+    "bubbleTheme": "dark",
+    "patrolEnabled": true,
+    "thoughtBubble": true,
+    "alwaysOnTop": true,
+    "excludeFromCapture": false,
+    "petScale": 1.0,
+    "opacity": 0.98,
+    "customAtlasPath": "",
+    "customAtlasCols": 8,
+    "customAtlasRows": 11
+  },
+  "legacyAliases": {
+    "gemini-neon":      { "character": "sprite-hero",     "variant": "gemini-neon" },
+    "gemini-blackcat":  { "character": "sprite-hero",     "variant": "blackcat" },
+    "blackcat":         { "character": "sprite-hero",     "variant": "blackcat" },
+    "gemini-classic":   { "character": "sprite-hero",     "variant": "gemini-classic" },
+    "warrior":          { "character": "sprite-hero",     "variant": "warrior" },
+    "ironclad-warrior": { "character": "sprite-hero",     "variant": "warrior" },
+    "spider":           { "character": "arthropod",       "variant": "prism" },
+    "whale":            { "character": "glyph-blueprint", "variant": "whale" },
+    "braille-cat":      { "character": "glyph-blueprint", "variant": "braille-cat" },
+    "blueprint-line":   { "character": "glyph-blueprint", "variant": "blueprint-line" },
+    "odm":              { "character": "fantasy-actor",   "variant": "odm" },
+    "angel":            { "character": "fantasy-actor",   "variant": "angel" },
+    "prism-spirit":     { "character": "fantasy-actor",   "variant": "angel" },
+    "cat":              { "character": "fantasy-actor",   "variant": "cat" },
+    "cyber-cat":        { "character": "fantasy-actor",   "variant": "cat" },
+    "skeleton":         { "character": "fantasy-actor",   "variant": "skeleton" },
+    "gemini":           { "character": "fantasy-actor",   "variant": "gemini-star" },
+    "gemini-star":      { "character": "fantasy-actor",   "variant": "gemini-star" },
+    "ink":              { "character": "stylized-craft",  "variant": "ink" },
+    "pixel":            { "character": "stylized-craft",  "variant": "pixel" },
+    "poly3d":           { "character": "stylized-craft",  "variant": "poly3d" },
+    "hologram":         { "character": "stylized-craft",  "variant": "hologram" },
+    "origami":          { "character": "stylized-craft",  "variant": "origami" }
+  },
+  "variantAliases": {
+    "sprite-hero": {
+      "neon": "gemini-neon",
+      "classic": "gemini-classic",
+      "ironclad-warrior": "warrior"
+    },
+    "fantasy-actor": {
+      "gemini": "gemini-star",
+      "cyber-cat": "cat",
+      "prism-spirit": "angel"
+    }
+  },
+  "categories": [
+    { "id": "art-classes", "label": "5 大艺术类 · 22 种活体对象 (ART CLASSES)" }
+  ],
+  "characters": {
+    "sprite-hero": {
+      "id": "sprite-hero",
+      "category": "art-classes",
+      "displayName": "精修精灵图 · Sprite Hero",
+      "shortName": "精修精灵",
+      "kind": "art_class",
+      "defaultVariant": "gemini-neon",
+      "tagline": "透明去溢色精修立绘 × 实时数学公式光效（双子霓虹 / 异瞳黑猫 / 经典双子 / 铁壁狂战）",
+      "preserveOrientation": true,
+      "renderCapabilities": {
+        "intrinsicShadow": false,
+        "intrinsicAura": true,
+        "defaultFloorRing": true
+      },
+      "variants": [
+        {
+          "id": "gemini-neon",
+          "name": "霓虹猫耳娘",
+          "shortName": "霓虹猫耳娘",
+          "accent": "#38BDF8",
+          "engineId": "gemini-neon",
+          "engineVariant": "neon",
+          "tagline": "赛博异瞳霓虹猫耳娘 · 双侧符阵与星门跃迁",
+          "renderCapabilities": {
+            "intrinsicShadow": false,
+            "intrinsicAura": true,
+            "defaultFloorRing": true
+          }
+        },
+        {
+          "id": "blackcat",
+          "name": "霓虹异瞳黑猫",
+          "shortName": "霓虹异瞳黑猫",
+          "accent": "#22D3EE",
+          "engineId": "gemini-neon",
+          "engineVariant": "blackcat",
+          "tagline": "暗影异瞳霓虹黑猫 · 轻盈跃动与星符环绕",
+          "renderCapabilities": {
+            "intrinsicShadow": false,
+            "intrinsicAura": true,
+            "defaultFloorRing": true
+          }
+        },
+        {
+          "id": "gemini-classic",
+          "name": "双子星芒 · 经典",
+          "shortName": "双子星芒",
+          "accent": "#818CF8",
+          "engineId": "gemini-classic",
+          "engineVariant": "classic",
+          "tagline": "经典蓝紫双子立绘 · 柔和星辉公式特效",
+          "renderCapabilities": {
+            "intrinsicShadow": false,
+            "intrinsicAura": true,
+            "defaultFloorRing": true
+          }
+        },
+        {
+          "id": "warrior",
+          "name": "铁壁狂战 · 肌肉男战士",
+          "shortName": "铁壁狂战",
+          "accent": "#F97316",
+          "engineId": "warrior",
+          "engineVariant": "warrior",
+          "tagline": "6 态纯精灵图战士 · L8 直角爬梯、90° 拐角火花与熔岩斩弧",
+          "renderCapabilities": {
+            "intrinsicShadow": true,
+            "intrinsicAura": false,
+            "defaultFloorRing": false
+          }
+        }
+      ],
+      "palette": {
+        "primary": "#38BDF8",
+        "accent": "#F472B6",
+        "secondary": "#A78BFA"
+      },
+      "sprites": {
+        "idle": "assets/avatars/gemini-neon/idle.png",
+        "work": "assets/avatars/gemini-neon/work.png",
+        "pensive": "assets/avatars/gemini-neon/pensive.png",
+        "blackcat": "assets/avatars/gemini-neon/blackcat.png",
+        "classicIdle": "assets/avatars/gemini-classic/idle.png",
+        "warriorIdle": "assets/avatars/warrior/idle.png"
+      }
+    },
+    "arthropod": {
+      "id": "arthropod",
+      "category": "art-classes",
+      "displayName": "节肢机械虫群 · Arthropod IK",
+      "shortName": "节肢虫群",
+      "kind": "art_class",
+      "defaultVariant": "prism",
+      "tagline": "5 种程序化多足逆运动学机械节肢 · 实时步态、原生足底投影与光学核心",
+      "renderCapabilities": {
+        "intrinsicShadow": true,
+        "intrinsicAura": false,
+        "defaultFloorRing": false
+      },
+      "variants": [
+        { "id": "prism",     "name": "棱镜玻璃蛛", "shortName": "棱镜", "accent": "#38BDF8", "engineId": "spider", "engineVariant": "prism" },
+        { "id": "carbon",    "name": "碳纤机甲蛛", "shortName": "碳纤", "accent": "#F59E0B", "engineId": "spider", "engineVariant": "carbon" },
+        { "id": "centipede", "name": "机械蜈蚣",   "shortName": "蜈蚣", "accent": "#34D399", "engineId": "spider", "engineVariant": "centipede" },
+        { "id": "walknet",   "name": "全息步态蛛", "shortName": "步态", "accent": "#A78BFA", "engineId": "spider", "engineVariant": "walknet" },
+        { "id": "limbo",     "name": "暗影潜行蛛", "shortName": "暗影", "accent": "#94A3B8", "engineId": "spider", "engineVariant": "limbo" }
+      ],
+      "palette": {
+        "primary": "#38BDF8",
+        "accent": "#818CF8",
+        "secondary": "#22D3EE"
+      }
+    },
+    "glyph-blueprint": {
+      "id": "glyph-blueprint",
+      "category": "art-classes",
+      "displayName": "字符与工程线 · Glyph & Blueprint",
+      "shortName": "字符蓝图",
+      "kind": "art_class",
+      "defaultVariant": "whale",
+      "tagline": "代码原生字符画、Unicode 盲文点阵与建筑蓝图工程矢量伴生体",
+      "renderCapabilities": {
+        "intrinsicShadow": false,
+        "intrinsicAura": true,
+        "defaultFloorRing": false
+      },
+      "variants": [
+        { "id": "whale",          "name": "字符画巨鲸",   "shortName": "字符鲸", "accent": "#38BDF8", "engineId": "whale",          "engineVariant": "whale" },
+        { "id": "braille-cat",    "name": "盲文点阵星猫", "shortName": "盲文猫", "accent": "#A78BFA", "engineId": "braille-cat",    "engineVariant": "braille-cat" },
+        { "id": "blueprint-line", "name": "建筑蓝图线灵", "shortName": "蓝图线", "accent": "#0EA5E9", "engineId": "blueprint-line", "engineVariant": "blueprint-line" }
+      ],
+      "palette": {
+        "primary": "#38BDF8",
+        "accent": "#A78BFA",
+        "secondary": "#67E8F9"
+      }
+    },
+    "fantasy-actor": {
+      "id": "fantasy-actor",
+      "category": "art-classes",
+      "displayName": "幻想物理剧场 · Fantasy Actor",
+      "shortName": "幻想剧场",
+      "kind": "art_class",
+      "defaultVariant": "odm",
+      "tagline": "立体机动钢索、六翼天使、弹跳橘猫、魂火幽灵与星浮双子矢量舞台剧",
+      "renderCapabilities": {
+        "intrinsicShadow": false,
+        "intrinsicAura": false,
+        "defaultFloorRing": false
+      },
+      "variants": [
+        {
+          "id": "odm",
+          "name": "立体机动斥候",
+          "shortName": "斥候",
+          "accent": "#34D399",
+          "engineId": "odm",
+          "engineVariant": "odm",
+          "renderCapabilities": { "intrinsicShadow": false, "intrinsicAura": false, "defaultFloorRing": false }
+        },
+        {
+          "id": "angel",
+          "name": "神圣天使",
+          "shortName": "天使",
+          "accent": "#FDE68A",
+          "engineId": "angel",
+          "engineVariant": "angel",
+          "renderCapabilities": { "intrinsicShadow": false, "intrinsicAura": true, "defaultFloorRing": true }
+        },
+        {
+          "id": "cat",
+          "name": "可爱橘猫",
+          "shortName": "橘猫",
+          "accent": "#FB923C",
+          "engineId": "cat",
+          "engineVariant": "cat",
+          "renderCapabilities": { "intrinsicShadow": true, "intrinsicAura": false, "defaultFloorRing": false }
+        },
+        {
+          "id": "skeleton",
+          "name": "幽灵骷髅",
+          "shortName": "幽灵",
+          "accent": "#22D3EE",
+          "engineId": "skeleton",
+          "engineVariant": "skeleton",
+          "renderCapabilities": { "intrinsicShadow": false, "intrinsicAura": false, "defaultFloorRing": false }
+        },
+        {
+          "id": "gemini-star",
+          "name": "星浮双子矢量",
+          "shortName": "星浮双子",
+          "accent": "#F472B6",
+          "engineId": "gemini",
+          "engineVariant": "gemini-star",
+          "renderCapabilities": { "intrinsicShadow": false, "intrinsicAura": true, "defaultFloorRing": true }
+        }
+      ],
+      "palette": {
+        "primary": "#34D399",
+        "accent": "#38BDF8",
+        "secondary": "#FDE68A"
+      }
+    },
+    "stylized-craft": {
+      "id": "stylized-craft",
+      "category": "art-classes",
+      "displayName": "风格化工艺材质 · Stylized Craft",
+      "shortName": "工艺材质",
+      "kind": "art_class",
+      "defaultVariant": "ink",
+      "tagline": "水墨剪影浮雕、8-bit 像素侠、实时真 3D 辅助机、光学全息与 12fps 折纸定格",
+      "renderCapabilities": {
+        "intrinsicShadow": false,
+        "intrinsicAura": true,
+        "defaultFloorRing": false
+      },
+      "variants": [
+        { "id": "ink",      "name": "水墨剪影浮雕",   "shortName": "水墨",     "accent": "#818CF8", "engineId": "ink",      "engineVariant": "ink" },
+        { "id": "pixel",    "name": "8-bit 像素侠",   "shortName": "8-bit像素", "accent": "#4ADE80", "engineId": "pixel",    "engineVariant": "pixel" },
+        { "id": "poly3d",   "name": "实时真 3D 辅助机", "shortName": "真3D",     "accent": "#F59E0B", "engineId": "poly3d",   "engineVariant": "poly3d" },
+        { "id": "hologram", "name": "光学全息流体",   "shortName": "全息",     "accent": "#22D3EE", "engineId": "hologram", "engineVariant": "hologram" },
+        { "id": "origami",  "name": "12fps 折纸定格", "shortName": "12fps折纸", "accent": "#FB923C", "engineId": "origami",  "engineVariant": "origami" }
+      ],
+      "palette": {
+        "primary": "#818CF8",
+        "accent": "#22D3EE",
+        "secondary": "#F59E0B"
+      }
+    }
+  },
+  "ambientStyles": [
+    {
+      "id": "aura_orbit",
+      "label": "星环伴行",
+      "description": "前后真 3D 分层霓虹倾斜星环 + 3 颗绕身前后穿插星芒 + 脚底能量阵（浅/深背景均高清晰）",
+      "showGroundGlow": true,
+      "showBackHalo": true,
+      "showOrbitRibbon": true,
+      "showOrbitStars": true,
+      "orbitCount": 3
+    },
+    {
+      "id": "prism_halo",
+      "label": "柔光光环",
+      "description": "角色后方清晰双色呼吸光圈 + 脚底波纹光阵（无绕飞星芒，清爽有层次）",
+      "showGroundGlow": true,
+      "showBackHalo": true,
+      "showOrbitRibbon": false,
+      "showOrbitStars": false,
+      "orbitCount": 0
+    },
+    {
+      "id": "minimal",
+      "label": "纯净极简",
+      "description": "只渲染角色本体与角色自带原生阴影，彻底关闭一切舞台额外光效与底影",
+      "showGroundGlow": false,
+      "showBackHalo": false,
+      "showOrbitRibbon": false,
+      "showOrbitStars": false,
+      "orbitCount": 0
+    }
+  ],
+  "shadowModes": [
+    {
+      "id": "auto",
+      "label": "智能防叠加",
+      "description": "自动尊重每个角色自带阴影（铁壁狂战/节肢虫群/橘猫等绝不叠加星灵底影；极简模式零额外阴影）"
+    },
+    {
+      "id": "character_only",
+      "label": "仅角色自带",
+      "description": "舞台绝不绘制通用椭圆底影与地面光阵，100% 呈现角色原生投影"
+    },
+    {
+      "id": "stage_pedestal",
+      "label": "强制星环底座",
+      "description": "消极自由覆盖：无论角色是否自带阴影，均统一叠加舞台底影与地面能量阵"
+    }
+  ],
+  "bubbleThemes": [
+    { "id": "dark", "label": "深色星夜", "description": "高对比深蓝半透明气泡（浅色/深色桌面均清晰）" },
+    { "id": "light", "label": "浅色云白", "description": "清新雾白半透明气泡" }
+  ],
+  "codexAtlasContract": {
+    "cols": 8,
+    "rows": 11,
+    "cellWidth": 192,
+    "cellHeight": 208,
+    "rowSpecs": {
+      "idle":          { "row": 0, "frames": 6, "fps": 6,  "loop": true },
+      "running-right": { "row": 1, "frames": 8, "fps": 12, "loop": true },
+      "running-left":  { "row": 2, "frames": 8, "fps": 12, "loop": true },
+      "waving":        { "row": 3, "frames": 4, "fps": 8,  "loop": false },
+      "jumping":       { "row": 4, "frames": 5, "fps": 10, "loop": false },
+      "failed":        { "row": 5, "frames": 8, "fps": 10, "loop": true },
+      "waiting":       { "row": 6, "frames": 6, "fps": 6,  "loop": true },
+      "running":       { "row": 7, "frames": 6, "fps": 9,  "loop": true },
+      "review":        { "row": 8, "frames": 6, "fps": 7,  "loop": true }
+    }
+  }
+}

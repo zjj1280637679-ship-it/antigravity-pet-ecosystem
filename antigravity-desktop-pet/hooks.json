@@ -1,0 +1,37 @@
+{
+  "desktop-pet-activity": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node hooks/activity-hook.mjs",
+        "timeout": 4
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/activity-hook.mjs",
+            "timeout": 4
+          }
+        ]
+      }
+    ],
+    "PostInvocation": [
+      {
+        "type": "command",
+        "command": "node hooks/activity-hook.mjs",
+        "timeout": 4
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node hooks/activity-hook.mjs",
+        "timeout": 4
+      }
+    ]
+  }
+}

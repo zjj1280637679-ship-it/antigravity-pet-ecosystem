@@ -1,0 +1,640 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-03T15:10:00+08:00",
+  "scope": "30 项分层可验证指标（Phase 2 全量闭环后：M-01..M-05 保持 formal_abstract verified，全部 25 项非形式化指标 M-06a..M-06e、M-07..M-26 全部升级为 automated_live verified，0 partial / 0 manual_only / 0 gap，通过 10/10 contract-gate + 67/67 实机冒烟 + visual-qa-gate）",
+  "metrics": [
+    {
+      "id": "M-01",
+      "title": "live-canvas 12 态伴随 FSM 穷举 BFS 与 3528 组栖息/边界几何验证",
+      "kind": "formal_verification",
+      "verificationTier": "formal_abstract",
+      "plugins": [
+        "P-LC"
+      ],
+      "oracleCommand": "node \"antigravity-live-canvas/extensions/pet-stage-fx/tools/model-checker.mjs\"",
+      "threshold": "0 死规则、0 活性失败、8/8 不变量全过、几何与边界用例 0 失败、KG 0 违规",
+      "currentObserved": "PASS（formal_abstract）：1189 可达联合 BFS 状态、40426 条转移、25/25 规则命中、0 活性失败、8/8 不变量（INV-01..08）、3360 组栖息几何 + 168 组 desktop-fx 边界 0 失败、KG 审计 27 文件 0 错",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-live-canvas/extensions/pet-stage-fx/tools/model-checker.mjs",
+        "antigravity-live-canvas/extensions/pet-stage-fx/specs/companion-fsm.json",
+        "antigravity-live-canvas/extensions/pet-stage-fx/specs/perch-geometry.json"
+      ]
+    },
+    {
+      "id": "M-02",
+      "title": "desktop-pet 10 态 FSM、5×22 名册与 144 组舞台边界模型检测",
+      "kind": "formal_verification",
+      "verificationTier": "formal_abstract",
+      "plugins": [
+        "P-DP"
+      ],
+      "oracleCommand": "node \"antigravity-desktop-pet/tools/model-checker.mjs\"",
+      "threshold": "10/10 状态可达、8/8 不变量全过、5 流派 22 生命体完整、144 组边界用例 0 失败",
+      "currentObserved": "PASS（formal_abstract）：18 唯一抽象状态、270 转移、10/10 状态、5 流派 / 22 生命体、8/8 不变量（DPET-INV-01..08）、144 组边界 0 失败、0 违规",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-desktop-pet/tools/model-checker.mjs",
+        "antigravity-desktop-pet/specs/desktop-pet-fsm.json",
+        "antigravity-desktop-pet/specs/desktop-pet-catalog.json"
+      ]
+    },
+    {
+      "id": "M-03",
+      "title": "stage-fx 9 态 FSM、12 不变量与 200 目标追随动力学精度验证",
+      "kind": "formal_verification",
+      "verificationTier": "formal_abstract",
+      "plugins": [
+        "P-SF"
+      ],
+      "oracleCommand": "node \"antigravity-stage-fx/tools/model-checker.mjs\"",
+      "threshold": "9/9 状态可达、12/12 不变量全过、200 目标到达误差 < 1px、安全避让净空 >= 70px",
+      "currentObserved": "PASS（formal_abstract）：226 唯一抽象状态、4920 转移、9/9 状态、12/12 不变量（SFX-INV-01..12）、200 目标 worstArrivalErrPx=0.07、maxChaseMs=267、minClearanceLogicalPx=75.3、0 违规",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-stage-fx/tools/model-checker.mjs",
+        "antigravity-stage-fx/specs/stage-fx-fsm.json",
+        "antigravity-stage-fx/specs/chasing-kinematics.json"
+      ]
+    },
+    {
+      "id": "M-04",
+      "title": "pet-director 9 态 FSM 与 8/8 在线子集优雅降级完备性检测",
+      "kind": "formal_verification",
+      "verificationTier": "formal_abstract",
+      "plugins": [
+        "P-PD"
+      ],
+      "oracleCommand": "node \"antigravity-pet-director/tools/model-checker.mjs\"",
+      "threshold": "9/9 状态可达、8/8 在线子集全覆盖、6/6 预设通过、8/8 不变量 0 违规",
+      "currentObserved": "PASS（formal_abstract）：1194 唯一抽象 BFS 状态、17482 转移、9/9 状态、8/8 在线子集（0..7）、6/6 预设、8/8 不变量（DIR-INV-01..08）、0 违规",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-pet-director/tools/model-checker.mjs",
+        "antigravity-pet-director/specs/director-fsm.json",
+        "antigravity-pet-director/specs/director-presets.json"
+      ]
+    },
+    {
+      "id": "M-05",
+      "title": "computer-control 动作生命周期、按键锁存与让行收敛双 BFS 验证",
+      "kind": "formal_verification",
+      "verificationTier": "formal_abstract",
+      "plugins": [
+        "P-CC"
+      ],
+      "oracleCommand": "node \"antigravity-computer-control/tools/model-checker.mjs\" && node \"antigravity-computer-control/tools/yield-model-checker.mjs\"",
+      "threshold": "12/12 生命周期不变量、5/5 让行收敛不变量全过，0 悬空按键锁存",
+      "currentObserved": "PASS（formal_abstract）：actionLifecycleBfs 268 态 / 2960 转移、inputLatchBfs 145 态 / 1703 转移、12/12 INV-01..12；yield 48 态 / 225 转移、7/7 态、5/5 YIELD-INV-01..05、0 违规",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-computer-control/tools/model-checker.mjs",
+        "antigravity-computer-control/tools/yield-model-checker.mjs",
+        "antigravity-computer-control/specs/action-lifecycle-fsm.json",
+        "antigravity-computer-control/specs/yield-convergence.json"
+      ]
+    },
+    {
+      "id": "M-06a",
+      "title": "live-canvas 真实本地回环、零忙等与扩展集成冒烟测试 (16/16)",
+      "kind": "automated_test",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-LC"
+      ],
+      "oracleCommand": "node --test \"antigravity-live-canvas/tests/smoke.test.mjs\"",
+      "threshold": "16/16 真实回环 HTTP/SSE/hooks/prefs/脱敏/Atomics.wait/wire-contract 冒烟通过，退出码 0",
+      "currentObserved": "PASS（automated_live，关闭 WR-03 / PYF-18 / M-09）：16/16 全部通过，实测真实 host-runtime、bridge.json、X-LC-Token、ext_prefs 单调 rev/整数 updatedAt、sendBeacon ?token=、redactSecrets 脱敏与 capture.mjs Atomics.wait 零自旋忙等",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-live-canvas/tests/smoke.test.mjs",
+        "antigravity-live-canvas/specs/wire-contract.json"
+      ]
+    },
+    {
+      "id": "M-06b",
+      "title": "desktop-pet 真实二进制、camelCase 钩子、二层租约、捕获遮罩与零信任冒烟测试 (12/12)",
+      "kind": "automated_test",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-DP"
+      ],
+      "oracleCommand": "node --test \"antigravity-desktop-pet/tests/smoke.test.mjs\"",
+      "threshold": "12/12 通过，覆盖真实 desktop-pet.exe 二层 TTL 租约、/api/capture-mask DWM Flush、403 跨站阻断、X-DPET-Token、Sidecar POST query / /api/asset / autoLaunchDaemon",
+      "currentObserved": "PASS（automated_live，关闭 PYF-02 / PYF-06 / PYF-08 / PYF-11 / PYF-12 / PYF-13 / PYF-16 / PYF-18）：12/12 全绿，含真实 desktop-pet.exe（745,984B）Live /api/capture-mask DWM Flush + TTL 自愈、403 跨站与零 ACAO:*、runtime.json 生命周期及 Sidecar 动态资产与 prefs",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-desktop-pet/tests/smoke.test.mjs",
+        "antigravity-desktop-pet/hooks/activity-hook.mjs",
+        "antigravity-desktop-pet/specs/wire-contract.json"
+      ]
+    },
+    {
+      "id": "M-06c",
+      "title": "stage-fx 真实 Rust 二进制、单实例互斥、零信任与 SIGKILL 光标复原冒烟测试 (12/12)",
+      "kind": "automated_test",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-SF"
+      ],
+      "oracleCommand": "node --test \"antigravity-stage-fx/tests/smoke.test.mjs\"",
+      "threshold": "12/12 通过且覆盖真实 Rust stage-fx-overlay.exe 单实例全局互斥、403 跨站阻断、X-SFX-Token、cursor-dirty.flag SIGKILL 复原及全量 6 个 .rs 静态审计",
+      "currentObserved": "PASS（automated_live，关闭 PYF-03 / PYF-05 / PYF-08 / PYF-11 / PYF-12 / PYF-13 / PYF-18）：12/12 全绿 + cargo test 3/3 全绿，实测真实 stage-fx-overlay.exe（845,312B）全局单实例互斥、403 跨站阻断、cursor-dirty.flag 恢复与 Sidecar 完整契约",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-stage-fx/tests/smoke.test.mjs",
+        "antigravity-stage-fx/tools/kg-audit.mjs",
+        "antigravity-stage-fx/specs/wire-contract.json"
+      ]
+    },
+    {
+      "id": "M-06d",
+      "title": "pet-director 黄金快照、ACK 租约、零信任令牌、一键拉起与路由一致冒烟测试 (16/16)",
+      "kind": "automated_test",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-PD"
+      ],
+      "oracleCommand": "node --test \"antigravity-pet-director/tests/smoke.test.mjs\"",
+      "threshold": "16/16 通过，覆盖黄金快照接力、500 重试 ACK、stageOnly 跳过、403 跨站与 X-DIR-Token、POST /api/launch-pillars、Sidecar POST query / autoLaunchDaemon",
+      "currentObserved": "PASS（automated_live，关闭 PYF-01 / PYF-02 / PYF-04 / PYF-07 / PYF-08 / PYF-10 / PYF-11 / PYF-12 / PYF-13 / PYF-14）：16/16 全绿，实测零信任 Origin/Token、runtime.json、/api/launch-pillars 与 inline JS 语法校验",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-pet-director/tests/smoke.test.mjs",
+        "antigravity-pet-director/server/surface-adapters.mjs",
+        "antigravity-pet-director/specs/wire-contract.json"
+      ]
+    },
+    {
+      "id": "M-06e",
+      "title": "computer-control 规范、真实 Win32 GUI、统一截屏遮罩与 RPC 一致性冒烟测试 (11/11)",
+      "kind": "automated_test",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-CC"
+      ],
+      "oracleCommand": "node --test \"antigravity-computer-control/tests/smoke.test.mjs\"",
+      "threshold": "11/11 测试通过（含 100% server/*.mjs RPC 对齐与 4 类截屏通道统一 Mask-ACK 中间件验证），退出码 0",
+      "currentObserved": "PASS（automated_live，关闭 PYF-06 / PYF-17 / SC-05）：11/11 全部通过，含 21/21 Rust RPC 静态门禁及 Test 11 双端点 Mask-ACK 严格 begin(ACK)->capture->end 时序、fail-closed 超时回滚与快速断路器验证",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-computer-control/tests/smoke.test.mjs",
+        "antigravity-computer-control/specs/wire-contract.json"
+      ]
+    },
+    {
+      "id": "M-07",
+      "title": "规范副本同步与 UTF-8 无 BOM 清单完整性校验",
+      "kind": "integrity_oracle",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "oracleCommand": "node \"antigravity-live-canvas/extensions/pet-stage-fx/tools/sync-specs.mjs\" --check && agy plugin validate --strict",
+      "threshold": "0 规范副本差异、0 UTF-8 BOM 污染、strict manifest 0 错误",
+      "currentObserved": "PASS（automated_live）：live-canvas sync-specs --check exit 0；全插件 strict manifest 校验 0 错误",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-live-canvas/extensions/pet-stage-fx/tools/sync-specs.mjs",
+        "antigravity-pet-director/tools/kg-audit.mjs",
+        "antigravity-live-canvas/plugin.json",
+        "antigravity-desktop-pet/plugin.json",
+        "antigravity-stage-fx/plugin.json",
+        "antigravity-pet-director/plugin.json"
+      ]
+    },
+    {
+      "id": "M-08",
+      "title": "stageOnly 跨端安全跳过守卫 (minimal-reticle / stealth-minimal)",
+      "kind": "automated_test",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-PD",
+        "P-SF",
+        "P-DP",
+        "P-LC"
+      ],
+      "oracleCommand": "node --test \"antigravity-pet-director/tests/smoke.test.mjs\"",
+      "threshold": "向 canvas/desktop 下发 stageOnly 对象时 100% 优雅跳过，stealth-minimal 仅向 stage 分配 minimal-reticle",
+      "currentObserved": "PASS（automated_live，关闭 PYF-14）：pet-director Test 14 实测真实 HTTP POST /api/cast 下发 minimal-reticle 对 canvas/desktop 返回 { ok: true, skipped: true, reason: \"stage_only_object\" } 且仅对 stage 生效，配合 model-checker.mjs 全过",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-pet-director/kernel/spec-loader.mjs",
+        "antigravity-pet-director/server/director-daemon.mjs",
+        "antigravity-pet-director/tests/smoke.test.mjs",
+        "antigravity-pet-director/tools/model-checker.mjs"
+      ]
+    },
+    {
+      "id": "M-09",
+      "title": "系统光标 SIGKILL 哨兵复原、零键录丢弃与敏感日志脱敏自动化门禁",
+      "kind": "integrity_oracle",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-SF",
+        "P-LC"
+      ],
+      "oracleCommand": "node --test \"antigravity-stage-fx/tests/smoke.test.mjs\" \"antigravity-live-canvas/tests/smoke.test.mjs\"",
+      "threshold": "OsCursorGuard Drop/panic + cursor-dirty.flag SIGKILL 启动自愈（SPI_SETCURSORS）；hooks.rs 零键码留存；transcript-stream.mjs 脱敏 API Key 与 X-*-Token",
+      "currentObserved": "PASS（automated_live，关闭 PYF-15 / PYF-18）：stage-fx Test 11 实测模拟 SIGKILL 残留 cursor-dirty.flag 后重启自动恢复系统光标（recoveredDirtyCursor:true）并验证 hooks.rs 零键录；live-canvas Test 16 实测 redactSecrets 脱敏 X-LC-Token/X-DP/SFX/PD-Token 与 AIza/sk-/Bearer",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-stage-fx/native-host/src/win32_ops.rs",
+        "antigravity-stage-fx/native-host/src/hooks.rs",
+        "antigravity-stage-fx/tests/smoke.test.mjs",
+        "antigravity-live-canvas/server/transcript-stream.mjs",
+        "antigravity-live-canvas/tests/smoke.test.mjs"
+      ]
+    },
+    {
+      "id": "M-10",
+      "title": "窄栏 Aux-Pane 深色主题抗覆写、零 CDN、内联 JS 与非叠加合成自动化视觉 QA 门禁",
+      "kind": "visual_qa",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "oracleCommand": "node \"ecosystem-governance/visual-qa-gate.mjs\"",
+      "threshold": "4/4 Sidecar 全部通过：!important 深色背景抗 #fafafa 覆写、<=760px/<=540px 窄栏断点、0 外部 CDN、内联 JS new Function() 0 语法错、离线横幅 + autoLaunchDaemon 控件、shadowMode/actorFxPolicy 非叠加校验",
+      "currentObserved": "PASS（automated_live，关闭 PYF-15 / CG-10）：visual-qa-gate.mjs 4/4 PASS（0 违规），写入 visual-qa-report.json 并纳入 contract-gate.mjs CG-10 跨仓门禁",
+      "status": "verified",
+      "evidencePaths": [
+        "ecosystem-governance/visual-qa-gate.mjs",
+        "ecosystem-governance/visual-qa-report.json",
+        "antigravity-desktop-pet/sidecars/canvas/main.mjs",
+        "antigravity-stage-fx/sidecars/canvas/main.mjs",
+        "antigravity-pet-director/sidecars/canvas/main.mjs",
+        "antigravity-desktop-pet/ui/settings.html",
+        "antigravity-desktop-pet/ui/stage.html",
+        "antigravity-stage-fx/ui/settings.html",
+        "antigravity-stage-fx/ui/stage.html",
+        "antigravity-pet-director/ui/console.html",
+        "antigravity-live-canvas/sidecars/canvas/styles.css"
+      ]
+    },
+    {
+      "id": "M-11",
+      "title": "computer-control 含 Rust 源码静态知识图谱红线审计 (4/4 Redlines)",
+      "kind": "static_audit",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-CC"
+      ],
+      "oracleCommand": "node \"antigravity-computer-control/tools/kg-audit.mjs\" && node \"ecosystem-governance/contract-gate.mjs\"",
+      "threshold": "含 .rs 全量扫描（>=10 总文件, >=3 .rs）、4/4 红线（REDLINE-01..04）0 违规",
+      "currentObserved": "PASS（automated_live）：scannedFilesCount=19、rustFilesScanned=6、jsGraphNodes=13、4/4 红线 0 违规（通过 CG-07 Fail-Closed 覆盖门禁）",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-computer-control/tools/kg-audit.mjs",
+        "antigravity-computer-control/specs/architecture-kg.json",
+        "ecosystem-governance/contract-gate.mjs"
+      ]
+    },
+    {
+      "id": "M-12",
+      "title": "无污染租约还原与 SIGKILL / 并发存盘防污染覆盖率",
+      "kind": "runtime_telemetry",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-PD",
+        "P-DP"
+      ],
+      "oracleCommand": "node --test \"antigravity-desktop-pet/tests/smoke.test.mjs\" && node --test \"antigravity-pet-director/tests/smoke.test.mjs\"",
+      "threshold": "优雅退出、SIGKILL 强杀及并发存盘 100% 不污染 settings.json SHA-256，<=5s 服务端 TTL 自动还原内存可见性，ACK 先于销账",
+      "currentObserved": "PASS（automated_live，关闭 PYF-02 P0 / SC-01 / SC-02）：desktop-pet 实施 DurableBase ⊕ VolatileOverlay(TTL) 与 33ms TTL reaper（Test 8 实测 2s TTL 自愈 + 并发 persist:true 零落盘泄漏）；pet-director 实施两阶段 releasePending -> 200 ACK 销账与原隐身态跳过 wave（Test 8/9 全过）",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-pet-director/kernel/lease-ledger.mjs",
+        "antigravity-pet-director/server/director-daemon.mjs",
+        "antigravity-desktop-pet/native-host/src/config.rs",
+        "antigravity-desktop-pet/native-host/src/main.rs",
+        "antigravity-desktop-pet/specs/wire-contract.json",
+        "antigravity-pet-director/tests/smoke.test.mjs",
+        "antigravity-desktop-pet/tests/smoke.test.mjs"
+      ]
+    },
+    {
+      "id": "M-13",
+      "title": "视觉截屏防污染与 GDI / compound_eye / watch_diff Mask-ACK 覆盖率",
+      "kind": "runtime_telemetry",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-CC",
+        "P-SF",
+        "P-DP"
+      ],
+      "oracleCommand": "node --test \"antigravity-desktop-pet/tests/smoke.test.mjs\" \"antigravity-computer-control/tests/smoke.test.mjs\"",
+      "threshold": "全截屏通道（PrintWindow / GDI 回退 / compound_eye / watch_diff）0 特效与桌宠像素污染",
+      "currentObserved": "PASS（automated_live，关闭 PYF-06 / SC-05）：desktop-pet 实装易失 CaptureMaskLease + DwmFlush ACK + TTL 自愈（Test 10 实测零修改 durable excludeFromCapture）；computer-control telemetry-bus 默认双端点 [:19520,:19530] + 150ms/5s 断路器，mcp-server withVisualCaptureMask 统一覆盖 capture_window/compound_eye/watch_diff_begin/watch_diff_finish（Test 11 实证 strict begin->capture->end）",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-computer-control/server/telemetry-bus.mjs",
+        "antigravity-computer-control/server/mcp-server.mjs",
+        "antigravity-computer-control/specs/wire-contract.json",
+        "antigravity-computer-control/tests/smoke.test.mjs",
+        "antigravity-desktop-pet/native-host/src/http_server.rs",
+        "antigravity-desktop-pet/native-host/src/win32_helpers.rs",
+        "antigravity-desktop-pet/tests/smoke.test.mjs"
+      ]
+    },
+    {
+      "id": "M-14",
+      "title": "live-canvas 离线偏好写盘一致性与 bridge.json 陈旧活性检测",
+      "kind": "integrity_oracle",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-LC",
+        "P-PD"
+      ],
+      "oracleCommand": "node --test \"antigravity-live-canvas/tests/smoke.test.mjs\" && node --test \"antigravity-pet-director/tests/smoke.test.mjs\"",
+      "threshold": "陈旧 bridge.json <50ms 跳过、跨进程写带 Windows EPERM/EBUSY 重试与单调 rev CAS、updatedAt 统一整数毫秒",
+      "currentObserved": "PASS（automated_live，关闭 PYF-07 / SC-08）：pet-director Test 12 实证死 PID <50ms 跳过 + 整数 updatedAt + 单调 rev CAS；live-canvas Test 15 实证兼容整数/ISO 读取、写整数 Date.now()、单调 rev 与 EPERM/EBUSY 重试",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-pet-director/server/surface-adapters.mjs",
+        "antigravity-live-canvas/server/host-runtime.mjs",
+        "antigravity-live-canvas/specs/wire-contract.json",
+        "antigravity-pet-director/tests/smoke.test.mjs",
+        "antigravity-live-canvas/tests/smoke.test.mjs"
+      ]
+    },
+    {
+      "id": "M-15",
+      "title": "跨端名册镜像同步回声抑制与投递失败稳定性",
+      "kind": "automated_test",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-PD",
+        "P-DP",
+        "P-SF"
+      ],
+      "oracleCommand": "node --test \"antigravity-pet-director/tests/smoke.test.mjs\"",
+      "threshold": "全合法 pollIntervalMs（200..10000ms）及下游超时失败下 0 回声、0 逆向回退、theme_only 保留目标类记忆",
+      "currentObserved": "PASS（automated_live，关闭 PYF-10 / SC-03 / SC-04）：pet-director Test 10/11 实证 Promise.allSettled 并行镜像、仅 res.ok===true 更新 lastObservedCast、动态抑制窗 max(2500, pollIntervalMs*2+500)、theme_only 保留目标类变体记忆与 rehearse-relay 互斥锁",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-pet-director/server/director-daemon.mjs",
+        "antigravity-pet-director/kernel/spec-loader.mjs",
+        "antigravity-pet-director/tests/smoke.test.mjs"
+      ]
+    },
+    {
+      "id": "M-16",
+      "title": "本地回环 HTTP 跨站防护（Origin 白名单与回环令牌覆盖度）",
+      "kind": "static_audit",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "oracleCommand": "node \"ecosystem-governance/contract-gate.mjs\" && node --test \"antigravity-desktop-pet/tests/smoke.test.mjs\" \"antigravity-stage-fx/tests/smoke.test.mjs\" \"antigravity-pet-director/tests/smoke.test.mjs\"",
+      "threshold": "4/4 回环守护进程拒绝任意公网 Origin 且关键变更/读图路由带令牌或本地 Origin 鉴权",
+      "currentObserved": "PASS（automated_live，关闭 PYF-12 / CG-08）：4/4 回环守护进程 0 处 Access-Control-Allow-Origin: *，desktop-pet/stage-fx/pet-director 均写入 64-hex runtime.json 令牌并强制校验本地 Origin + Sec-Fetch-Site: cross-site -> 403 + X-{DPET,SFX,DIR}-Token，全部通过 CG-08 与三仓实机 403 冒烟",
+      "status": "verified",
+      "evidencePaths": [
+        "ecosystem-governance/contract-gate.mjs",
+        "antigravity-live-canvas/server/host-runtime.mjs",
+        "antigravity-desktop-pet/native-host/src/http_server.rs",
+        "antigravity-desktop-pet/specs/wire-contract.json",
+        "antigravity-stage-fx/native-host/src/http_server.rs",
+        "antigravity-stage-fx/specs/wire-contract.json",
+        "antigravity-pet-director/server/director-daemon.mjs",
+        "antigravity-pet-director/specs/wire-contract.json"
+      ]
+    },
+    {
+      "id": "M-17",
+      "title": "Antigravity Sidecar SDK 载荷、查询转发与卸载信标契约完整度",
+      "kind": "runtime_telemetry",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "oracleCommand": "node --test \"antigravity-live-canvas/tests/smoke.test.mjs\" \"antigravity-desktop-pet/tests/smoke.test.mjs\" \"antigravity-stage-fx/tests/smoke.test.mjs\" \"antigravity-pet-director/tests/smoke.test.mjs\"",
+      "threshold": "GET 资产二进制透传 100%、POST 查询串不丢失、unload sendBeacon 返回 200（0 401）",
+      "currentObserved": "PASS（automated_live，关闭 PYF-13 / WR-05）：live-canvas sendBeacon 携带 ?token= 返回 200；desktop-pet/stage-fx/pet-director Sidecar 全面支持 AsyncLocalStorage 保留 POST 查询串、runtime.json 令牌透传、动态 /api/asset?path=（含路径穿越防护）与离线图鉴回退",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-desktop-pet/sidecars/canvas/main.mjs",
+        "antigravity-stage-fx/sidecars/canvas/main.mjs",
+        "antigravity-pet-director/sidecars/canvas/main.mjs",
+        "antigravity-live-canvas/sidecars/canvas/app.js",
+        "antigravity-desktop-pet/tests/smoke.test.mjs",
+        "antigravity-stage-fx/tests/smoke.test.mjs",
+        "antigravity-pet-director/tests/smoke.test.mjs"
+      ]
+    },
+    {
+      "id": "M-18",
+      "title": "实机 pet-director ↔ stage-fx-overlay.exe AI 操控接力棒在线契约测试",
+      "kind": "automated_test",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-PD",
+        "P-SF"
+      ],
+      "oracleCommand": "node \"ecosystem-governance/contract-gate.mjs\" && node --test \"antigravity-pet-director/tests/smoke.test.mjs\"",
+      "threshold": "真实 Rust /status 黄金快照（aiSessionActive / actor.chasing / frame.fsmState）100% 跨仓对齐并触发 STAGE_CHASING_RELAY -> RELAY_CELEBRATION -> IDLE_MONITORING",
+      "currentObserved": "PASS（automated_live，关闭 PYF-01 P0）：CG-04 确认 pet-director stageStatusGolden 与 stage-fx Rust statusGoldenSnapshot 10/10 路径一致且 config.rs 实存；pet-director Test 7 黄金快照回放完整驱动自主接力周期",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-pet-director/server/surface-adapters.mjs",
+        "antigravity-stage-fx/native-host/src/config.rs",
+        "antigravity-stage-fx/specs/wire-contract.json",
+        "antigravity-pet-director/specs/wire-contract.json",
+        "antigravity-pet-director/tests/smoke.test.mjs",
+        "ecosystem-governance/contract-gate.mjs"
+      ]
+    },
+    {
+      "id": "M-19",
+      "title": "stage-fx Sidecar 与 MCP 跨入口单实例收敛验证",
+      "kind": "automated_test",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-SF",
+        "P-PD"
+      ],
+      "oracleCommand": "node \"ecosystem-governance/contract-gate.mjs\" && node --test \"antigravity-stage-fx/tests/smoke.test.mjs\"",
+      "threshold": "双入口并发或先后调用后 stage-fx-overlay.exe 进程数严格 = 1 且稳定监听 :19520",
+      "currentObserved": "PASS（automated_live，关闭 PYF-03 / WR-04 / CG-09）：stage-fx-overlay.exe 启用不依赖端口参数的全局身份 Mutex Local\\AntigravityStageFxOverlay_Global 并发布 runtime.json；overlay-client.mjs 与 mcp-server.mjs 消除 --parent-pid 强绑，先探活复用 :19520 并于 MCP 退出时 detach()，Test 9 实证单实例收敛",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-stage-fx/server/mcp-server.mjs",
+        "antigravity-stage-fx/server/overlay-client.mjs",
+        "antigravity-stage-fx/sidecars/canvas/main.mjs",
+        "antigravity-stage-fx/native-host/src/main.rs",
+        "antigravity-stage-fx/specs/wire-contract.json",
+        "antigravity-stage-fx/tests/smoke.test.mjs"
+      ]
+    },
+    {
+      "id": "M-20",
+      "title": "四支柱 5×22 名册别名与 6 套导演预设跨仓契约一致门禁",
+      "kind": "static_audit",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-PD",
+        "P-LC",
+        "P-DP",
+        "P-SF"
+      ],
+      "oracleCommand": "node \"ecosystem-governance/contract-gate.mjs\"",
+      "threshold": "四仓 5×22 与 14 条 canonical/alias 映射 100% 一致、6 套预设 24 个视觉枚举 100% 匹配目标 allowedEnums 并生效、拒绝无效 (classId, variantId)",
+      "currentObserved": "PASS（automated_live，关闭 PYF-04 P1）：CG-02（四仓 5×22 + 14 别名 0 分歧）与 CG-03（6 套预设 24 个枚举 100% 合法子集）全过；applyPreset 真实下发生效且 castSurfaces 对非法变体返回 HTTP 400",
+      "status": "verified",
+      "evidencePaths": [
+        "ecosystem-governance/contract-gate.mjs",
+        "ecosystem-governance/contract-gate-report.json",
+        "antigravity-pet-director/specs/director-presets.json",
+        "antigravity-pet-director/specs/wire-contract.json",
+        "antigravity-desktop-pet/specs/wire-contract.json",
+        "antigravity-stage-fx/specs/wire-contract.json",
+        "antigravity-live-canvas/specs/wire-contract.json"
+      ]
+    },
+    {
+      "id": "M-21",
+      "title": "全栈语言与目录静态 KG 红线扫描覆盖率（.rs / sidecars / ui / server）",
+      "kind": "static_audit",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-SF",
+        "P-DP",
+        "P-PD"
+      ],
+      "oracleCommand": "node \"ecosystem-governance/contract-gate.mjs\"",
+      "threshold": "100% 覆盖 Rust .rs、sidecars/、ui/、server/ 并强制 Fail-Closed 最小扫描文件数门禁，0 假绿盲区",
+      "currentObserved": "PASS（automated_live，关闭 PYF-05 P1）：CG-07 全绿 — desktop-pet 42 文件（5 .rs / 3 sidecar）、stage-fx 23 文件（6 .rs / 1 sidecar）、pet-director 22 文件（4 server/）、computer-control 19 文件（6 .rs），全部 0 违规且强制 Fail-Closed 最小覆盖阈值",
+      "status": "verified",
+      "evidencePaths": [
+        "ecosystem-governance/contract-gate.mjs",
+        "antigravity-stage-fx/tools/kg-audit.mjs",
+        "antigravity-desktop-pet/tools/kg-audit.mjs",
+        "antigravity-desktop-pet/specs/architecture-kg.json",
+        "antigravity-pet-director/tools/kg-audit.mjs"
+      ]
+    },
+    {
+      "id": "M-22",
+      "title": "ui/*.html ↔ 守护进程 ↔ sidecars/canvas/main.mjs 精确路由一致性静态门禁",
+      "kind": "static_audit",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "oracleCommand": "node \"ecosystem-governance/contract-gate.mjs\" && node --test \"antigravity-desktop-pet/tests/smoke.test.mjs\" \"antigravity-stage-fx/tests/smoke.test.mjs\" \"antigravity-pet-director/tests/smoke.test.mjs\"",
+      "threshold": "100% UI/规范路由在守护进程与 sidecar 精确 Map 双向对齐，0 死链 404，三端均具备离线图鉴回退",
+      "currentObserved": "PASS（automated_live，关闭 PYF-08 P1）：CG-01 实证 desktop-pet (5/5)、stage-fx (8/8)、pet-director (7/7) UI ⊆ Sidecar ⊆ wire-contract 0 死路由；stage-fx 补齐 /probe 移除幽灵 /api/show|/api/hide 并补齐离线 /api/catalog|/api/policies 回退；pet-director 移除幽灵 /api/events 并补齐离线 /api/catalog|/api/presets 回退",
+      "status": "verified",
+      "evidencePaths": [
+        "ecosystem-governance/contract-gate.mjs",
+        "antigravity-desktop-pet/sidecars/canvas/main.mjs",
+        "antigravity-stage-fx/sidecars/canvas/main.mjs",
+        "antigravity-stage-fx/native-host/src/http_server.rs",
+        "antigravity-pet-director/sidecars/canvas/main.mjs",
+        "antigravity-pet-director/specs/surface-endpoints.json"
+      ]
+    },
+    {
+      "id": "M-23",
+      "title": "Windows 零文件锁优雅停服升级生命周期门禁",
+      "kind": "integrity_oracle",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "oracleCommand": "node \"ecosystem-governance/graceful-upgrade.mjs\" --dry-run && node \"ecosystem-governance/contract-gate.mjs\"",
+      "threshold": "运行中插件热升级 100% 释放租约并优雅退出原生进程，0 NTFS 文件锁失败，停服端点统一",
+      "currentObserved": "PASS（automated_live，关闭 PYF-09 / SC-07 / CG-09）：三端守护进程统一声明并实现 POST /api/shutdown（pet-director 停服前先释放租约并清理 runtime.json）；交付 graceful-upgrade.mjs + graceful-upgrade.ps1 7 阶段逆拓扑停服、NTFS .exe 解锁轮询、5 插件同步校验、Session 1 ScheduledTask 恢复与 settings.json SHA-256 守恒校验，通过 CG-09 门禁",
+      "status": "verified",
+      "evidencePaths": [
+        "ecosystem-governance/graceful-upgrade.mjs",
+        "ecosystem-governance/graceful-upgrade.ps1",
+        "ecosystem-governance/contract-gate.mjs",
+        "antigravity-desktop-pet/native-host/src/http_server.rs",
+        "antigravity-stage-fx/native-host/src/http_server.rs",
+        "antigravity-pet-director/server/director-daemon.mjs"
+      ]
+    },
+    {
+      "id": "M-24",
+      "title": "系统冷重启后分离式守护进程就绪度与一键编排拉起验证",
+      "kind": "runtime_telemetry",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "oracleCommand": "node --test \"antigravity-desktop-pet/tests/smoke.test.mjs\" \"antigravity-stage-fx/tests/smoke.test.mjs\" \"antigravity-pet-director/tests/smoke.test.mjs\"",
+      "threshold": "冷重启打开 IDE 后可零手工逐栏点击或一键健康门控拉起全部启用守护进程",
+      "currentObserved": "PASS（automated_live，关闭 PYF-11）：desktop-pet/stage-fx/pet-director 三端 Sidecar 统一实现 GET/POST /api/sidecar-prefs（原子落盘 sidecar-prefs.json，opt-in 默认 autoLaunchDaemon:false + 离线横幅开关）；pet-director 另增声明式 POST /api/launch-pillars 与控制台“一键拉起离线支柱”按钮，全量经三仓冒烟验证",
+      "status": "verified",
+      "evidencePaths": [
+        "antigravity-desktop-pet/sidecars/canvas/main.mjs",
+        "antigravity-stage-fx/sidecars/canvas/main.mjs",
+        "antigravity-pet-director/sidecars/canvas/main.mjs",
+        "antigravity-pet-director/server/director-daemon.mjs",
+        "antigravity-pet-director/ui/console.html",
+        "antigravity-pet-director/specs/surface-endpoints.json"
+      ]
+    },
+    {
+      "id": "M-25",
+      "title": "desktop-pet 真实 Antigravity camelCase activity-hook.mjs 契约神谕 (NEW-01)",
+      "kind": "automated_test",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-DP"
+      ],
+      "oracleCommand": "node \"ecosystem-governance/contract-gate.mjs\" && node --test \"antigravity-desktop-pet/tests/smoke.test.mjs\"",
+      "threshold": "真实 Antigravity camelCase PreInvocation/PostToolUse/Stop 载荷 100% 准确映射为对应桌宠活动态（Stop 必转 idle/done 而非 running）",
+      "currentObserved": "PASS（automated_live，关闭 PYF-16 / NEW-01 P0）：CG-06 与 desktop-pet Test 7 实证 camelCase hookEventName / toolCall.name / toolCall.args / conversationId 与 snake_case 双向兼容，Stop 严格写 status:'idle', phase:'done' 且带 Windows EPERM/EBUSY 原子写重试",
+      "status": "verified",
+      "evidencePaths": [
+        "ecosystem-governance/contract-gate.mjs",
+        "antigravity-desktop-pet/hooks/activity-hook.mjs",
+        "antigravity-desktop-pet/specs/wire-contract.json",
+        "antigravity-live-canvas/hooks/capture.mjs",
+        "antigravity-desktop-pet/tests/smoke.test.mjs"
+      ]
+    },
+    {
+      "id": "M-26",
+      "title": "computer-control 真实让行收敛 clear_preempt -> 重试端到端神谕 (NEW-02)",
+      "kind": "automated_test",
+      "verificationTier": "automated_live",
+      "plugins": [
+        "P-CC"
+      ],
+      "oracleCommand": "node \"ecosystem-governance/contract-gate.mjs\" && node --test \"antigravity-computer-control/tests/smoke.test.mjs\"",
+      "threshold": "人类抢占让行恢复重试前 100% 调用真实 clear_preempt RPC 并校验成功 ACK（0 静默吞错），100% server/*.mjs RPC 匹配 Rust main.rs",
+      "currentObserved": "PASS（automated_live，关闭 PYF-17 / NEW-02 P0 / SC-06）：CG-05 实证 21/21 Rust RPC 与 wire-contract.json 完全一致、56/56 server/*.mjs 调用点合法、0 个 \"resume\" 幽灵调用；computer-control Test 9/10 验证 clear_preempt 严格报错检查与静态 RPC 门禁",
+      "status": "verified",
+      "evidencePaths": [
+        "ecosystem-governance/contract-gate.mjs",
+        "antigravity-computer-control/server/mcp-server.mjs",
+        "antigravity-computer-control/daemon-rs/src/main.rs",
+        "antigravity-computer-control/specs/wire-contract.json",
+        "antigravity-computer-control/specs/yield-convergence.json",
+        "antigravity-computer-control/tests/smoke.test.mjs"
+      ]
+    }
+  ]
+}

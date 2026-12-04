@@ -1,0 +1,18 @@
+{
+  "name": "live-canvas",
+  "displayName": "Live Canvas",
+  "description": "Upward reverse-waterfall attention sliding-window sidecar canvas for Google Antigravity, featuring two-stage character-by-character edit playback, full tool-action capture, and a zero-coupling extension host.",
+  "version": "1.1.0",
+  "logo": "assets/logo.png",
+  "author": {
+    "name": "zjj1280637679-ship-it",
+    "url": "https://github.com/zjj1280637679-ship-it"
+  },
+  "homepage": "https://github.com/zjj1280637679-ship-it/antigravity-live-canvas",
+  "repository": "https://github.com/zjj1280637679-ship-it/antigravity-live-canvas",
+  "suggestedPrompts": [
+    "/live-canvas",
+    "Open Live Canvas so I can watch your code edits live",
+    "Help me create a custom zero-coupling extension for Live Canvas"
+  ]
+}

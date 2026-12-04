@@ -1,0 +1,406 @@
+{
+  "schemaVersion": "3.0.0",
+  "generatedAt": "2026-12-03T19:01:50.743Z",
+  "workspaceRoot": "<WORKSPACE>",
+  "readOnly": true,
+  "summary": {
+    "overallStatus": "PASS",
+    "passed": 11,
+    "total": 11,
+    "totalViolations": 0
+  },
+  "checks": [
+    {
+      "id": "CG-01",
+      "title": "5-Repo wire-contract.json Existence, UTF-8 No-BOM, Valid JSON & UI/Sidecar/Backend Route Parity",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "filesChecked": 5,
+        "filesValid": 5,
+        "fileStats": {
+          "live-canvas": {
+            "path": "antigravity-live-canvas/specs/wire-contract.json",
+            "exists": true,
+            "hasBom": false,
+            "parsed": true,
+            "bytes": 3418,
+            "pluginField": "live-canvas"
+          },
+          "desktop-pet": {
+            "path": "antigravity-desktop-pet/specs/wire-contract.json",
+            "exists": true,
+            "hasBom": false,
+            "parsed": true,
+            "bytes": 12109,
+            "pluginField": "desktop-pet"
+          },
+          "stage-fx": {
+            "path": "antigravity-stage-fx/specs/wire-contract.json",
+            "exists": true,
+            "hasBom": false,
+            "parsed": true,
+            "bytes": 12072,
+            "pluginField": "stage-fx"
+          },
+          "pet-director": {
+            "path": "antigravity-pet-director/specs/wire-contract.json",
+            "exists": true,
+            "hasBom": false,
+            "parsed": true,
+            "bytes": 4733,
+            "pluginField": "pet-director"
+          },
+          "computer-control": {
+            "path": "antigravity-computer-control/specs/wire-contract.json",
+            "exists": true,
+            "hasBom": false,
+            "parsed": true,
+            "bytes": 2203,
+            "pluginField": "computer-control"
+          }
+        },
+        "routeParity": {
+          "desktop-pet": {
+            "uiRoutesCount": 5,
+            "sidecarRoutesMatched": 5,
+            "contractRoutesMatched": 5,
+            "backendRoutesChecked": 22,
+            "backendRoutesMatched": 22,
+            "missingInSidecar": [],
+            "missingInContract": [],
+            "missingInBackend": []
+          },
+          "stage-fx": {
+            "uiRoutesCount": 8,
+            "sidecarRoutesMatched": 8,
+            "contractRoutesMatched": 8,
+            "backendRoutesChecked": 26,
+            "backendRoutesMatched": 26,
+            "missingInSidecar": [],
+            "missingInContract": [],
+            "missingInBackend": []
+          },
+          "pet-director": {
+            "uiRoutesCount": 8,
+            "sidecarRoutesMatched": 8,
+            "contractRoutesMatched": 8,
+            "backendRoutesChecked": 17,
+            "backendRoutesMatched": 17,
+            "missingInSidecar": [],
+            "missingInContract": [],
+            "missingInBackend": []
+          }
+        }
+      }
+    },
+    {
+      "id": "CG-02",
+      "title": "5 Art Classes x 22 Objects + 14 Legacy Aliases 100% Parity Across 4 Pillars",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "pillarsCompared": 4,
+        "artClasses": 5,
+        "livingObjects": 22,
+        "canonicalAliases": 14,
+        "divergences": 0
+      }
+    },
+    {
+      "id": "CG-03",
+      "title": "All 6 pet-director Scene Presets Enums 100% Subsets of desktop-pet & stage-fx allowedEnums",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "presetsChecked": 6,
+        "enumFieldsChecked": 24,
+        "allowedDesktopAmbient": [
+          "aura_orbit",
+          "prism_halo",
+          "minimal"
+        ],
+        "allowedDesktopShadow": [
+          "auto",
+          "character_only",
+          "stage_pedestal"
+        ],
+        "allowedStageCursorMode": [
+          "native",
+          "fx_pointer",
+          "hidden"
+        ],
+        "allowedStageActorFxPolicy": [
+          "auto",
+          "character_only",
+          "stage_enhanced"
+        ]
+      }
+    },
+    {
+      "id": "CG-04",
+      "title": "pet-director stageStatusGolden Matches stage-fx Real Rust statusGoldenSnapshot Keys",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "requiredPathsChecked": 10,
+        "matchedPaths": [
+          "ok",
+          "aiSessionActive",
+          "visible",
+          "actor.chasing",
+          "frame.fsmState",
+          "config.skin",
+          "config.variant",
+          "config.opacity",
+          "config.cursorMode",
+          "config.actorFxPolicy"
+        ],
+        "rustKeysVerified": true,
+        "desktopLeaseKeysVerified": 5
+      }
+    },
+    {
+      "id": "CG-05",
+      "title": "computer-control 100% daemon.request() RPC Parity Against Rust main.rs & wire-contract.json",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "rustRpcMethodsCount": 21,
+        "contractRpcMethodsCount": 21,
+        "serverFilesScanned": 5,
+        "uniqueCalledMethods": 19,
+        "totalCallSites": 54,
+        "resumeGhostCount": 0,
+        "clearPreemptVerified": true
+      }
+    },
+    {
+      "id": "CG-06",
+      "title": "desktop-pet activity-hook.mjs Real Antigravity camelCase Contract Parity With live-canvas",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "camelCasePrimary": [
+          "hookEventName",
+          "toolCall.name",
+          "toolCall.args"
+        ],
+        "liveCanvasReferenceCamelCase": true,
+        "inMemoryCamelCaseEvalPassed": true
+      }
+    },
+    {
+      "id": "CG-07",
+      "title": "All 4 kg-audit.mjs Exit 0 & Pass Fail-Closed Coverage (.rs & server/)",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "auditsChecked": 4,
+        "results": {
+          "desktop-pet": {
+            "exitCode": 0,
+            "ok": true,
+            "scannedFiles": 43,
+            "rustFilesScanned": 6,
+            "sidecarFilesScanned": 3,
+            "violations": 0
+          },
+          "stage-fx": {
+            "exitCode": 0,
+            "ok": true,
+            "scannedFiles": 25,
+            "rustFilesScanned": 8,
+            "sidecarFilesScanned": 1,
+            "violations": 0
+          },
+          "pet-director": {
+            "exitCode": 0,
+            "ok": true,
+            "scannedFiles": 23,
+            "serverFilesScanned": 4,
+            "violations": 0
+          },
+          "computer-control": {
+            "exitCode": 0,
+            "ok": true,
+            "scannedFiles": 19,
+            "rustFilesScanned": 6,
+            "sidecarFilesScanned": null,
+            "violations": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "CG-08",
+      "title": "LOOPBACK-AUTH v2 Baseline (Host bad_host, No Origin-Gated Token Bypass, Strict Same-Origin CORS, 0 ACAO:*)",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "scannedServers": {
+          "live-canvas": {
+            "exists": true,
+            "wildcardHits": 0
+          },
+          "desktop-pet": {
+            "exists": true,
+            "wildcardHits": 0,
+            "hasBadHost": true,
+            "hasForbiddenOrigin": true,
+            "arbitraryReflect": false,
+            "hasOriginGatedBypass": false,
+            "hasToken401": true
+          },
+          "stage-fx": {
+            "exists": true,
+            "wildcardHits": 0,
+            "hasBadHost": true,
+            "hasForbiddenOrigin": true,
+            "arbitraryReflect": false,
+            "hasOriginGatedBypass": false,
+            "hasToken401": true
+          },
+          "stage-fx-control": {
+            "exists": true,
+            "wildcardHits": 0,
+            "hasBadHost": true,
+            "hasForbiddenOrigin": true,
+            "arbitraryReflect": false,
+            "hasOriginGatedBypass": false,
+            "hasToken401": true
+          },
+          "pet-director": {
+            "exists": true,
+            "wildcardHits": 0,
+            "hasBadHost": true,
+            "hasForbiddenOrigin": true,
+            "arbitraryReflect": false,
+            "hasOriginGatedBypass": false,
+            "hasToken401": true
+          },
+          "computer-control-telemetry": {
+            "exists": true,
+            "wildcardHits": 0,
+            "hasBadHost": true,
+            "hasForbiddenOrigin": true,
+            "arbitraryReflect": false,
+            "hasOriginGatedBypass": false,
+            "hasToken401": true,
+            "hasCrossCoupling": false
+          }
+        },
+        "daemonContracts": {
+          "desktop-pet": {
+            "corsWildcard": false,
+            "tokenHeader": "X-DPET-Token",
+            "ok": true
+          },
+          "stage-fx": {
+            "corsWildcard": false,
+            "tokenHeader": "X-SFX-Token",
+            "ok": true
+          },
+          "pet-director": {
+            "corsWildcard": false,
+            "tokenHeader": "X-DIR-Token",
+            "ok": true
+          }
+        }
+      }
+    },
+    {
+      "id": "CG-09",
+      "title": "Unified Lifecycle & Upgrade Protocol (/api/shutdown in Backend, Global Mutex & SPI_SETCURSORS, build-info, graceful-upgrade --dry-run)",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "shutdownEndpoints": {
+          "desktop-pet": "/api/shutdown",
+          "stage-fx": "/api/shutdown",
+          "pet-director": "/api/shutdown"
+        },
+        "backendShutdownVerified": {
+          "desktop-pet": true,
+          "stage-fx": true,
+          "pet-director": true
+        },
+        "stageFxGlobalMutex": "Local\\AntigravityStageFxOverlay_Global",
+        "rustMutexVerified": true,
+        "rustCursorRestoreVerified": true,
+        "buildInfoExists": true,
+        "dryRunExitCode": 0,
+        "dryRunOk": true,
+        "dryRunStages": 7
+      }
+    },
+    {
+      "id": "CG-10",
+      "title": "Visual QA & Zero-Busy-Wait Gate (visual-qa-gate.mjs PASS, 0 capture.mjs spin, dead .cs removed)",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "visualQaExitCode": 0,
+        "visualQaPassed": true,
+        "captureBusyWaitHits": 0,
+        "deadCsRemoved": {
+          "antigravity-desktop-pet/native/DesktopPetApp.cs": true,
+          "antigravity-stage-fx/native/StageFxRenderer.cs": true
+        }
+      }
+    },
+    {
+      "id": "CG-11",
+      "title": "Contract v3 Gate (attention-channels.json, /api/events + /api/handoff/prepare + 409 Fence, CUA UIA MTA)",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "attentionChannels": {
+          "exists": true,
+          "validJson": true,
+          "noBom": true,
+          "channelCount": 3,
+          "negativeFreedomOk": true,
+          "acyclic": true
+        },
+        "v3Routes": {
+          "desktop-pet": {
+            "exists": true,
+            "hasEvents": true,
+            "hasHandoffPrepare": false,
+            "hasFence409": true
+          },
+          "stage-fx": {
+            "exists": true,
+            "hasEvents": true,
+            "hasHandoffPrepare": true,
+            "hasFence409": true
+          },
+          "pet-director": {
+            "exists": true,
+            "hasEvents": true,
+            "hasHandoffPrepare": false,
+            "hasFence409": true
+          }
+        },
+        "cuaUiaMta": {
+          "srcDirExists": true,
+          "filesScanned": 6,
+          "mtaHits": 2,
+          "staHits": 0
+        }
+      }
+    }
+  ]
+}

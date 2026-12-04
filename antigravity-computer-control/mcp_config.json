@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "computer-control": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server/mcp-server.mjs"
+      ],
+      "tools": {
+        "desktop_session": {
+          "eager": true
+        },
+        "desktop_observe": {
+          "eager": true
+        },
+        "desktop_act": {
+          "eager": true
+        },
+        "desktop_input": {
+          "eager": true
+        },
+        "desktop_verify": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

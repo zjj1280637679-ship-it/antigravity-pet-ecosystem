@@ -1,0 +1,30 @@
+# Runtime & local state
+.data/
+*.jsonl
+*.corrupt-*
+runtime.json
+bridge.json
+build-info.json
+turn_state.json
+.turn_state.lock/
+.scenes.lock/
+
+# Dependencies & build artifacts (plugin is zero-dependency)
+node_modules/
+target/
+__pycache__/
+dist/
+*.tgz
+desktop-pet/src-tauri/target/
+desktop-pet/dist/
+
+# Logs & temporary files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/

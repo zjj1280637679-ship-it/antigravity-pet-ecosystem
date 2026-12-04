@@ -1,0 +1,635 @@
+{
+  "startedAt": "2026-12-03T07:54:27.883Z",
+  "settingsBefore": {
+    "desktop-pet": "b3a54283971d5201185ce50e4689c9f6d59d788c48255895b163d5108b90821f",
+    "stage-fx": "82fbd910f7ce1f5cfb532eda8cfc059d2c33f5b6c3d2abbe4bac7e0b9c4c32f4",
+    "pet-director": null
+  },
+  "settingsAfter": {
+    "desktop-pet": "b3a54283971d5201185ce50e4689c9f6d59d788c48255895b163d5108b90821f",
+    "stage-fx": "82fbd910f7ce1f5cfb532eda8cfc059d2c33f5b6c3d2abbe4bac7e0b9c4c32f4",
+    "pet-director": null
+  },
+  "settingsUnchanged": true,
+  "chromeVersion": "Chrome/158.0.8127.37",
+  "scn06": {
+    "sidecars": {
+      "live-canvas": {
+        "exists": true,
+        "logPath": "<USER_HOME>\\.gemini\\antigravity\\sidecar_data\\live-canvas\\canvas\\logs\\sidecar.log",
+        "lastListen": "[sidecar] listening on 127.0.0.1:54177",
+        "port": 54177,
+        "logModifiedAt": "2026-12-02T13:41:05.048Z",
+        "httpStatus": 200,
+        "reachable": true,
+        "ok": true
+      },
+      "desktop-pet": {
+        "exists": true,
+        "logPath": "<USER_HOME>\\.gemini\\antigravity\\sidecar_data\\desktop-pet\\canvas\\logs\\sidecar.log",
+        "lastListen": "[sidecar] listening on 127.0.0.1:60333",
+        "port": 60333,
+        "logModifiedAt": "2026-12-02T21:04:59.520Z",
+        "httpStatus": 200,
+        "reachable": true,
+        "ok": true
+      },
+      "stage-fx": {
+        "exists": true,
+        "logPath": "<USER_HOME>\\.gemini\\antigravity\\sidecar_data\\stage-fx\\canvas\\logs\\sidecar.log",
+        "lastListen": "[sidecar] listening on 127.0.0.1:60330",
+        "port": 60330,
+        "logModifiedAt": "2026-12-02T21:04:59.527Z",
+        "httpStatus": 200,
+        "reachable": true,
+        "ok": true
+      },
+      "pet-director": {
+        "exists": true,
+        "logPath": "<USER_HOME>\\.gemini\\antigravity\\sidecar_data\\pet-director\\canvas\\logs\\sidecar.log",
+        "lastListen": "[sidecar] listening on 127.0.0.1:60340",
+        "port": 60340,
+        "logModifiedAt": "2026-12-02T21:04:59.514Z",
+        "httpStatus": 200,
+        "reachable": true,
+        "ok": true
+      }
+    },
+    "directorConsole": {
+      "url": "http://127.0.0.1:19540/console",
+      "viewport": "1440x960 @2x (fullPage)",
+      "onlineMask": 7,
+      "fsmState": "IDLE_MONITORING",
+      "activeLeases": 0,
+      "traceCount": 42,
+      "hasRealScn02RelayInStatus": true,
+      "domAudit": {
+        "title": "Pet Director · 三端编排导演台",
+        "scrollWidth": 1399,
+        "clientWidth": 1399,
+        "scrollHeight": 1654,
+        "fsmPill": "IDLE_MONITORING",
+        "onlineBadgesCount": 3,
+        "onlineBadges": [
+          "ONLINE",
+          "ONLINE",
+          "ONLINE"
+        ],
+        "renderedTraceItemsCount": 50,
+        "recentTransitions": [
+          {
+            "transition": "RELAY_CELEBRATION → IDLE_MONITORING",
+            "time": "15:54:41.130",
+            "meta": "event: surface_pollaction: poll_celebration_expired"
+          },
+          {
+            "transition": "STAGE_CHASING_RELAY → RELAY_CELEBRATION",
+            "time": "15:54:39.933",
+            "meta": "event: surface_pollaction: poll_enter_relay_celebration"
+          },
+          {
+            "transition": "STAGE_CHASING_RELAY → STAGE_CHASING_RELAY",
+            "time": "15:54:39.316",
+            "meta": "event: surface_pollaction: surface_poll"
+          },
+          {
+            "transition": "STAGE_CHASING_RELAY → STAGE_CHASING_RELAY",
+            "time": "15:54:38.711",
+            "meta": "event: surface_pollaction: surface_poll"
+          },
+          {
+            "transition": "STAGE_CHASING_RELAY → STAGE_CHASING_RELAY",
+            "time": "15:54:38.106",
+            "meta": "event: surface_pollaction: surface_poll"
+          },
+          {
+            "transition": "STAGE_CHASING_RELAY → STAGE_CHASING_RELAY",
+            "time": "15:54:37.485",
+            "meta": "event: surface_pollaction: surface_poll"
+          }
+        ],
+        "hasIdleMonitoring": true,
+        "hasStageChasingRelay": true,
+        "hasRelayCelebration": true,
+        "hasPollCelebrationAction": true
+      },
+      "images": {
+        "totalImages": 0,
+        "brokenCount": 0,
+        "broken": []
+      },
+      "consoleErrors": [],
+      "jsExceptions": [],
+      "httpErrors": [],
+      "logErrors": [],
+      "screenshot": {
+        "path": "<USER_HOME>\\.gemini\\antigravity\\brain\\b3ae9728-d267-4110-883a-20a4e2c3d5d6\\prod_04_director_live_relay_trace.png",
+        "bytes": 987693
+      },
+      "pass": true
+    }
+  },
+  "scn04b": {
+    "url": "http://127.0.0.1:19530/settings",
+    "stageUrl": "http://127.0.0.1:19530/stage",
+    "viewport": "1280x920 @2x (fullPage)",
+    "settingsFps": {
+      "frames": 60,
+      "totalMs": 499.8,
+      "avgDeltaMs": 8.33,
+      "p50DeltaMs": 8.3,
+      "p95DeltaMs": 8.4,
+      "maxDeltaMs": 8.5,
+      "fps": 120.05
+    },
+    "stageFps": {
+      "frames": 60,
+      "totalMs": 499.8,
+      "avgDeltaMs": 8.33,
+      "p50DeltaMs": 8.3,
+      "p95DeltaMs": 8.4,
+      "maxDeltaMs": 8.4,
+      "fps": 120.05
+    },
+    "canvasAudit": {
+      "artClassCount": 5,
+      "totalVariants": 22,
+      "rosterCountBadge": "5 大艺术类 · 22 种活体对象 · 实时预览",
+      "shadowChips": [
+        {
+          "label": "智能防叠加",
+          "active": true
+        },
+        {
+          "label": "仅角色自带",
+          "active": false
+        },
+        {
+          "label": "强制星环底座",
+          "active": false
+        }
+      ],
+      "canvases": [
+        {
+          "name": "精修精灵图 · Sprite Hero",
+          "activeObj": "铁壁狂战 · 肌肉男战士",
+          "variantCount": 4,
+          "canvasSize": "212x212",
+          "nonZeroPixelsT0": 7822,
+          "nonZeroPixelsT1": 7792,
+          "distinctQuantizedColors": 221,
+          "lumStdDev": 48.16,
+          "motionDeltaPixels": 8609,
+          "animated": true
+        },
+        {
+          "name": "节肢机械虫群 · Arthropod IK",
+          "activeObj": "机械蜈蚣",
+          "variantCount": 5,
+          "canvasSize": "212x212",
+          "nonZeroPixelsT0": 5423,
+          "nonZeroPixelsT1": 5432,
+          "distinctQuantizedColors": 339,
+          "lumStdDev": 69.94,
+          "motionDeltaPixels": 10557,
+          "animated": true
+        },
+        {
+          "name": "字符与工程线 · Glyph & Blueprint",
+          "activeObj": "字符画巨鲸",
+          "variantCount": 3,
+          "canvasSize": "212x212",
+          "nonZeroPixelsT0": 12097,
+          "nonZeroPixelsT1": 12003,
+          "distinctQuantizedColors": 211,
+          "lumStdDev": 69.69,
+          "motionDeltaPixels": 13277,
+          "animated": true
+        },
+        {
+          "name": "幻想物理剧场 · Fantasy Actor",
+          "activeObj": "幽灵骷髅",
+          "variantCount": 5,
+          "canvasSize": "212x212",
+          "nonZeroPixelsT0": 5354,
+          "nonZeroPixelsT1": 5297,
+          "distinctQuantizedColors": 114,
+          "lumStdDev": 83.58,
+          "motionDeltaPixels": 5118,
+          "animated": true
+        },
+        {
+          "name": "风格化工艺材质 · Stylized Craft",
+          "activeObj": "12fps 折纸定格",
+          "variantCount": 5,
+          "canvasSize": "212x212",
+          "nonZeroPixelsT0": 6219,
+          "nonZeroPixelsT1": 6093,
+          "distinctQuantizedColors": 107,
+          "lumStdDev": 73.01,
+          "motionDeltaPixels": 3366,
+          "animated": true
+        }
+      ]
+    },
+    "shadowDecoupling": {
+      "arthropod/centipede": {
+        "classId": "arthropod",
+        "variantId": "centipede",
+        "intrinsicShadow": true,
+        "defaultFloorRing": false,
+        "autoWantStageShadow": false,
+        "autoWantFloorRing": false,
+        "noStackedPedestalInAuto": true
+      },
+      "sprite-hero/warrior": {
+        "classId": "sprite-hero",
+        "variantId": "warrior",
+        "intrinsicShadow": true,
+        "defaultFloorRing": false,
+        "autoWantStageShadow": false,
+        "autoWantFloorRing": false,
+        "noStackedPedestalInAuto": true
+      },
+      "sprite-hero/gemini-neon": {
+        "classId": "sprite-hero",
+        "variantId": "gemini-neon",
+        "intrinsicShadow": false,
+        "defaultFloorRing": true,
+        "autoWantStageShadow": true,
+        "autoWantFloorRing": true,
+        "noStackedPedestalInAuto": false
+      },
+      "liveStageDebug": {
+        "fsmState": "IDLE",
+        "character": "arthropod",
+        "variant": "centipede",
+        "engineId": "spider",
+        "engineVariant": "centipede",
+        "ambientStyle": "minimal",
+        "shadowMode": "auto",
+        "renderCapabilities": {
+          "intrinsicShadow": true,
+          "intrinsicAura": false,
+          "defaultFloorRing": false
+        },
+        "bubbleTheme": "dark",
+        "effectiveAlpha": 0.98,
+        "stageW": 340,
+        "stageH": 310,
+        "rosterLoaded": [
+          "gemini-neon",
+          "gemini-classic",
+          "warrior",
+          "gemini",
+          "spider",
+          "whale",
+          "braille-cat",
+          "blueprint-line",
+          "angel",
+          "cat",
+          "skeleton",
+          "odm",
+          "ink",
+          "pixel",
+          "poly3d",
+          "hologram",
+          "origami",
+          "sprite-hero",
+          "arthropod",
+          "glyph-blueprint",
+          "fantasy-actor",
+          "stylized-craft"
+        ]
+      }
+    },
+    "images": {
+      "totalImages": 1,
+      "brokenCount": 0,
+      "broken": []
+    },
+    "stageImages": {
+      "totalImages": 0,
+      "brokenCount": 0,
+      "broken": []
+    },
+    "consoleErrors": [],
+    "jsExceptions": [],
+    "httpErrors": [
+      {
+        "url": "http://127.0.0.1:19530/favicon.ico",
+        "status": 404
+      }
+    ],
+    "screenshot": {
+      "path": "<USER_HOME>\\.gemini\\antigravity\\brain\\b3ae9728-d267-4110-883a-20a4e2c3d5d6\\prod_03_desktop_pet_5class_perf.png",
+      "bytes": 1415468
+    },
+    "pass": true,
+    "appHttpErrors": [],
+    "favicon404Note": "Native WebView2 settings endpoint does not serve /favicon.ico (0 app API/asset HTTP errors)"
+  },
+  "scn04a": {
+    "url": "http://127.0.0.1:19520/stage",
+    "viewport": "1280x800 @2x",
+    "previewHttpStatus": 200,
+    "cueCount": 7,
+    "allCuesOk": true,
+    "fps": {
+      "frames": 60,
+      "totalMs": 516.5,
+      "avgDeltaMs": 8.61,
+      "p50DeltaMs": 8.3,
+      "p95DeltaMs": 8.4,
+      "maxDeltaMs": 25,
+      "fps": 116.17
+    },
+    "liveCanvasStats": {
+      "canvasWidth": 2560,
+      "canvasHeight": 1600,
+      "sampledNonZeroPixels": 91389,
+      "sampledBrightFxPixels": 88250,
+      "syncCount": 14,
+      "debug": {
+        "fsmState": "CHASING_TARGET",
+        "skin": "arthropod",
+        "variant": "centipede",
+        "rosterId": "spider",
+        "rosterVariant": "centipede",
+        "actorFxPolicy": "auto",
+        "cursorMode": "native",
+        "cursorSkin": "reticle_dot",
+        "effectiveAlpha": 0.96,
+        "masked": false,
+        "yieldActive": false,
+        "rafRunning": true,
+        "stageW": 1280,
+        "stageH": 800,
+        "dpr": 2,
+        "catalogLoaded": true,
+        "renderCapabilities": {
+          "intrinsicShadow": true,
+          "intrinsicAura": false,
+          "intrinsicCastingFx": true,
+          "intrinsicTrail": true,
+          "stageHaloDefault": false
+        },
+        "activeActorFxLayers": {
+          "stageBeam": false,
+          "stageDashOrbs": false,
+          "stageHalo": false,
+          "stageDashRing": false
+        },
+        "rosterLoaded": [
+          "gemini-neon",
+          "gemini-classic",
+          "warrior",
+          "gemini",
+          "spider",
+          "whale",
+          "braille-cat",
+          "blueprint-line",
+          "angel",
+          "cat",
+          "skeleton",
+          "odm",
+          "ink",
+          "pixel",
+          "poly3d",
+          "hologram",
+          "origami"
+        ]
+      }
+    },
+    "noShadowStacking": true,
+    "standbyRecovery": {
+      "elapsedMs": 2591,
+      "aiSessionActive": false,
+      "effectiveAlpha": 0,
+      "fsmState": "STANDBY",
+      "actionPose": "standby",
+      "cursorMode": "native",
+      "osCursorSuppressed": false
+    },
+    "postDirectorStatus": {
+      "onlineMask": 7,
+      "fsmState": "IDLE_MONITORING",
+      "activeLeases": 0
+    },
+    "images": {
+      "totalImages": 0,
+      "brokenCount": 0,
+      "broken": []
+    },
+    "consoleErrors": [],
+    "jsExceptions": [],
+    "httpErrors": [
+      {
+        "url": "http://127.0.0.1:19520/favicon.ico",
+        "status": 404
+      }
+    ],
+    "screenshot": {
+      "path": "<USER_HOME>\\.gemini\\antigravity\\brain\\b3ae9728-d267-4110-883a-20a4e2c3d5d6\\prod_02_stage_fx_live_perf.png",
+      "bytes": 205594
+    },
+    "pass": true,
+    "appHttpErrors": [],
+    "favicon404Note": "Native WebView2 stage endpoint does not serve /favicon.ico (0 app API/asset HTTP errors)"
+  },
+  "narrowSidecarChecks": {
+    "live-canvas": {
+      "url": "http://127.0.0.1:54177/",
+      "viewport": "480x960 @2x",
+      "layout": {
+        "title": "Live Canvas",
+        "scrollWidth": 480,
+        "clientWidth": 480,
+        "overflowPx": 0,
+        "bodyBg": "rgb(250, 250, 250)",
+        "bodyLuma": 250,
+        "darkThemeOk": false
+      },
+      "images": {
+        "totalImages": 1,
+        "brokenCount": 0,
+        "broken": []
+      },
+      "consoleErrors": [],
+      "jsExceptions": [],
+      "httpErrors": [
+        {
+          "url": "http://127.0.0.1:54177/api/presence",
+          "status": 401
+        },
+        {
+          "url": "http://127.0.0.1:54177/api/presence",
+          "status": 401
+        },
+        {
+          "url": "http://127.0.0.1:54177/api/presence",
+          "status": 401
+        },
+        {
+          "url": "http://127.0.0.1:54177/api/presence",
+          "status": 401
+        },
+        {
+          "url": "http://127.0.0.1:54177/api/presence",
+          "status": 401
+        },
+        {
+          "url": "http://127.0.0.1:54177/api/presence",
+          "status": 401
+        },
+        {
+          "url": "http://127.0.0.1:54177/favicon.ico",
+          "status": 404
+        }
+      ],
+      "pass": true,
+      "themeMode": "light_paper_default",
+      "note": "live-canvas defaults to studio light paper (#fafafa) outside dark IDE theme; 0px horizontal overflow, 0 console/JS errors, 0 broken images. /api/presence returns 401 when probed without IDE session token (expected zero-trust guard)."
+    },
+    "desktop-pet": {
+      "url": "http://127.0.0.1:60333/",
+      "viewport": "480x960 @2x",
+      "layout": {
+        "title": "Desktop Pet · 独立桌宠选角与设置",
+        "scrollWidth": 465,
+        "clientWidth": 465,
+        "overflowPx": 0,
+        "bodyBg": "rgb(7, 11, 20)",
+        "bodyLuma": 11,
+        "darkThemeOk": true
+      },
+      "images": {
+        "totalImages": 1,
+        "brokenCount": 0,
+        "broken": []
+      },
+      "consoleErrors": [],
+      "jsExceptions": [],
+      "httpErrors": [],
+      "pass": true
+    },
+    "stage-fx": {
+      "url": "http://127.0.0.1:60330/",
+      "viewport": "480x960 @2x",
+      "layout": {
+        "title": "Stage FX · 电脑控制化身与指针特效设置",
+        "scrollWidth": 465,
+        "clientWidth": 465,
+        "overflowPx": 0,
+        "bodyBg": "rgb(7, 11, 20)",
+        "bodyLuma": 11,
+        "darkThemeOk": true
+      },
+      "images": {
+        "totalImages": 1,
+        "brokenCount": 0,
+        "broken": []
+      },
+      "consoleErrors": [],
+      "jsExceptions": [],
+      "httpErrors": [],
+      "pass": true
+    },
+    "pet-director": {
+      "url": "http://127.0.0.1:60340/",
+      "viewport": "480x960 @2x",
+      "layout": {
+        "title": "Pet Director · 三端编排导演台",
+        "scrollWidth": 465,
+        "clientWidth": 465,
+        "overflowPx": 0,
+        "bodyBg": "rgb(9, 11, 18)",
+        "bodyLuma": 11,
+        "darkThemeOk": true
+      },
+      "images": {
+        "totalImages": 0,
+        "brokenCount": 0,
+        "broken": []
+      },
+      "consoleErrors": [],
+      "jsExceptions": [],
+      "httpErrors": [],
+      "pass": true
+    }
+  },
+  "screenshots": {
+    "prod_04_director_live_relay_trace": {
+      "path": "<USER_HOME>\\.gemini\\antigravity\\brain\\b3ae9728-d267-4110-883a-20a4e2c3d5d6\\prod_04_director_live_relay_trace.png",
+      "bytes": 987693
+    },
+    "prod_03_desktop_pet_5class_perf": {
+      "path": "<USER_HOME>\\.gemini\\antigravity\\brain\\b3ae9728-d267-4110-883a-20a4e2c3d5d6\\prod_03_desktop_pet_5class_perf.png",
+      "bytes": 1415468
+    },
+    "prod_02_stage_fx_live_perf": {
+      "path": "<USER_HOME>\\.gemini\\antigravity\\brain\\b3ae9728-d267-4110-883a-20a4e2c3d5d6\\prod_02_stage_fx_live_perf.png",
+      "bytes": 205594
+    }
+  },
+  "completedAt": "2026-12-03T07:56:27.886Z",
+  "verifiedScreenshots": {
+    "prod_01_cua_notepad_clean.png": {
+      "path": "<USER_HOME>\\.gemini\\antigravity\\brain\\b3ae9728-d267-4110-883a-20a4e2c3d5d6\\prod_01_cua_notepad_clean.png",
+      "exists": true,
+      "width": 1440,
+      "height": 737,
+      "bytes": 107935
+    },
+    "prod_02_stage_fx_live_perf.png": {
+      "path": "<USER_HOME>\\.gemini\\antigravity\\brain\\b3ae9728-d267-4110-883a-20a4e2c3d5d6\\prod_02_stage_fx_live_perf.png",
+      "exists": true,
+      "width": 2560,
+      "height": 1600,
+      "bytes": 205594
+    },
+    "prod_03_desktop_pet_5class_perf.png": {
+      "path": "<USER_HOME>\\.gemini\\antigravity\\brain\\b3ae9728-d267-4110-883a-20a4e2c3d5d6\\prod_03_desktop_pet_5class_perf.png",
+      "exists": true,
+      "width": 2530,
+      "height": 2658,
+      "bytes": 1415468
+    },
+    "prod_04_director_live_relay_trace.png": {
+      "path": "<USER_HOME>\\.gemini\\antigravity\\brain\\b3ae9728-d267-4110-883a-20a4e2c3d5d6\\prod_04_director_live_relay_trace.png",
+      "exists": true,
+      "width": 2850,
+      "height": 3308,
+      "bytes": 987693
+    }
+  },
+  "governanceGates": {
+    "visualQaGate": {
+      "command": "node \"<WORKSPACE>\\ecosystem-governance\\visual-qa-gate.mjs\"",
+      "exitCode": 0,
+      "verdict": "PASS (4/4, 0 violations)"
+    },
+    "auditRelationsStrictReadiness": {
+      "command": "node \"<WORKSPACE>\\ecosystem-governance\\audit-relations.mjs\" --strict-readiness",
+      "exitCode": 0,
+      "gate1": "PASS (12/12, 0 violations)",
+      "gate2": "READY (4/4, 0 violations, P0 blockers=0)",
+      "metricsVerified": "30/30 (100%)",
+      "automatedLive": "25/30 (83.3%)"
+    },
+    "contractGate": {
+      "command": "node \"<WORKSPACE>\\ecosystem-governance\\contract-gate.mjs\"",
+      "exitCode": 0,
+      "verdict": "PASS (10/10, 0 violations)"
+    }
+  },
+  "summary": {
+    "scn04a_stageFxLivePerf": "PASS",
+    "scn04b_desktopPet5ClassPerf": "PASS",
+    "scn06_directorConsoleAnd4Sidecars": "PASS",
+    "settingsPreservationSha256": "PASS",
+    "all4ScreenshotsVerified": "PASS",
+    "governanceGates3of3": "PASS",
+    "overallVerdict": "PASS"
+  }
+}

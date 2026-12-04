@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0.0",
+  "director": {
+    "pluginId": "pet-director",
+    "baseUrl": "http://127.0.0.1:19540",
+    "consolePath": "/console",
+    "endpoints": {
+      "health": "/health",
+      "status": "/status",
+      "probe": "/probe",
+      "events": "/api/events",
+      "console": "/console",
+      "catalog": "/api/catalog",
+      "config": "/api/config",
+      "presets": "/api/presets",
+      "applyPreset": "/api/apply-preset",
+      "cast": "/api/cast",
+      "rehearseRelay": "/api/rehearse-relay",
+      "releaseLeases": "/api/release-leases",
+      "launchPillars": "/api/launch-pillars",
+      "quit": "/api/quit",
+      "shutdown": "/api/shutdown"
+    }
+  },
+  "surfaces": {
+    "canvas": {
+      "pluginId": "live-canvas",
+      "bitmask": 1,
+      "discovery": {
+        "type": "bridge-json",
+        "bridgePaths": [
+          "~/.gemini/antigravity/plugin_data/live-canvas/bridge.json",
+          "~/.gemini/antigravity-ide/plugin_data/live-canvas/bridge.json"
+        ],
+        "authHeader": "X-LC-Token",
+        "offlinePrefsFile": "ext_prefs_pet-stage-fx.json"
+      },
+      "endpoints": {
+        "presence": "/api/presence",
+        "events": "/api/events",
+        "extPrefs": "/api/ext-prefs"
+      }
+    },
+    "desktop": {
+      "pluginId": "desktop-pet",
+      "bitmask": 2,
+      "baseUrl": "http://127.0.0.1:19530",
+      "discovery": {
+        "type": "runtime-json",
+        "runtimePath": "%APPDATA%/antigravity-desktop-pet/runtime.json",
+        "authHeader": "X-DPET-Token"
+      },
+      "launch": {
+        "executable": "%USERPROFILE%/.gemini/config/plugins/desktop-pet/bin/desktop-pet.exe",
+        "args": []
+      },
+      "endpoints": {
+        "status": "/status",
+        "events": "/api/events",
+        "catalog": "/api/catalog",
+        "config": "/api/config",
+        "trigger": "/api/trigger",
+        "resetPosition": "/api/reset-position"
+      }
+    },
+    "stage": {
+      "pluginId": "stage-fx",
+      "bitmask": 4,
+      "baseUrl": "http://127.0.0.1:19520",
+      "discovery": {
+        "type": "runtime-json",
+        "runtimePath": "%APPDATA%/antigravity-stage-fx/runtime.json",
+        "authHeader": "X-SFX-Token"
+      },
+      "launch": {
+        "executable": "%USERPROFILE%/.gemini/config/plugins/stage-fx/bin/stage-fx-overlay.exe",
+        "args": ["--standalone", "--http-port", "19520"]
+      },
+      "endpoints": {
+        "status": "/status",
+        "events": "/api/events",
+        "catalog": "/api/catalog",
+        "policies": "/api/policies",
+        "config": "/api/config",
+        "cue": "/api/cue",
+        "preview": "/api/preview",
+        "handoffPrepare": "/api/handoff/prepare",
+        "restoreCursor": "/api/restore-cursor",
+        "yieldStatus": "/api/yield-status"
+      }
+    }
+  }
+}

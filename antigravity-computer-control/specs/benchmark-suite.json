@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "antigravity-computer-control-benchmark-suite",
+  "description": "Quantitative end-to-end live desktop test suite measuring both Sender (MCP/Rust engine) and Receiver (real Win32 OS WM_* events) ground truth across 10 metric dimensions (M1..M10).",
+  "kpis": [
+    { "id": "M1_ENDPOINT_ACCURACY",    "name": "终点落点精度 (Endpoint Error)",          "target": "<= 1.5 px",                     "unit": "px" },
+    { "id": "M2_TIMELINE_PACING",      "name": "时间轴调度精度 (Duration / Lag)",        "target": "|ΔT| <= 40 ms, maxLag <= 20 ms","unit": "ms" },
+    { "id": "M3_VARIABLE_ACCEL",       "name": "可变加速度形态保真度 (Kinematics)",       "target": "ballistic t_peak < 0.40, min_jerk t_peak ∈ [0.35, 0.65], speed_cv > 0.25", "unit": "ratio" },
+    { "id": "M4_CORRELATED_NOISE",     "name": "相关过程噪音平滑性/有界性/可复现性",      "target": "RMS > 0.8 px, lag1_rho > 0.45, maxDev <= bound+2px, seedDiff <= 1.5px, endErr <= 1.5px", "unit": "px / rho" },
+    { "id": "M5_DWELL_AND_INERTIA",    "name": "点击驻留时长 & 惯性滚轮守恒",             "target": "|dwell - target| <= 25 ms; wheel ticks >= 3, sum == exact delta, span >= 65% dur", "unit": "ms / delta" },
+    { "id": "M6_MOUSELATCH_ORTHO",     "name": "MouseLatch 跨轮次正交拖拽",              "target": "OS mousedown == 1, mouseup == 1 across >=3 separate MCP turns + mid-drag observe", "unit": "count" },
+    { "id": "M7_TYPING_CADENCE",       "name": "节奏化打字保真度与隐私脱敏",              "target": "100% char fidelity, interval std > 4 ms, 0 plaintext leak in decision_trace", "unit": "% / ms" },
+    { "id": "M8_UIA_SEMANTIC",         "name": "Tier 0 STA UIA 语义执行与纪元护栏",       "target": "SetValue/Invoke/Toggle 100% readback match, stale obs_epoch 100% blocked", "unit": "%" },
+    { "id": "M9_VISION_COMPOUND_DIFF", "name": "抗遮挡截屏 + 复眼 1:1 + 4帧去噪差分",     "target": "valid non-blank PNG, 100% targets intact at 1:1, 4-frame diff status == changed", "unit": "bool" },
+    { "id": "M10_SAFETY_GOVERNANCE",   "name": "安全红线 + Tier C 审批 + 账本零漂移",     "target": "Hard-Deny 100% blocked, Tier C single-use token enforced, ledgerOsDrift == false", "unit": "bool" }
+  ],
+  "cases": [
+    { "id": "TC01_UIA_AND_EPOCH",       "metrics": ["M8_UIA_SEMANTIC"],       "description": "Bind live arena, snapshot UIA, execute SetValue + Toggle + Invoke, verify stale obs_epoch rejection" },
+    { "id": "TC02_SAFETY_GATES",        "metrics": ["M10_SAFETY_GOVERNANCE"], "description": "Verify Hard-Deny on Win+R / modifier-only chord / Antigravity self-host, plus Tier C single-use approval on Delete Permanently" },
+    { "id": "TC03_KINEMATICS_MINJERK",  "metrics": ["M1_ENDPOINT_ACCURACY", "M2_TIMELINE_PACING", "M3_VARIABLE_ACCEL"], "description": "Draw stroke with minimum_jerk profile (450ms) and verify symmetric bell velocity profile on OS receiver" },
+    { "id": "TC04_KINEMATICS_FITTS",    "metrics": ["M1_ENDPOINT_ACCURACY", "M2_TIMELINE_PACING", "M3_VARIABLE_ACCEL"], "description": "Draw stroke with ballistic_fitts profile (450ms) and verify early velocity peak + smooth asymptotic braking" },
+    { "id": "TC05_ACCEL_FORMULA",       "metrics": ["M1_ENDPOINT_ACCURACY", "M3_VARIABLE_ACCEL"], "description": "Draw stroke using custom AST accel_formula='sin(2*pi*t)' & velocity_keyframes" },
+    { "id": "TC06_OU_NOISE_AND_SEED",   "metrics": ["M1_ENDPOINT_ACCURACY", "M4_CORRELATED_NOISE"], "description": "Draw two noisy strokes with identical seed=2026 (lateral_px=10, speed_ratio=0.18, tau_ms=80) and measure RMS, lag-1 autocorrelation, max deviation, endpoint error, and seed reproducibility" },
+    { "id": "TC07_MOUSELATCH_CLOSED",   "metrics": ["M6_MOUSELATCH_ORTHO", "M9_VISION_COMPOUND_DIFF"], "description": "Cross-turn press -> move_path -> desktop_observe(capture_window) -> move_path -> release; verify exactly 1 WM_LBUTTONDOWN & 1 WM_LBUTTONUP" },
+    { "id": "TC08_CHOREO_TIMELINE",     "metrics": ["M2_TIMELINE_PACING", "M5_DWELL_AND_INERTIA", "M7_TYPING_CADENCE"], "description": "Single unified desktop_input(timeline) combining click dwell(85ms), move_path(OU noise), wheel_inertia(-480 over 240ms), rhythmic key_text(cadence), and staggered hotkey" },
+    { "id": "TC09_VISION_CE_4FDIFF",    "metrics": ["M9_VISION_COMPOUND_DIFF"], "description": "Verify PrintWindow capture, dsh-compound-eye 1:1 target-avoiding slicing, and 4-frame denoised diff detection across a real drawn stroke" }
+  ]
+}

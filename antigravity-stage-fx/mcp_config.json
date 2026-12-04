@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "stage-fx": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server/mcp-server.mjs"
+      ],
+      "tools": {
+        "stage_fx": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

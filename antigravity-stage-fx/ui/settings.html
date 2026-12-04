@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stage FX · 电脑控制化身与指针特效设置</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: rgba(15, 23, 42, 0.78);
+      --bg-card: rgba(20, 30, 52, 0.72);
+      --bg-card-hover: rgba(30, 44, 74, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-active: rgba(34, 211, 238, 0.78);
+      --cyan: #22d3ee;
+      --pink: #f472b6;
+      --violet: #a78bfa;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 500px at 12% -10%, rgba(34, 211, 238, 0.14), transparent 60%),
+        radial-gradient(760px 460px at 92% 6%, rgba(244, 114, 182, 0.12), transparent 62%),
+        radial-gradient(640px 480px at 50% 108%, rgba(167, 139, 250, 0.11), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 28px 40px;
+      line-height: 1.45;
+    }
+    .shell { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+    /* Header */
+    .header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 18px 22px; border-radius: 20px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(135deg, rgba(34,211,238,0.22), rgba(244,114,182,0.22));
+      border: 1px solid rgba(34,211,238,0.45);
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .brand-icon img { width: 34px; height: 34px; }
+    .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .dot.warn { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+
+    .btn {
+      cursor: pointer; border: none; outline: none; font: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 16px; border-radius: 11px; font-size: 13px; font-weight: 600;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6 58%, #ec4899);
+      color: #ffffff; box-shadow: 0 8px 24px rgba(34, 211, 238, 0.26);
+    }
+    .btn-primary:hover { box-shadow: 0 10px 28px rgba(34, 211, 238, 0.42); transform: translateY(-1px); }
+    .btn-ghost {
+      background: rgba(30, 41, 59, 0.85); color: #e2e8f0; border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(51, 65, 85, 0.9); border-color: rgba(148,163,184,0.38); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+
+    /* Sections */
+    .panel {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 20px;
+      padding: 20px 22px; backdrop-filter: blur(16px);
+    }
+    .panel-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .panel-title { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .panel-sub { font-size: 12.5px; color: var(--muted); }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(34, 211, 238, 0.15); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.36);
+    }
+    .badge-violet {
+      background: rgba(167, 139, 250, 0.16); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.42);
+    }
+
+    /* Aligned 3+1 Categories & Live Canvas Avatar Cards */
+    .cat-section { margin-bottom: 16px; }
+    .cat-section:last-of-type { margin-bottom: 0; }
+    .cat-label {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.7px; color: #94a3b8; text-transform: uppercase;
+    }
+    .cat-label::after {
+      content: ""; flex: 1; height: 1px;
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0.26), transparent);
+    }
+    .avatar-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 14px;
+    }
+    .avatar-card {
+      position: relative; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 14px 12px 13px; border-radius: 16px; gap: 7px;
+      background: var(--bg-card); border: 1.5px solid var(--border);
+      transition: all 0.18s ease;
+    }
+    .avatar-card:hover {
+      background: var(--bg-card-hover); border-color: rgba(148, 163, 184, 0.38); transform: translateY(-2px);
+    }
+    .avatar-card.active {
+      background: linear-gradient(165deg, rgba(34, 211, 238, 0.16), rgba(167, 139, 250, 0.11));
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25), 0 12px 28px rgba(34, 211, 238, 0.16);
+    }
+    .avatar-check {
+      position: absolute; top: 9px; right: 9px; width: 21px; height: 21px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #06101e; font-size: 12px; font-weight: 800; display: grid; place-items: center;
+      opacity: 0; transform: scale(0.7); transition: all 0.16s ease;
+    }
+    .avatar-card.active .avatar-check { opacity: 1; transform: scale(1); }
+    .avatar-stage {
+      width: 100px; height: 100px; border-radius: 15px;
+      background: radial-gradient(circle at 50% 48%, rgba(34, 211, 238, 0.16), rgba(7, 11, 20, 0.74));
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: inset 0 0 18px rgba(2, 6, 23, 0.56);
+      display: grid; place-items: center; position: relative; overflow: hidden;
+    }
+    .avatar-card.active .avatar-stage {
+      border-color: rgba(34, 211, 238, 0.48);
+      background: radial-gradient(circle at 50% 48%, rgba(34, 211, 238, 0.22), rgba(7, 11, 20, 0.78));
+    }
+    .avatar-stage canvas {
+      width: 100px; height: 100px; display: block;
+      transition: transform 0.2s ease;
+    }
+    .avatar-card:hover .avatar-stage canvas { transform: scale(1.04); }
+    .avatar-name { font-size: 13px; font-weight: 700; color: var(--text); }
+    .avatar-tag {
+      font-size: 11px; color: var(--muted); line-height: 1.38; min-height: 30px;
+    }
+    .variant-row {
+      width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px;
+      margin-top: 2px; padding-top: 8px; border-top: 1px dashed rgba(148, 163, 184, 0.2);
+    }
+    .vchip {
+      cursor: pointer; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      color: #cbd5e1; background: rgba(7, 11, 20, 0.68); border: 1px solid rgba(148, 163, 184, 0.26);
+      transition: all 0.14s ease;
+    }
+    .vchip:hover { color: #ffffff; border-color: rgba(34, 211, 238, 0.65); }
+    .vchip.previewed {
+      color: #e0f2fe; border-color: rgba(34, 211, 238, 0.52);
+      background: rgba(30, 58, 138, 0.44);
+    }
+    .vchip.active {
+      color: #06101e; border-color: transparent;
+      background: linear-gradient(135deg, var(--vaccent, var(--cyan)), #e0f2fe);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.36);
+    }
+
+    /* Custom Avatar Inputs (Single PNG + Codex Atlas) */
+    .custom-grid {
+      margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    @media (max-width: 820px) { .custom-grid { grid-template-columns: 1fr; } }
+    .custom-box {
+      padding: 12px 14px; border-radius: 14px;
+      background: var(--bg-card); border: 1px solid var(--border);
+    }
+    .custom-box.active {
+      border-color: var(--cyan);
+      background: linear-gradient(160deg, rgba(34, 211, 238, 0.12), rgba(167, 139, 250, 0.08));
+    }
+    .custom-row { display: flex; gap: 7px; margin-top: 8px; }
+    .custom-row input {
+      flex: 1; min-width: 0; padding: 7px 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: rgba(7, 11, 20, 0.72);
+      color: var(--text); font-size: 12px; outline: none;
+    }
+    .custom-row input:focus { border-color: rgba(34, 211, 238, 0.58); }
+
+    /* Two-column lower section */
+    .split { display: grid; grid-template-columns: 1.18fr 1fr; gap: 20px; }
+    @media (max-width: 880px) { .split { grid-template-columns: 1fr; } }
+
+    /* Pointer Mode Cards */
+    .pointer-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin-bottom: 16px; }
+    @media (max-width: 600px) { .pointer-modes { grid-template-columns: 1fr; } }
+    .mode-card {
+      cursor: pointer; padding: 14px 13px; border-radius: 15px;
+      background: var(--bg-card); border: 1.5px solid var(--border);
+      transition: all 0.16s ease; display: flex; flex-direction: column; gap: 7px;
+    }
+    .mode-card:hover { background: var(--bg-card-hover); border-color: rgba(148,163,184,0.36); }
+    .mode-card.active {
+      background: linear-gradient(160deg, rgba(34,211,238,0.16), rgba(244,114,182,0.10));
+      border-color: var(--cyan);
+      box-shadow: 0 8px 22px rgba(34,211,238,0.15);
+    }
+    .mode-top { display: flex; align-items: center; gap: 9px; }
+    .mode-ico {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .mode-card.active .mode-ico { border-color: rgba(34,211,238,0.55); }
+    .mode-name { font-size: 14px; font-weight: 700; }
+    .mode-desc { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+
+    /* Cursor Skin Chips */
+    .sub-label { font-size: 12.5px; font-weight: 600; color: #cbd5e1; margin-bottom: 9px; display: flex; justify-content: space-between; }
+    .cursor-skins { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px; transition: opacity 0.2s; }
+    .cursor-skins.dimmed { opacity: 0.42; pointer-events: none; }
+    .skin-chip {
+      cursor: pointer; padding: 10px 12px; border-radius: 12px;
+      background: var(--bg-card); border: 1.5px solid var(--border);
+      display: flex; align-items: center; gap: 10px; transition: all 0.15s ease;
+    }
+    .skin-chip:hover { background: var(--bg-card-hover); }
+    .skin-chip.active { border-color: var(--pink); background: rgba(244, 114, 182, 0.13); }
+    .skin-chip-title { font-size: 13px; font-weight: 700; }
+    .skin-chip-sub { font-size: 11px; color: var(--muted); }
+
+    /* Interactive Mini Preview Pad */
+    .preview-pad-wrap {
+      position: relative; border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      background:
+        linear-gradient(rgba(148,163,184,0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(90deg, rgba(148,163,184,0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+        #080f1e;
+      height: 148px;
+    }
+    #pointerPad { width: 100%; height: 100%; display: block; }
+    .pad-hint {
+      position: absolute; left: 12px; bottom: 9px; font-size: 11px; color: rgba(203,213,225,0.72);
+      pointer-events: none; background: rgba(7,11,20,0.65); padding: 3px 8px; border-radius: 999px;
+    }
+
+    /* Toggles & Sliders */
+    .toggle-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 13px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border);
+    }
+    .toggle-row strong { font-size: 13px; display: block; }
+    .toggle-row span { font-size: 11.5px; color: var(--muted); }
+    .switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; cursor: pointer; border-radius: 999px;
+      background: rgba(71, 85, 105, 0.7); transition: 0.18s;
+    }
+    .slider::before {
+      content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+      border-radius: 50%; background: #fff; transition: 0.18s;
+    }
+    .switch input:checked + .slider { background: linear-gradient(135deg, var(--cyan), var(--violet)); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+
+    .range-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .range-box {
+      padding: 10px 13px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border);
+    }
+    .range-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+    .range-val { color: var(--cyan); font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    .policy-block { margin-bottom: 14px; padding: 11px 13px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border); }
+    .policy-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .policy-head strong { font-size: 13px; }
+    .policy-head span { font-size: 11px; color: var(--muted); }
+    .policy-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .policy-chip {
+      cursor: pointer; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border); color: #cbd5e1;
+      transition: all 0.15s ease;
+    }
+    .policy-chip:hover { border-color: rgba(148,163,184,0.45); color: #f8fafc; }
+    .policy-chip.active {
+      border-color: var(--cyan); color: #ecfeff;
+      background: linear-gradient(135deg, rgba(34,211,238,0.22), rgba(167,139,250,0.18));
+    }
+
+    /* Footer */
+    .footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 12px; color: var(--muted); padding: 4px 6px;
+    }
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; padding: 10px 16px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #d1fae5; font-size: 13px; font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.2s ease;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon"><img src="/assets/logo.svg" alt="Stage FX" /></div>
+        <div>
+          <h1>Stage FX · AI 电脑控制化身设置</h1>
+          <p>独立引擎 · 零胶水共存 · 仅在 AI 操控电脑时自动启动特效（人类操作 100% 静默）</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="pill" id="liveStatusPill"><span class="dot" id="liveDot"></span><span id="liveStatusText">连接中...</span></span>
+        <button class="btn btn-ghost" id="btnRestoreCursor" title="立即强制恢复 Windows 原生系统指针">↺ 恢复原指针</button>
+        <button class="btn btn-primary" id="btnPreview">▶ 一键试演当前配置</button>
+      </div>
+    </header>
+
+    <!-- Section 1: Character Picker (5 Art Classes · 22 Live Objects + Precision Reticle + Live 60fps Canvas Previews + Custom Sprite/Atlas) -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          1. 选择电脑控制化身角色
+          <span class="badge" id="activeSkinBadge">sprite-hero · gemini-neon</span>
+          <span class="badge badge-violet" id="rosterCountBadge">5 大艺术类 · 22 种活体对象 + 极简准星</span>
+        </div>
+        <div class="panel-sub">每张艺术类卡片均内置 60fps 实时 Canvas 动画预览，点击二级扩展芯片即时切换形态并同步生效，与桌宠及画布宠物 100% 隔离共存</div>
+      </div>
+      <div id="categoryHost"></div>
+
+      <div class="custom-grid">
+        <div class="custom-box" id="customSpriteBox">
+          <div class="policy-head" style="margin-bottom: 0;">
+            <strong>自定义透明单图 PNG（可选）</strong>
+            <span>本地绝对路径 · 自动叠加流光与追逐运动学</span>
+          </div>
+          <div class="custom-row">
+            <input type="text" id="inpCustomSpritePath" placeholder="例如 D:\avatars\my_avatar.png" />
+            <button type="button" class="btn btn-primary btn-sm" id="btnUseCustomSprite">载入单图</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnClearCustomSprite" title="清除单图路径">清除</button>
+          </div>
+        </div>
+        <div class="custom-box" id="customAtlasBox">
+          <div class="policy-head" style="margin-bottom: 0;">
+            <strong>自制 Codex 精灵图集（1536×2288 / 1536×1872 PNG）</strong>
+            <span>原生支持 9 态动画 + 16 方向凝视</span>
+          </div>
+          <div class="custom-row">
+            <input type="text" id="inpCustomAtlasPath" placeholder="例如 D:\avatars\my_pet_atlas.png" />
+            <button type="button" class="btn btn-primary btn-sm" id="btnUseCustomAtlas">载入图集</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnClearCustomAtlas" title="清除图集路径">清除</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2 & 3 Split -->
+    <div class="split">
+      <!-- Section 2: Pointer Mode & Cursor FX -->
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">2. 指针模式与特效指针 <span class="badge" id="activeCursorBadge">原指针</span></div>
+          <div class="panel-sub">AI 结束或真人接管瞬间自动恢复 Windows 原指针（SFX-INV-12）</div>
+        </div>
+
+        <div class="pointer-modes" id="pointerModes"></div>
+
+        <div class="sub-label">
+          <span>特效指针造型（选择「特效指针」时生效）</span>
+          <span style="color: var(--muted); font-weight: 400;" id="cursorSkinHint"></span>
+        </div>
+        <div class="cursor-skins" id="cursorSkins"></div>
+
+        <div class="preview-pad-wrap" id="padWrap">
+          <canvas id="pointerPad"></canvas>
+          <div class="pad-hint" id="padHint">在此画板移动或点击，实时预览所选指针模式与拖尾特效</div>
+        </div>
+      </section>
+
+      <!-- Section 3: Stage FX Switches & Tuning -->
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">3. 特效开关与手感微调</div>
+          <div class="panel-sub">修改即刻生效并自动持久化保存</div>
+        </div>
+
+        <div class="toggle-list" id="toggleList"></div>
+
+        <div class="policy-block">
+          <div class="policy-head"><strong>化身停靠侧策略（消极自由）</strong><span id="sidePolicyDesc">读取前台窗口边界自动防越界，也可自由固定左右</span></div>
+          <div class="policy-chips" id="sidePolicyChips"></div>
+        </div>
+        <div class="policy-block">
+          <div class="policy-head"><strong>打字时特效指针策略</strong><span id="typingPolicyDesc">打字追击光标时如何处理闲置的特效指针</span></div>
+          <div class="policy-chips" id="typingPolicyChips"></div>
+        </div>
+        <div class="policy-block">
+          <div class="policy-head"><strong>化身特效分层（防叠加 · 消极自由）</strong><span id="actorFxPolicyDesc">尊重角色自带投影/光晕/施法与尾迹，避免通用星光叠盖</span></div>
+          <div class="policy-chips" id="actorFxPolicyChips"></div>
+        </div>
+        <div class="policy-block">
+          <div class="policy-head"><strong>注入信号过滤（防输入法误唤醒）</strong><span id="injectedFilterDesc">仅响应带可信签名的注入键鼠与显式 API 触发</span></div>
+          <div class="policy-chips" id="injectedFilterChips"></div>
+        </div>
+
+        <div class="range-group">
+          <div class="range-box">
+            <div class="range-head"><span>角色尺寸缩放</span><span class="range-val" id="valScale">1.00×</span></div>
+            <input type="range" id="rngScale" min="0.65" max="1.50" step="0.05" value="1.00" />
+          </div>
+          <div class="range-box">
+            <div class="range-head"><span>点位礼让间距</span><span class="range-val" id="valStandoff">74 px</span></div>
+            <input type="range" id="rngStandoff" min="48" max="120" step="2" value="74" />
+          </div>
+          <div class="range-box">
+            <div class="range-head"><span>整体不透明度</span><span class="range-val" id="valOpacity">96%</span></div>
+            <input type="range" id="rngOpacity" min="30" max="100" step="2" value="96" />
+          </div>
+          <div class="range-box">
+            <div class="range-head"><span>AI 结束隐身延迟</span><span class="range-val" id="valIdleMs">1.8 s</span></div>
+            <input type="range" id="rngIdleMs" min="600" max="4000" step="200" value="1800" />
+          </div>
+          <div class="range-box">
+            <div class="range-head"><span>礼让静默自动重试</span><span class="range-val" id="valYieldWait">3.5 s</span></div>
+            <input type="range" id="rngYieldWait" min="1500" max="8000" step="500" value="3500" />
+          </div>
+          <div class="range-box">
+            <div class="range-head"><span>礼让最大重试上限</span><span class="range-val" id="valYieldRetries">3 次</span></div>
+            <input type="range" id="rngYieldRetries" min="1" max="5" step="1" value="3" />
+          </div>
+        </div>
+        <div style="margin-top: 12px; display: flex; justify-content: flex-end; gap: 10px;">
+          <button class="btn btn-ghost" id="btnTestYieldIsland" title="在屏幕顶部弹出一次真实的礼让灵动岛（可点继续/取消，或不点等待倒计时自动重试）">🏝 预览礼让灵动岛</button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <div id="telemetryLine">实时探针：等待同步...</div>
+      <div>安全红线：零 OS 输入注入 · 零明文键盘记录 · WDA 原生截屏免疫</div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">已保存并实时生效</div>
+
+  <!-- Standalone Stage FX Roster Runtime, 5 Art Classes (22 Live Objects) & Codex Atlas -->
+  <script src="/assets/roster/roster-runtime.js"></script>
+  <script src="/assets/roster/gemini-neon.js"></script>
+  <script src="/assets/roster/gemini-classic.js"></script>
+  <script src="/assets/roster/warrior.js"></script>
+  <script src="/assets/roster/gemini.js"></script>
+  <script src="/assets/roster/spider.js"></script>
+  <script src="/assets/roster/whale.js"></script>
+  <script src="/assets/roster/glyph-variants.js"></script>
+  <script src="/assets/roster/angel.js"></script>
+  <script src="/assets/roster/cat.js"></script>
+  <script src="/assets/roster/skeleton.js"></script>
+  <script src="/assets/roster/odm.js"></script>
+  <script src="/assets/roster/stylized-craft.js"></script>
+  <script src="/assets/roster/codex-atlas.js"></script>
+
+  <script>
+    const FALLBACK_CATALOG = {
+      categories: [
+        { id: "art-classes", label: "五大艺术类 · 5 ART CLASSES (22 种活体对象)" },
+        { id: "precision",   label: "极简精密仪态 · PRECISION" },
+      ],
+      legacyAliases: {
+        "gemini-neon":      { skin: "sprite-hero",     variant: "gemini-neon" },
+        "gemini-blackcat":  { skin: "sprite-hero",     variant: "blackcat" },
+        "gemini-classic":   { skin: "sprite-hero",     variant: "gemini-classic" },
+        "warrior":          { skin: "sprite-hero",     variant: "warrior" },
+        "ironclad-warrior": { skin: "sprite-hero",     variant: "warrior" },
+        "spider":           { skin: "arthropod",       variant: "prism" },
+        "whale":            { skin: "glyph-blueprint", variant: "whale" },
+        "braille-cat":      { skin: "glyph-blueprint", variant: "braille-cat" },
+        "blueprint-line":   { skin: "glyph-blueprint", variant: "blueprint-line" },
+        "odm":              { skin: "fantasy-actor",   variant: "odm" },
+        "angel":            { skin: "fantasy-actor",   variant: "angel" },
+        "prism-spirit":     { skin: "fantasy-actor",   variant: "angel" },
+        "cat":              { skin: "fantasy-actor",   variant: "cat" },
+        "cyber-cat":        { skin: "fantasy-actor",   variant: "cat" },
+        "skeleton":         { skin: "fantasy-actor",   variant: "skeleton" },
+        "gemini":           { skin: "fantasy-actor",   variant: "gemini-star" },
+        "gemini-star":      { skin: "fantasy-actor",   variant: "gemini-star" },
+        "ink":              { skin: "stylized-craft",  variant: "ink" },
+        "pixel":            { skin: "stylized-craft",  variant: "pixel" },
+        "poly3d":           { skin: "stylized-craft",  variant: "poly3d" },
+        "hologram":         { skin: "stylized-craft",  variant: "hologram" },
+        "origami":          { skin: "stylized-craft",  variant: "origami" },
+      },
+      legacyVariantAliases: {
+        "sprite-hero": { neon: "gemini-neon", "ironclad-warrior": "warrior" },
+        "fantasy-actor": { gemini: "gemini-star", "cyber-cat": "cat", "prism-spirit": "angel" },
+      },
+      skins: {
+        "sprite-hero": {
+          id: "sprite-hero", category: "art-classes", displayName: "精修精灵图 · Sprite Hero", shortName: "精修精灵",
+          tagline: "4 种纯透精修立绘 × 实时数学公式特效 · 双子霓虹 / 异瞳黑猫 / 经典双子 / 铁壁狂战",
+          kind: "sprite_pack", defaultVariant: "gemini-neon",
+          variants: [
+            { id: "gemini-neon", name: "霓虹猫耳娘", accent: "#22D3EE", rosterId: "gemini-neon", rosterVariant: "neon" },
+            { id: "blackcat", name: "霓虹异瞳黑猫", accent: "#F472B6", rosterId: "gemini-neon", rosterVariant: "blackcat" },
+            { id: "gemini-classic", name: "双子星芒 · 经典", accent: "#818CF8", rosterId: "gemini-classic", rosterVariant: "" },
+            { id: "warrior", name: "铁壁狂战 · 肌肉男战士", accent: "#F97316", rosterId: "warrior", rosterVariant: "" },
+          ],
+        },
+        "arthropod": {
+          id: "arthropod", category: "art-classes", displayName: "节肢机械虫群 · Arthropod IK", shortName: "节肢虫群",
+          tagline: "5 种多足逆运动学步态 · 棱镜蛛 / 碳纤机甲 / 机械蜈蚣 / 六足甲虫 / 暗影盲蛛",
+          kind: "code_avatar", defaultVariant: "prism",
+          variants: [
+            { id: "prism", name: "棱镜玻璃蛛", accent: "#00E5FF", rosterId: "spider", rosterVariant: "prism" },
+            { id: "carbon", name: "碳纤机甲蛛", accent: "#F59E0B", rosterId: "spider", rosterVariant: "carbon" },
+            { id: "centipede", name: "机械蜈蚣", accent: "#A855F7", rosterId: "spider", rosterVariant: "centipede" },
+            { id: "walknet", name: "全息步态蛛", accent: "#34D399", rosterId: "spider", rosterVariant: "walknet" },
+            { id: "limbo", name: "暗影潜行蛛", accent: "#94A3B8", rosterId: "spider", rosterVariant: "limbo" },
+          ],
+        },
+        "glyph-blueprint": {
+          id: "glyph-blueprint", category: "art-classes", displayName: "字符与工程线 · Glyph & Blueprint", shortName: "字符蓝图",
+          tagline: "3 种代码原生排版与工程矢量 · 字符画巨鲸 / 盲文点阵星猫 / 建筑蓝图线灵",
+          kind: "code_avatar", defaultVariant: "whale",
+          variants: [
+            { id: "whale", name: "字符画巨鲸", accent: "#38BDF8", rosterId: "whale", rosterVariant: "" },
+            { id: "braille-cat", name: "盲文点阵星猫", accent: "#A78BFA", rosterId: "braille-cat", rosterVariant: "" },
+            { id: "blueprint-line", name: "建筑蓝图线灵", accent: "#0EA5E9", rosterId: "blueprint-line", rosterVariant: "" },
+          ],
+        },
+        "fantasy-actor": {
+          id: "fantasy-actor", category: "art-classes", displayName: "幻想物理剧场 · Fantasy Actor", shortName: "幻想剧场",
+          tagline: "5 种高动态物理剧场角色 · 立体机动斥候 / 神圣天使 / 可爱橘猫 / 幽灵骷髅 / 星浮双子",
+          kind: "code_avatar", defaultVariant: "odm",
+          variants: [
+            { id: "odm", name: "立体机动斥候", accent: "#38BDF8", rosterId: "odm", rosterVariant: "" },
+            { id: "angel", name: "神圣天使", accent: "#FDE68A", rosterId: "angel", rosterVariant: "" },
+            { id: "cat", name: "可爱橘猫", accent: "#FB923C", rosterId: "cat", rosterVariant: "" },
+            { id: "skeleton", name: "幽灵骷髅", accent: "#34D399", rosterId: "skeleton", rosterVariant: "" },
+            { id: "gemini-star", name: "星浮双子矢量", accent: "#C084FC", rosterId: "gemini", rosterVariant: "" },
+          ],
+        },
+        "stylized-craft": {
+          id: "stylized-craft", category: "art-classes", displayName: "风格化工艺材质 · Stylized Craft", shortName: "工艺材质",
+          tagline: "5 种实验视觉工艺材质 · 水墨剪影 / 8-bit 像素 / 实时真 3D / 全息流体 / 12fps 折纸",
+          kind: "code_avatar", defaultVariant: "ink",
+          variants: [
+            { id: "ink", name: "水墨剪影浮雕", accent: "#818CF8", rosterId: "ink", rosterVariant: "" },
+            { id: "pixel", name: "8-bit 像素侠", accent: "#4ADE80", rosterId: "pixel", rosterVariant: "" },
+            { id: "poly3d", name: "实时真 3D 辅助机", accent: "#F59E0B", rosterId: "poly3d", rosterVariant: "" },
+            { id: "hologram", name: "光学全息流体", accent: "#22D3EE", rosterId: "hologram", rosterVariant: "" },
+            { id: "origami", name: "12fps 折纸定格", accent: "#FB923C", rosterId: "origami", rosterVariant: "" },
+          ],
+        },
+        "minimal-reticle": {
+          id: "minimal-reticle", category: "precision", displayName: "极简精密准星 · Reticle", shortName: "极简准星",
+          tagline: "零角色遮挡 · 纯几何光带与锁止环", kind: "reticle_only",
+        },
+      },
+      cursorModes: [
+        { id: "native", displayName: "原指针", subtitle: "保留系统原生鼠标指针，叠加拖尾与光束特效" },
+        { id: "fx_pointer", displayName: "特效指针", subtitle: "AI 操控时替换为高光定制特效指针，结束或真人接管瞬间自动还原原指针" },
+        { id: "hidden", displayName: "隐藏指针", subtitle: "AI 操控时隐藏系统指针仅由角色与施法光束直击点位，结束或真人接管瞬间自动还原" },
+      ],
+      cursorSkins: [
+        { id: "prism_blade", displayName: "星芒光刃", description: "半透黑曜石棱镜光刃 + 青粉星芒尖端（随点击缩放与速度微倾）" },
+        { id: "star_wand", displayName: "双子星魔杖", description: "四角星芒法杖指针 + 环绕光环，最配双子星霓虹化身" },
+        { id: "neon_paw", displayName: "霓虹猫爪", description: "发光肉垫猫爪指针，点击弹出小爪光环，最配黑猫与橘猫化身" },
+        { id: "reticle_dot", displayName: "极简激光准星", description: "高精度十字光点准星，适合极简工程视觉" },
+      ],
+      actorFxPolicies: [
+        { id: "auto", label: "智能防叠加", description: "尊重角色自带投影/光晕/施法与尾迹（节肢虫群/巨鲸/双子星/狂战等零重复光束、零底影与光球叠加；自定义静态图自动补光束）" },
+        { id: "character_only", label: "纯角色原生", description: "化身本体层完全不叠加通用光束、冲刺光球与底环，100% 呈现角色原生演出" },
+        { id: "stage_enhanced", label: "强制叠加星光", description: "消极自由覆盖：在任意角色之上额外叠加通用施法光束、冲刺星光球与旋转底环" },
+      ],
+    };
+
+    const CLASS_VARIANT_ROSTER_MAP = {
+      "sprite-hero:gemini-neon":    { rosterId: "gemini-neon",    rosterVariant: "neon" },
+      "sprite-hero:blackcat":       { rosterId: "gemini-neon",    rosterVariant: "blackcat" },
+      "sprite-hero:gemini-classic": { rosterId: "gemini-classic", rosterVariant: "" },
+      "sprite-hero:warrior":        { rosterId: "warrior",        rosterVariant: "" },
+      "arthropod:prism":            { rosterId: "spider",         rosterVariant: "prism" },
+      "arthropod:carbon":           { rosterId: "spider",         rosterVariant: "carbon" },
+      "arthropod:centipede":        { rosterId: "spider",         rosterVariant: "centipede" },
+      "arthropod:walknet":          { rosterId: "spider",         rosterVariant: "walknet" },
+      "arthropod:limbo":            { rosterId: "spider",         rosterVariant: "limbo" },
+      "glyph-blueprint:whale":          { rosterId: "whale",          rosterVariant: "" },
+      "glyph-blueprint:braille-cat":    { rosterId: "braille-cat",    rosterVariant: "" },
+      "glyph-blueprint:blueprint-line": { rosterId: "blueprint-line", rosterVariant: "" },
+      "fantasy-actor:odm":          { rosterId: "odm",            rosterVariant: "" },
+      "fantasy-actor:angel":        { rosterId: "angel",          rosterVariant: "" },
+      "fantasy-actor:cat":          { rosterId: "cat",            rosterVariant: "" },
+      "fantasy-actor:skeleton":     { rosterId: "skeleton",       rosterVariant: "" },
+      "fantasy-actor:gemini-star":  { rosterId: "gemini",         rosterVariant: "" },
+      "stylized-craft:ink":         { rosterId: "ink",            rosterVariant: "" },
+      "stylized-craft:pixel":       { rosterId: "pixel",          rosterVariant: "" },
+      "stylized-craft:poly3d":      { rosterId: "poly3d",         rosterVariant: "" },
+      "stylized-craft:hologram":    { rosterId: "hologram",       rosterVariant: "" },
+      "stylized-craft:origami":     { rosterId: "origami",        rosterVariant: "" },
+    };
+
+    const DEFAULT_CLASS_VARIANTS = {
+      "sprite-hero": "gemini-neon",
+      "arthropod": "prism",
+      "glyph-blueprint": "whale",
+      "fantasy-actor": "odm",
+      "stylized-craft": "ink",
+    };
+
+    const state = {
+      catalog: FALLBACK_CATALOG,
+      policies: null,
+      config: {
+        skin: "sprite-hero",
+        variant: "gemini-neon",
+        variants: {
+          "sprite-hero": "gemini-neon",
+          "arthropod": "prism",
+          "glyph-blueprint": "whale",
+          "fantasy-actor": "odm",
+          "stylized-craft": "ink",
+        },
+        followMode: "chase_target",
+        cursorMode: "native",
+        cursorSkin: "prism_blade",
+        watchMode: "injected_only",
+        injectedSourceFilter: "signed_or_api",
+        aiOnlyAutoHide: true,
+        aiIdleHideMs: 1800,
+        actorScale: 1.0,
+        standoffDx: 74,
+        standoffSidePolicy: "auto_window_fit",
+        typingPointerPolicy: "auto_dim",
+        actorFxPolicy: "auto",
+        typingIdleHideMs: 1050,
+        yieldMode: "island_retry",
+        yieldQuietWaitMs: 3500,
+        yieldMaxRetries: 3,
+        opacity: 0.96,
+        showActor: true,
+        showBeamToTarget: true,
+        showCursorTrail: true,
+        showClickRipples: true,
+        showKeySparks: true,
+        showEdgeAura: true,
+        showStatusPill: false,
+        excludeFromCapture: true,
+        customSpritePath: "",
+        customAtlasPath: "",
+      },
+    };
+
+    const TOGGLES = [
+      { key: "aiOnlyMode", title: "仅在 AI 电脑控制时启动特效", desc: "关闭人类鼠标/键盘触发，AI 结束后自动隐身归零" },
+      { key: "yieldIslandMode", title: "真人介入时弹礼让灵动岛并自动重试", desc: "不直接硬取消：顶部弹窗可点继续/取消，不点则在静默倒计时后收敛重试" },
+      { key: "showCursorTrail", title: "彗星速度拖尾", desc: "随 AI 移动速度与加速度自适应宽度的发光轨迹" },
+      { key: "showBeamToTarget", title: "角色施法曲面光束", desc: "化身伸手向点击点 / 闪烁文本光标发射流光光束" },
+      { key: "showClickRipples", title: "点击冲击波与星芒粒子", desc: "点击、长按拖拽锁止环与星芒粒子爆发" },
+      { key: "showKeySparks", title: "键盘输入光标火花", desc: "仅读纯几何光标位置，绝不记录输入明文" },
+      { key: "showEdgeAura", title: "屏幕边缘柔光提示", desc: "AI 接管期间四边柔和流光边框" },
+      { key: "showStatusPill", title: "顶部状态胶囊提示", desc: "默认关闭以保持桌面清爽，可按需开启" },
+      { key: "excludeFromCapture", title: "原生截屏免疫 (WDA_EXCLUDEFROMCAPTURE)", desc: "人眼享受满血特效，同时 AI 截屏 0 像素可见" },
+    ];
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function normalizeVariantForClass(skinId, rawVar) {
+      const lower = String(rawVar || "").toLowerCase().trim();
+      if (!lower) return "";
+      const allMap = state.catalog?.legacyVariantAliases || FALLBACK_CATALOG.legacyVariantAliases || {};
+      const map = allMap[skinId];
+      return (map && map[lower]) ? map[lower] : lower;
+    }
+
+    function normalizeActiveSkin(cfg) {
+      let skin = String(cfg?.skin || "sprite-hero").toLowerCase().trim();
+      let aliasVariant = "";
+      const aliases = state.catalog?.legacyAliases || FALLBACK_CATALOG.legacyAliases;
+      if (aliases[skin]) {
+        const mapped = aliases[skin];
+        skin = mapped.skin;
+        aliasVariant = mapped.variant || "";
+      }
+      const explicitVar = cfg?.variant ? normalizeVariantForClass(skin, cfg.variant) : "";
+      const map = cfg?.variants && typeof cfg.variants === "object" ? cfg.variants : {};
+      let variant = "";
+      if (skin === "minimal-reticle" || skin === "custom") {
+        variant = "";
+      } else if (explicitVar && CLASS_VARIANT_ROSTER_MAP[`${skin}:${explicitVar}`]) {
+        variant = explicitVar;
+      } else if (aliasVariant) {
+        variant = aliasVariant;
+      } else if (map[skin]) {
+        const mv = normalizeVariantForClass(skin, map[skin]);
+        variant = CLASS_VARIANT_ROSTER_MAP[`${skin}:${mv}`] ? mv : (DEFAULT_CLASS_VARIANTS[skin] || "");
+      } else {
+        variant = DEFAULT_CLASS_VARIANTS[skin] || "";
+      }
+      return { skin, variant };
+    }
+
+    function getSelectedVariant(skinId, info) {
+      const norm = normalizeActiveSkin(state.config);
+      const map = state.config.variants || {};
+      if (map[skinId]) {
+        const mv = normalizeVariantForClass(skinId, map[skinId]);
+        if (!info?.variants?.length || info.variants.some((v) => v.id === mv)) return mv;
+      }
+      if (norm.skin === skinId && norm.variant) return norm.variant;
+      if (info?.defaultVariant) return info.defaultVariant;
+      if (info?.variants?.length) return info.variants[0].id;
+      return "";
+    }
+
+    function resolveRosterTarget(skinId, variant) {
+      const v = variant || DEFAULT_CLASS_VARIANTS[skinId] || "";
+      const skins = state.catalog?.skins || FALLBACK_CATALOG.skins;
+      const meta = skins[skinId];
+      if (meta && Array.isArray(meta.variants)) {
+        const found = meta.variants.find((item) => item.id === v);
+        if (found && found.rosterId) {
+          return { rosterId: found.rosterId, rosterVariant: found.rosterVariant || "" };
+        }
+      }
+      const hit = CLASS_VARIANT_ROSTER_MAP[`${skinId}:${v}`];
+      if (hit) return hit;
+      const defV = DEFAULT_CLASS_VARIANTS[skinId] || "";
+      return CLASS_VARIANT_ROSTER_MAP[`${skinId}:${defV}`] || { rosterId: "gemini-neon", rosterVariant: "neon" };
+    }
+
+    // ---------- Shared 60fps Live Canvas2D Preview Engine for All 5 Art Classes (22 Objects) + Precision Reticle ----------
+    const PREVIEW_LOGICAL = 100;
+    const PREVIEW_FRAMING = {
+      "gemini-neon":      { scale: 1.08, yOffset:  0 },
+      "gemini-classic":   { scale: 1.08, yOffset:  0 },
+      "warrior":          { scale: 1.08, yOffset:  2 },
+      "gemini":           { scale: 1.66, yOffset:  1 },
+      "spider:prism":     { scale: 0.64, yOffset:  4 },
+      "spider:carbon":    { scale: 0.64, yOffset:  4 },
+      "spider:centipede": { scale: 0.56, yOffset:  3 },
+      "spider:walknet":   { scale: 0.72, yOffset:  4 },
+      "spider:limbo":     { scale: 0.54, yOffset:  8 },
+      "whale":            { scale: 0.58, yOffset:  1 },
+      "braille-cat":      { scale: 1.15, yOffset:  2 },
+      "blueprint-line":   { scale: 1.38, yOffset:  2 },
+      "angel":            { scale: 1.48, yOffset:  2 },
+      "cat":              { scale: 1.56, yOffset:  4 },
+      "skeleton":         { scale: 1.42, yOffset:  4 },
+      "odm":              { scale: 1.42, yOffset:  6 },
+      "ink":              { scale: 1.42, yOffset:  2 },
+      "pixel":            { scale: 1.48, yOffset:  2 },
+      "poly3d":           { scale: 1.28, yOffset:  0 },
+      "hologram":         { scale: 1.44, yOffset:  0 },
+      "origami":          { scale: 1.48, yOffset:  2 },
+    };
+
+    const previewRuntime = new Map(); // skinId -> { variant, petState, hovered, canvas, ctx, phaseOffset }
+    const noopFx = {
+      reducedMotion: false,
+      pushParticle() {},
+      emitBurst() {},
+      emitRing() {},
+      emitWave() {},
+    };
+    let previewRafId = 0;
+    let previewLastTs = performance.now();
+    let previewTime = 0;
+
+    function getPreviewFraming(rosterId, rosterVariant) {
+      const key = rosterVariant ? `${rosterId}:${rosterVariant}` : rosterId;
+      return PREVIEW_FRAMING[key] || PREVIEW_FRAMING[rosterId] || { scale: 1.1, yOffset: 0 };
+    }
+
+    function callPetStep(pet, st, env) {
+      if (typeof pet.step === "function") pet.step(st, env, noopFx);
+      else if (typeof pet.update === "function") pet.update(st, env, noopFx);
+    }
+
+    function callPetRender(pet, c, st, env) {
+      if (typeof pet.render === "function") pet.render(c, st, env);
+      else if (typeof pet.draw === "function") pet.draw(c, st, env);
+    }
+
+    function ensurePreviewSlot(skinId, variant, canvasEl) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasEl.width = Math.round(PREVIEW_LOGICAL * dpr);
+      canvasEl.height = Math.round(PREVIEW_LOGICAL * dpr);
+      const c = canvasEl.getContext("2d", { alpha: true });
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      let entry = previewRuntime.get(skinId);
+      if (!entry) {
+        entry = {
+          variant: variant || "",
+          petState: null,
+          hovered: false,
+          canvas: canvasEl,
+          ctx: c,
+          phaseOffset: previewRuntime.size * 0.85,
+        };
+        previewRuntime.set(skinId, entry);
+      } else {
+        entry.canvas = canvasEl;
+        entry.ctx = c;
+        if (entry.variant !== (variant || "")) {
+          entry.variant = variant || "";
+          entry.petState = null; // Force instant live rebuild on 2nd-level variant switch!
+        }
+      }
+      return entry;
+    }
+
+    function renderMinimalReticlePreview(c, S, t, hovered) {
+      const cx = S * 0.5;
+      const cy = S * 0.5;
+      const spd = hovered ? 2.4 : 1.0;
+
+      // Soft radial precision wash
+      const grad = c.createRadialGradient(cx, cy, 4, cx, cy, 38);
+      grad.addColorStop(0, hovered ? "rgba(34, 211, 238, 0.24)" : "rgba(96, 165, 250, 0.16)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      c.fillStyle = grad;
+      c.beginPath();
+      c.arc(cx, cy, 38, 0, Math.PI * 2);
+      c.fill();
+
+      // Expanding pulse ring
+      const pulse = (t * (hovered ? 1.15 : 0.65)) % 1;
+      c.strokeStyle = `rgba(34, 211, 238, ${((1 - pulse) * 0.65).toFixed(3)})`;
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.arc(cx, cy, 12 + pulse * 26, 0, Math.PI * 2);
+      c.stroke();
+
+      // Outer counter-rotating segmented ring
+      c.save();
+      c.translate(cx, cy);
+      c.rotate(t * 0.9 * spd);
+      c.strokeStyle = "#60a5fa";
+      c.lineWidth = 2.0;
+      c.setLineDash([10, 6]);
+      c.beginPath();
+      c.arc(0, 0, 26, 0, Math.PI * 2);
+      c.stroke();
+      c.setLineDash([]);
+
+      // Inner lock ring
+      c.rotate(-t * 2.1 * spd);
+      c.strokeStyle = hovered ? "#f472b6" : "#818cf8";
+      c.lineWidth = 1.5;
+      c.setLineDash([5, 7]);
+      c.beginPath();
+      c.arc(0, 0, 15, 0, Math.PI * 2);
+      c.stroke();
+      c.setLineDash([]);
+      c.restore();
+
+      // 4 crisp crosshair arms
+      c.strokeStyle = "#e0f2fe";
+      c.lineWidth = 2.0;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(cx - 34, cy); c.lineTo(cx - 12, cy);
+      c.moveTo(cx + 12, cy); c.lineTo(cx + 34, cy);
+      c.moveTo(cx, cy - 34); c.lineTo(cx, cy - 12);
+      c.moveTo(cx, cy + 12); c.lineTo(cx, cy + 34);
+      c.stroke();
+
+      // Center precision dot
+      c.fillStyle = hovered ? "#f472b6" : "#22d3ee";
+      c.beginPath();
+      c.arc(cx, cy, hovered ? 4.4 : 3.5, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      c.arc(cx, cy, 1.5, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    function renderSinglePreview(skinId, entry, dt, globalT) {
+      const c = entry.ctx;
+      if (!c || !entry.canvas || !entry.canvas.isConnected) return;
+      const S = PREVIEW_LOGICAL;
+      c.clearRect(0, 0, S, S);
+
+      const t = globalT + entry.phaseOffset;
+      const hovered = Boolean(entry.hovered);
+
+      if (skinId === "minimal-reticle") {
+        renderMinimalReticlePreview(c, S, t, hovered);
+        return;
+      }
+
+      const roster = window.StageFxRoster;
+      const variant = entry.variant || "";
+      const { rosterId, rosterVariant } = resolveRosterTarget(skinId, variant);
+      const pet = roster ? roster.get(rosterId) : null;
+      const framing = getPreviewFraming(rosterId, rosterVariant);
+      const scale = framing.scale;
+      const vpW = S / scale;
+      const vpH = S / scale;
+      const cx = vpW * 0.5;
+      const cy = (S * 0.5 + framing.yOffset) / scale;
+
+      if (!pet) {
+        c.save();
+        c.translate(S * 0.5, S * 0.5);
+        c.rotate(t * 1.4);
+        c.fillStyle = "#22d3ee";
+        c.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? 16 : 4.5;
+          const a = (i * Math.PI) / 4;
+          if (i === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        c.closePath();
+        c.fill();
+        c.restore();
+        return;
+      }
+
+      const virtualVp = { el: null, width: vpW, height: vpH, rowHeight: 24 };
+      if (!entry.petState) {
+        entry.petState = typeof pet.createState === "function"
+          ? pet.createState({ x: cx, y: cy }, virtualVp, rosterVariant)
+          : { pos: { x: cx, y: cy }, vel: { x: 0, y: 0 }, facing: 1 };
+        if (rosterId === "spider" && entry.petState) {
+          entry.petState.angle = -0.35;
+          if (typeof entry.petState.abdomenAngle === "number") entry.petState.abdomenAngle = -0.35;
+        }
+      }
+
+      const st = entry.petState;
+      let ax = cx;
+      let ay = cy;
+      let lookX = cx + Math.cos(t * 0.9) * 32;
+      let lookY = cy + Math.sin(t * 1.1) * 18;
+      let tx = lookX;
+      let ty = lookY;
+      let casting = hovered;
+      let mode = hovered ? "gen" : "idle";
+
+      if (rosterId === "spider") {
+        if (rosterVariant === "centipede") {
+          const spd = hovered ? 1.65 : 1.1;
+          ax = cx + Math.cos(t * 1.2 * spd) * 24;
+          ay = cy + Math.sin(t * 2.4 * spd) * 13;
+        } else {
+          const spd = hovered ? 1.85 : 1.0;
+          ax = cx + Math.sin(t * 1.05 * spd) * (hovered ? 17 : 12);
+          ay = cy + Math.sin(t * 2.10 * spd) * (hovered ? 8 : 5.5);
+        }
+        const ang = st.angle || 0;
+        tx = Math.max(10, Math.min(vpW - 10, ax + Math.cos(ang) * 38));
+        ty = Math.max(12, Math.min(vpH - 10, ay + Math.sin(ang) * 24));
+      } else if (rosterId === "whale") {
+        ax = cx + Math.sin(t * 0.95) * 9;
+        ay = cy + Math.sin(t * 1.9) * 5;
+        st.facing = Math.cos(t * 0.45) >= -0.15 ? 1 : -1;
+        casting = hovered || (t % 7.5) < 1.8;
+        tx = st.pos.x + st.facing * 30;
+        ty = Math.max(12, st.pos.y - 46);
+        lookX = tx;
+        lookY = ty;
+      } else {
+        if (hovered) {
+          tx = Math.max(10, Math.min(vpW - 10, ax + 24));
+          ty = Math.max(12, Math.min(vpH - 12, ay - 3 + Math.sin(t * 4.2) * 6));
+        } else {
+          lookX = cx + (rosterId === "cat" || rosterId === "odm" || rosterId === "ink" || rosterId === "origami" ? 26 : Math.cos(t * 0.8) * 26);
+          lookY = cy + Math.sin(t * 1.0) * 10;
+          tx = lookX;
+          ty = lookY;
+        }
+      }
+
+      const env = {
+        dt,
+        time: t,
+        mode,
+        casting,
+        activityPhase: hovered ? "running" : "",
+        activity: hovered ? 1.0 : 0.3,
+        codingIntensity: hovered ? 1.0 : 0.3,
+        variant: rosterVariant,
+        anchor: { x: ax, y: ay, lookX, lookY },
+        pos: { x: ax, y: ay },
+        target: { x: tx, y: ty, rowY: ty, rowLeft: 8, rowRight: vpW - 8, text: "" },
+        viewport: virtualVp,
+        vp: virtualVp,
+        isLight: false,
+        reducedMotion: false,
+        scale: 1,
+        alpha: 1,
+      };
+
+      callPetStep(pet, st, env);
+
+      // Keep spider/odm/whale cleanly inside miniature preview card frame
+      if (rosterId === "spider") {
+        if (Array.isArray(st.tokens)) st.tokens.length = 0;
+        if (Array.isArray(st.fadingBoxes)) st.fadingBoxes.length = 0;
+        if (Array.isArray(st.harvestPops)) st.harvestPops.length = 0;
+        if (st.silkAnchor) {
+          st.silkAnchor.x = Math.max(10, Math.min(vpW - 10, st.silkAnchor.x));
+          st.silkAnchor.y = Math.max(6, Math.min(ay - 20, st.silkAnchor.y));
+        }
+      } else if (rosterId === "odm" && Array.isArray(st.hooks)) {
+        for (const hk of st.hooks) {
+          hk.x = Math.max(6, Math.min(vpW - 6, hk.x));
+          hk.y = Math.max(4, Math.min(ay - 12, hk.y));
+        }
+      } else if (rosterId === "whale" && Array.isArray(st.minnows)) {
+        for (const m of st.minnows) {
+          m.x = Math.max(10, Math.min(vpW - 10, m.x));
+          m.y = Math.max(10, Math.min(vpH - 10, m.y));
+        }
+      }
+
+      c.save();
+      c.scale(scale, scale);
+      callPetRender(pet, c, st, env);
+      c.restore();
+    }
+
+    function stepAllPreviews(now) {
+      previewRafId = 0;
+      if (document.hidden) return;
+      const dt = Math.min(0.05, Math.max(0.004, (now - previewLastTs) / 1000));
+      previewLastTs = now;
+      previewTime += dt;
+
+      for (const [skinId, entry] of previewRuntime.entries()) {
+        renderSinglePreview(skinId, entry, dt, previewTime);
+      }
+      previewRafId = requestAnimationFrame(stepAllPreviews);
+    }
+
+    function ensurePreviewLoop() {
+      if (previewRafId || document.hidden) return;
+      previewLastTs = performance.now();
+      previewRafId = requestAnimationFrame(stepAllPreviews);
+    }
+
+    // ---------- Icons for Pointer Modes & Cursor Skins ----------
+    function modeIconSvg(id) {
+      if (id === "native") {
+        return `<svg viewBox="0 0 28 28" width="20" height="20"><polygon points="6,3 6,22 11,17 15,25 18,23.5 14,15.5 21,15.5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+      }
+      if (id === "fx_pointer") {
+        return `<svg viewBox="0 0 28 28" width="20" height="20"><polygon points="6,3 6,21 11,16.5 15,24 18,22.5 14,15 21,15" fill="#0f172a" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round"/><polygon points="6,1 7.6,4.4 11,6 7.6,7.6 6,11 4.4,7.6 1,6 4.4,4.4" fill="#f472b6"/></svg>`;
+      }
+      return `<svg viewBox="0 0 28 28" width="20" height="20"><polygon points="6,4 6,20 11,15.5 15,22.5 17.5,21 13.5,14 19.5,14" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="3 2"/><line x1="4" y1="24" x2="24" y2="4" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+    }
+
+    function cursorSkinIconSvg(id) {
+      if (id === "star_wand") {
+        return `<svg viewBox="0 0 28 28" width="22" height="22"><line x1="11" y1="11" x2="24" y2="24" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/><polygon points="10,2 12.4,7.6 18,10 12.4,12.4 10,18 7.6,12.4 2,10 7.6,7.6" fill="#22d3ee"/></svg>`;
+      }
+      if (id === "neon_paw") {
+        return `<svg viewBox="0 0 28 28" width="22" height="22"><circle cx="11" cy="7" r="3" fill="#f472b6"/><circle cx="18" cy="9" r="2.7" fill="#f472b6"/><circle cx="6" cy="13" r="2.7" fill="#f472b6"/><ellipse cx="14" cy="18" rx="6.5" ry="5.5" fill="#22d3ee"/></svg>`;
+      }
+      if (id === "reticle_dot") {
+        return `<svg viewBox="0 0 28 28" width="22" height="22"><circle cx="14" cy="14" r="8" fill="none" stroke="#22d3ee" stroke-width="1.8"/><line x1="3" y1="14" x2="9" y2="14" stroke="#fff" stroke-width="1.8"/><line x1="19" y1="14" x2="25" y2="14" stroke="#fff" stroke-width="1.8"/><line x1="14" y1="3" x2="14" y2="9" stroke="#fff" stroke-width="1.8"/><line x1="14" y1="19" x2="14" y2="25" stroke="#fff" stroke-width="1.8"/><circle cx="14" cy="14" r="2.5" fill="#f472b6"/></svg>`;
+      }
+      return `<svg viewBox="0 0 28 28" width="22" height="22"><polygon points="6,3 6,21 11,16.5 15,24 18,22.5 14,15 21,15" fill="#0f172a" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round"/><circle cx="6" cy="3" r="2.4" fill="#fff"/></svg>`;
+    }
+
+    // ---------- Settings API & UI Rendering ----------
+    async function patchConfig(patch, toastMsg = "已保存并实时生效") {
+      Object.assign(state.config, patch);
+      if (patch.skin && patch.variant) {
+        state.config.variants = Object.assign({}, state.config.variants || {}, { [patch.skin]: patch.variant });
+      }
+      renderAll();
+      try {
+        const res = await fetch("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patch),
+        }).then((r) => r.json());
+        if (res && res.config) {
+          Object.assign(state.config, res.config);
+          if (res.config.variants && typeof res.config.variants === "object") {
+            state.config.variants = Object.assign({}, state.config.variants || {}, res.config.variants);
+          }
+        }
+        renderAll();
+        if (toastMsg) showToast(toastMsg);
+      } catch (err) {
+        showToast("保存失败：" + err.message);
+      }
+    }
+
+    function renderCharacterCard(id, info, activeNorm) {
+      const isSelected = activeNorm.skin === id;
+      const activeVar = getSelectedVariant(id, info);
+      const card = document.createElement("div");
+      card.className = "avatar-card" + (isSelected ? " active" : "");
+      card.dataset.skinId = id;
+
+      const displayName = info.displayName || id;
+      const tagline = info.tagline || info.description || info.kind || "";
+      card.innerHTML = `
+        <div class="avatar-check">✓</div>
+        <div class="avatar-stage"><canvas width="200" height="200" aria-label="${displayName}"></canvas></div>
+        <div class="avatar-name">${displayName}</div>
+        <div class="avatar-tag">${tagline}</div>
+      `;
+
+      const canvasEl = card.querySelector("canvas");
+      const slot = ensurePreviewSlot(id, activeVar, canvasEl);
+      renderSinglePreview(id, slot, 0.016, previewTime);
+
+      card.addEventListener("mouseenter", () => { slot.hovered = true; });
+      card.addEventListener("mouseleave", () => { slot.hovered = false; });
+
+      if (Array.isArray(info.variants) && info.variants.length > 0) {
+        const vrow = document.createElement("div");
+        vrow.className = "variant-row";
+        for (const v of info.variants) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isCurVar = activeVar === v.id;
+          btn.className = "vchip" + (isSelected && isCurVar ? " active" : isCurVar ? " previewed" : "");
+          if (v.accent) btn.style.setProperty("--vaccent", v.accent);
+          btn.textContent = v.name;
+          btn.dataset.variantId = v.id;
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            // Instant live canvas preview switch before server roundtrip completes
+            slot.variant = v.id;
+            slot.petState = null;
+            patchConfig(
+              { skin: id, variant: v.id, followMode: "chase_target" },
+              `已切换化身：${info.shortName || displayName} · ${v.name}`
+            );
+          });
+          vrow.appendChild(btn);
+        }
+        card.appendChild(vrow);
+      }
+
+      card.addEventListener("click", () => {
+        const patch = { skin: id };
+        if (activeVar) patch.variant = activeVar;
+        if (id !== "minimal-reticle") patch.followMode = "chase_target";
+        patchConfig(patch, `已切换化身：${displayName}`);
+      });
+      return card;
+    }
+
+    function renderAvatars() {
+      const host = document.getElementById("categoryHost");
+      const skins = state.catalog?.skins || FALLBACK_CATALOG.skins;
+      const categories = state.catalog?.categories || FALLBACK_CATALOG.categories;
+      const activeNorm = normalizeActiveSkin(state.config);
+      host.innerHTML = "";
+
+      const entries = Object.entries(skins);
+      const classEntries = entries.filter(([id]) => id !== "minimal-reticle");
+      const totalVariants = classEntries.reduce((acc, [, info]) => acc + (Array.isArray(info.variants) ? info.variants.length : 1), 0);
+      const hasReticle = Boolean(skins["minimal-reticle"]);
+      document.getElementById("rosterCountBadge").textContent = hasReticle
+        ? `${classEntries.length} 大艺术类 · ${totalVariants} 种活体对象 + 极简准星`
+        : `${classEntries.length} 大艺术类 · ${totalVariants} 种活体对象`;
+
+      for (const cat of categories) {
+        const items = entries.filter(([, info]) => cat.id === "all" || info.category === cat.id);
+        if (items.length === 0) continue;
+        const sec = document.createElement("div");
+        sec.className = "cat-section";
+        sec.innerHTML = `<div class="cat-label">${cat.label} (${items.length})</div><div class="avatar-grid"></div>`;
+        const grid = sec.querySelector(".avatar-grid");
+        for (const [id, info] of items) {
+          grid.appendChild(renderCharacterCard(id, info, activeNorm));
+        }
+        host.appendChild(sec);
+      }
+
+      ensurePreviewLoop();
+
+      const activeInfo = skins[activeNorm.skin];
+      const shownVar = activeNorm.variant || (activeInfo?.variants?.length ? getSelectedVariant(activeNorm.skin, activeInfo) : "");
+      document.getElementById("activeSkinBadge").textContent = shownVar
+        ? `${activeNorm.skin} · ${shownVar}`
+        : activeNorm.skin;
+
+      // Sync custom single PNG & Codex atlas inputs
+      const spVal = state.config.customSpritePath || "";
+      const atVal = state.config.customAtlasPath || "";
+      const spInp = document.getElementById("inpCustomSpritePath");
+      const atInp = document.getElementById("inpCustomAtlasPath");
+      if (document.activeElement !== spInp) spInp.value = spVal;
+      if (document.activeElement !== atInp) atInp.value = atVal;
+      document.getElementById("customSpriteBox").className =
+        "custom-box" + (activeNorm.skin === "custom" && spVal && !atVal ? " active" : "");
+      document.getElementById("customAtlasBox").className =
+        "custom-box" + (activeNorm.skin === "custom" && atVal ? " active" : "");
+    }
+
+    function renderPointerModes() {
+      const box = document.getElementById("pointerModes");
+      const modes = state.catalog?.cursorModes || FALLBACK_CATALOG.cursorModes;
+      box.innerHTML = "";
+      let activeLabel = state.config.cursorMode;
+      for (const m of modes) {
+        const active = state.config.cursorMode === m.id;
+        if (active) activeLabel = m.displayName;
+        const card = document.createElement("div");
+        card.className = "mode-card" + (active ? " active" : "");
+        card.dataset.modeId = m.id;
+        card.innerHTML = `
+          <div class="mode-top">
+            <div class="mode-ico">${modeIconSvg(m.id)}</div>
+            <div class="mode-name">${m.displayName}</div>
+          </div>
+          <div class="mode-desc">${m.subtitle}</div>
+        `;
+        card.addEventListener("click", () => patchConfig({ cursorMode: m.id }, `指针模式：${m.displayName}`));
+        box.appendChild(card);
+      }
+      document.getElementById("activeCursorBadge").textContent = activeLabel;
+
+      // Render FX cursor skin chips
+      const skinBox = document.getElementById("cursorSkins");
+      const skins = state.catalog?.cursorSkins || FALLBACK_CATALOG.cursorSkins;
+      skinBox.className = "cursor-skins" + (state.config.cursorMode === "fx_pointer" ? "" : " dimmed");
+      document.getElementById("cursorSkinHint").textContent =
+        state.config.cursorMode === "fx_pointer" ? "已启用" : "切换到「特效指针」后生效";
+      skinBox.innerHTML = "";
+      for (const cs of skins) {
+        const chip = document.createElement("div");
+        chip.className = "skin-chip" + (state.config.cursorSkin === cs.id ? " active" : "");
+        chip.dataset.cursorSkin = cs.id;
+        chip.innerHTML = `
+          ${cursorSkinIconSvg(cs.id)}
+          <div>
+            <div class="skin-chip-title">${cs.displayName}</div>
+            <div class="skin-chip-sub">${cs.description.split("，")[0]}</div>
+          </div>
+        `;
+        chip.addEventListener("click", () => patchConfig({ cursorMode: "fx_pointer", cursorSkin: cs.id }, `特效指针：${cs.displayName}`));
+        skinBox.appendChild(chip);
+      }
+
+      // Update mini preview pad cursor CSS to match selected mode!
+      const padWrap = document.getElementById("padWrap");
+      padWrap.style.cursor = state.config.cursorMode === "native" ? "default" : "none";
+      document.getElementById("padHint").textContent =
+        state.config.cursorMode === "hidden"
+          ? "当前「隐藏指针」预览：画板内隐藏指针，仅显示光带与点击星芒"
+          : state.config.cursorMode === "fx_pointer"
+            ? "当前「特效指针」预览：画板内实时体验所选特效指针与点击效果"
+            : "当前「原指针」预览：保留系统指针，叠加光带与点击星芒";
+    }
+
+    function renderTogglesAndRanges() {
+      const list = document.getElementById("toggleList");
+      list.innerHTML = "";
+      for (const t of TOGGLES) {
+        const checked = t.key === "aiOnlyMode"
+          ? (state.config.watchMode === "injected_only" && state.config.aiOnlyAutoHide !== false)
+          : t.key === "yieldIslandMode"
+            ? (state.config.yieldMode !== "immediate_cancel")
+            : Boolean(state.config[t.key]);
+        const row = document.createElement("div");
+        row.className = "toggle-row";
+        row.innerHTML = `
+          <div><strong>${t.title}</strong><span>${t.desc}</span></div>
+          <label class="switch">
+            <input type="checkbox" ${checked ? "checked" : ""} />
+            <span class="slider"></span>
+          </label>
+        `;
+        row.querySelector("input").addEventListener("change", (e) => {
+          const on = e.target.checked;
+          if (t.key === "aiOnlyMode") {
+            patchConfig({ watchMode: on ? "injected_only" : "all_inputs", aiOnlyAutoHide: on }, on ? "已启用严格 AI 独占触发" : "已切换为全部输入体验模式");
+          } else if (t.key === "yieldIslandMode") {
+            patchConfig({ yieldMode: on ? "island_retry" : "immediate_cancel" }, on ? "已启用礼让灵动岛 + 自动收敛重试" : "已切换为真人介入直接取消");
+          } else {
+            patchConfig({ [t.key]: on });
+          }
+        });
+        list.appendChild(row);
+      }
+
+      document.getElementById("rngScale").value = state.config.actorScale ?? 1.0;
+      document.getElementById("valScale").textContent = Number(state.config.actorScale ?? 1.0).toFixed(2) + "×";
+      document.getElementById("rngStandoff").value = state.config.standoffDx ?? 74;
+      document.getElementById("valStandoff").textContent = (state.config.standoffDx ?? 74) + " px";
+      const opPct = Math.round((state.config.opacity ?? 0.96) * 100);
+      document.getElementById("rngOpacity").value = opPct;
+      document.getElementById("valOpacity").textContent = opPct + "%";
+      document.getElementById("rngIdleMs").value = state.config.aiIdleHideMs ?? 1800;
+      document.getElementById("valIdleMs").textContent = ((state.config.aiIdleHideMs ?? 1800) / 1000).toFixed(1) + " s";
+      document.getElementById("rngYieldWait").value = state.config.yieldQuietWaitMs ?? 3500;
+      document.getElementById("valYieldWait").textContent = ((state.config.yieldQuietWaitMs ?? 3500) / 1000).toFixed(1) + " s";
+      document.getElementById("rngYieldRetries").value = state.config.yieldMaxRetries ?? 3;
+      document.getElementById("valYieldRetries").textContent = (state.config.yieldMaxRetries ?? 3) + " 次";
+    }
+
+    function renderPolicyChips() {
+      const sidePolicies = state.policies?.placement?.sidePolicies || [
+        { id: "auto_window_fit", label: "智能贴窗", description: "靠窗右缘时自动翻至目标左侧，留在工作窗内" },
+        { id: "prefer_right", label: "偏好右侧", description: "始终优先停在目标右侧" },
+        { id: "prefer_left", label: "偏好左侧", description: "始终优先停在目标左侧" },
+        { id: "auto_screen_fit", label: "仅看屏幕", description: "仅按显示器四边自动避让" },
+      ];
+      const sideBox = document.getElementById("sidePolicyChips");
+      const curSide = state.config.standoffSidePolicy || "auto_window_fit";
+      sideBox.innerHTML = "";
+      for (const p of sidePolicies) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "policy-chip" + (curSide === p.id ? " active" : "");
+        b.textContent = p.label;
+        b.title = p.description || p.label;
+        if (curSide === p.id) document.getElementById("sidePolicyDesc").textContent = p.description || p.label;
+        b.addEventListener("click", () => patchConfig({ standoffSidePolicy: p.id }, `停靠策略：${p.label}`));
+        sideBox.appendChild(b);
+      }
+
+      const typPolicies = state.policies?.typingPointerPolicies || [
+        { id: "auto_dim", label: "打字柔暗", description: "打字追击闪烁光标时将闲置特效指针柔和降亮至 24%" },
+        { id: "keep_visible", label: "保持常亮", description: "打字期间仍以 100% 亮度显示特效指针" },
+        { id: "hide_during_typing", label: "打字收起", description: "打字追击光标时暂收特效指针" },
+      ];
+      const typBox = document.getElementById("typingPolicyChips");
+      const curTyp = state.config.typingPointerPolicy || "auto_dim";
+      typBox.innerHTML = "";
+      for (const p of typPolicies) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "policy-chip" + (curTyp === p.id ? " active" : "");
+        b.textContent = p.label;
+        b.title = p.description || p.label;
+        if (curTyp === p.id) document.getElementById("typingPolicyDesc").textContent = p.description || p.label;
+        b.addEventListener("click", () => patchConfig({ typingPointerPolicy: p.id }, `打字指针策略：${p.label}`));
+        typBox.appendChild(b);
+      }
+
+      const actorFxPolicies = state.policies?.actorFxPolicies || state.catalog?.actorFxPolicies || FALLBACK_CATALOG.actorFxPolicies;
+      const actorFxBox = document.getElementById("actorFxPolicyChips");
+      const curActorFx = state.config.actorFxPolicy || "auto";
+      actorFxBox.innerHTML = "";
+      for (const p of actorFxPolicies) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "policy-chip" + (curActorFx === p.id ? " active" : "");
+        b.dataset.actorFxPolicy = p.id;
+        b.textContent = p.label;
+        b.title = p.description || p.label;
+        if (curActorFx === p.id) document.getElementById("actorFxPolicyDesc").textContent = p.description || p.label;
+        b.addEventListener("click", () => patchConfig({ actorFxPolicy: p.id }, `化身特效分层：${p.label}`));
+        actorFxBox.appendChild(b);
+      }
+
+      const injectedFilters = state.policies?.injectedSourceFilters || [
+        { id: "signed_or_api", label: "仅认证信号 / API", description: "推荐默认：仅响应带可信 dwExtraInfo 签名的注入键鼠与显式 API 触发，屏蔽输入法误唤醒" },
+        { id: "mouse_gated_injected", label: "注入鼠标门控", description: "允许任意注入鼠标唤醒，未签名注入键盘仅在活跃注入鼠标后 1.8s 内响应" },
+        { id: "any_injected", label: "兼容全部注入", description: "响应系统全部注入键鼠标记，适合兼容第三方未签名自动化工具" },
+      ];
+      const filterBox = document.getElementById("injectedFilterChips");
+      const curFilter = state.config.injectedSourceFilter || "signed_or_api";
+      filterBox.innerHTML = "";
+      for (const p of injectedFilters) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "policy-chip" + (curFilter === p.id ? " active" : "");
+        b.dataset.injectedSourceFilter = p.id;
+        b.textContent = p.label;
+        b.title = p.description || p.label;
+        if (curFilter === p.id) document.getElementById("injectedFilterDesc").textContent = p.description || p.label;
+        b.addEventListener("click", () => patchConfig({ injectedSourceFilter: p.id }, `注入信号过滤：${p.label}`));
+        filterBox.appendChild(b);
+      }
+    }
+
+    function renderAll() {
+      renderAvatars();
+      renderPointerModes();
+      renderPolicyChips();
+      renderTogglesAndRanges();
+    }
+
+    // Custom Sprite / Codex Atlas buttons
+    document.getElementById("btnUseCustomSprite").addEventListener("click", () => {
+      const p = document.getElementById("inpCustomSpritePath").value.trim();
+      if (!p) { showToast("请先输入本地透明 PNG 路径"); return; }
+      patchConfig({ skin: "custom", customSpritePath: p, customAtlasPath: "", followMode: "chase_target" }, "已载入自定义透明单图化身");
+    });
+    document.getElementById("btnClearCustomSprite").addEventListener("click", () => {
+      document.getElementById("inpCustomSpritePath").value = "";
+      const patch = { customSpritePath: "" };
+      if (state.config.skin === "custom" && !state.config.customAtlasPath) {
+        patch.skin = "sprite-hero";
+        patch.variant = "gemini-neon";
+      }
+      patchConfig(patch, "已清除自定义单图路径");
+    });
+    document.getElementById("btnUseCustomAtlas").addEventListener("click", () => {
+      const p = document.getElementById("inpCustomAtlasPath").value.trim();
+      if (!p) { showToast("请先输入本地 Codex 精灵图集 PNG 路径"); return; }
+      patchConfig({ skin: "custom", customAtlasPath: p, customSpritePath: "", followMode: "chase_target" }, "已载入自定义 Codex 精灵图集化身");
+    });
+    document.getElementById("btnClearCustomAtlas").addEventListener("click", () => {
+      document.getElementById("inpCustomAtlasPath").value = "";
+      const patch = { customAtlasPath: "" };
+      if (state.config.skin === "custom" && !state.config.customSpritePath) {
+        patch.skin = "sprite-hero";
+        patch.variant = "gemini-neon";
+      }
+      patchConfig(patch, "已清除自定义精灵图集路径");
+    });
+
+    // Bind sliders
+    document.getElementById("rngScale").addEventListener("input", (e) => {
+      document.getElementById("valScale").textContent = Number(e.target.value).toFixed(2) + "×";
+    });
+    document.getElementById("rngScale").addEventListener("change", (e) => patchConfig({ actorScale: Number(e.target.value) }));
+
+    document.getElementById("rngStandoff").addEventListener("input", (e) => {
+      document.getElementById("valStandoff").textContent = e.target.value + " px";
+    });
+    document.getElementById("rngStandoff").addEventListener("change", (e) => patchConfig({ standoffDx: Number(e.target.value) }));
+
+    document.getElementById("rngOpacity").addEventListener("input", (e) => {
+      document.getElementById("valOpacity").textContent = e.target.value + "%";
+    });
+    document.getElementById("rngOpacity").addEventListener("change", (e) => patchConfig({ opacity: Number(e.target.value) / 100 }));
+
+    document.getElementById("rngIdleMs").addEventListener("input", (e) => {
+      document.getElementById("valIdleMs").textContent = (Number(e.target.value) / 1000).toFixed(1) + " s";
+    });
+    document.getElementById("rngIdleMs").addEventListener("change", (e) => patchConfig({ aiIdleHideMs: Number(e.target.value) }));
+
+    document.getElementById("rngYieldWait").addEventListener("input", (e) => {
+      document.getElementById("valYieldWait").textContent = (Number(e.target.value) / 1000).toFixed(1) + " s";
+    });
+    document.getElementById("rngYieldWait").addEventListener("change", (e) => patchConfig({ yieldQuietWaitMs: Number(e.target.value) }));
+
+    document.getElementById("rngYieldRetries").addEventListener("input", (e) => {
+      document.getElementById("valYieldRetries").textContent = e.target.value + " 次";
+    });
+    document.getElementById("rngYieldRetries").addEventListener("change", (e) => patchConfig({ yieldMaxRetries: Number(e.target.value) }));
+
+    document.getElementById("btnTestYieldIsland").addEventListener("click", async () => {
+      showToast("已在屏幕顶部弹出礼让灵动岛（可点继续/取消，或等待自动重试）");
+      try {
+        const res = await fetch("/api/yield-prompt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: "检测到真人操作 · 已礼让暂停",
+            attempt: 1,
+            maxRetries: state.config.yieldMaxRetries ?? 3,
+            quietWaitMs: state.config.yieldQuietWaitMs ?? 3500,
+            maxTotalWaitMs: 18000,
+          }),
+        }).then((r) => r.json());
+        const map = { continue: "用户点击了「继续」", cancel: "用户点击了「取消」", auto_retry: "静默期结束，自动继续重试", exhausted: "达到最大等待时长收敛退出" };
+        showToast("灵动岛结果：" + (map[res.decision] || res.decision) + ` (${Math.round(res.waitedMs || 0)}ms)`);
+      } catch (err) {
+        showToast("预览灵动岛失败：" + err.message);
+      }
+    });
+
+    // Action buttons
+    document.getElementById("btnPreview").addEventListener("click", async () => {
+      try {
+        await fetch("/api/preview", { method: "POST" });
+        showToast("正在屏幕中央试演当前角色与指针特效...");
+      } catch (err) {
+        showToast("试演触发失败：" + err.message);
+      }
+    });
+    document.getElementById("btnRestoreCursor").addEventListener("click", async () => {
+      try {
+        await fetch("/api/restore-cursor", { method: "POST" });
+        showToast("已立即恢复 Windows 原生系统指针");
+      } catch (err) {
+        showToast("恢复失败：" + err.message);
+      }
+    });
+
+    // Live interactive mini preview pad canvas (renders native / fx_pointer / hidden + trail + click bursts!)
+    const pad = document.getElementById("pointerPad");
+    const ctx = pad.getContext("2d");
+    const padTrail = [];
+    const padRipples = [];
+    let padPtr = { x: 160, y: 74, inside: false, down: false };
+    let padRafId = 0;
+
+    function resizePad() {
+      const r = pad.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      pad.width = Math.max(1, Math.round(r.width * dpr));
+      pad.height = Math.max(1, Math.round(r.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizePad);
+    pad.addEventListener("mousemove", (e) => {
+      const r = pad.getBoundingClientRect();
+      padPtr.x = e.clientX - r.left; padPtr.y = e.clientY - r.top; padPtr.inside = true;
+      padTrail.push({ x: padPtr.x, y: padPtr.y, t: performance.now() });
+      if (padTrail.length > 26) padTrail.shift();
+    });
+    pad.addEventListener("mouseleave", () => { padPtr.inside = false; padPtr.down = false; });
+    pad.addEventListener("mousedown", () => {
+      padPtr.down = true;
+      padRipples.push({ x: padPtr.x, y: padPtr.y, t: performance.now() });
+    });
+    pad.addEventListener("mouseup", () => { padPtr.down = false; });
+
+    function drawStar(c, x, y, r, color) {
+      const ir = r * 0.3;
+      c.fillStyle = color;
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4 - Math.PI / 2;
+        const rad = i % 2 === 0 ? r : ir;
+        if (i === 0) c.moveTo(x + Math.cos(ang) * rad, y + Math.sin(ang) * rad);
+        else c.lineTo(x + Math.cos(ang) * rad, y + Math.sin(ang) * rad);
+      }
+      c.closePath(); c.fill();
+    }
+
+    function drawPadLoop(now) {
+      padRafId = 0;
+      if (document.hidden) return;
+      const r = pad.getBoundingClientRect();
+      ctx.clearRect(0, 0, r.width, r.height);
+
+      // Trail
+      if (state.config.showCursorTrail) {
+        while (padTrail.length && now - padTrail[0].t > 380) padTrail.shift();
+        for (let i = 1; i < padTrail.length; i++) {
+          const p0 = padTrail[i - 1], p1 = padTrail[i];
+          const a = (1 - (now - p1.t) / 380) * (i / padTrail.length);
+          ctx.strokeStyle = `rgba(34,211,238,${(a * 0.7).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1.5, 8 * a);
+          ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+        }
+      }
+
+      // Click ripples
+      if (state.config.showClickRipples) {
+        for (let i = padRipples.length - 1; i >= 0; i--) {
+          const rp = padRipples[i];
+          const p = (now - rp.t) / 520;
+          if (p >= 1) { padRipples.splice(i, 1); continue; }
+          const rad = 8 + (1 - (1 - p) * (1 - p)) * 34;
+          ctx.strokeStyle = `rgba(244,114,182,${(1 - p).toFixed(3)})`;
+          ctx.lineWidth = 2.4 * (1 - p * 0.5);
+          ctx.beginPath(); ctx.arc(rp.x, rp.y, rad, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+
+      // Custom FX pointer preview when inside pad & cursorMode === fx_pointer
+      if (padPtr.inside && state.config.cursorMode === "fx_pointer") {
+        ctx.save();
+        ctx.translate(padPtr.x, padPtr.y);
+        const sc = padPtr.down ? 0.85 : 1;
+        ctx.scale(sc, sc);
+        const skin = state.config.cursorSkin;
+        if (skin === "star_wand") {
+          ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 3; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(3, 3); ctx.lineTo(19, 19); ctx.stroke();
+          drawStar(ctx, 0, 0, 10, "#22d3ee"); drawStar(ctx, 0, 0, 5, "#fff");
+        } else if (skin === "neon_paw") {
+          ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 1.8;
+          [[0, 0, 4.5], [8, 2, 4], [-7, 7, 4]].forEach(([x, y, rad]) => {
+            ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          ctx.beginPath(); ctx.ellipse(2, 13, 8, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#f472b6";
+          ctx.beginPath(); ctx.ellipse(2, 13, 4.5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (skin === "reticle_dot") {
+          ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "#fff"; ctx.beginPath();
+          ctx.moveTo(-13, 0); ctx.lineTo(-4, 0); ctx.moveTo(4, 0); ctx.lineTo(13, 0);
+          ctx.moveTo(0, -13); ctx.lineTo(0, -4); ctx.moveTo(0, 4); ctx.lineTo(0, 13); ctx.stroke();
+          ctx.fillStyle = "#f472b6"; ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(0, 20); ctx.lineTo(5.5, 15); ctx.lineTo(10, 23);
+          ctx.lineTo(13.5, 21); ctx.lineTo(9, 13.5); ctx.lineTo(16, 13.5); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          drawStar(ctx, 0, 0, 4.8, "#fff");
+        }
+        ctx.restore();
+      } else if (padPtr.inside && state.config.cursorMode === "hidden") {
+        ctx.strokeStyle = "rgba(34,211,238,0.28)"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(padPtr.x, padPtr.y, 10 + Math.sin(now / 180) * 2, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      padRafId = requestAnimationFrame(drawPadLoop);
+    }
+
+    function ensurePadLoop() {
+      if (padRafId || document.hidden) return;
+      padRafId = requestAnimationFrame(drawPadLoop);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (previewRafId) { cancelAnimationFrame(previewRafId); previewRafId = 0; }
+        if (padRafId) { cancelAnimationFrame(padRafId); padRafId = 0; }
+      } else {
+        ensurePreviewLoop();
+        ensurePadLoop();
+      }
+    });
+
+    async function pollStatus() {
+      try {
+        const st = await fetch("/status").then((r) => r.json());
+        if (!st || !st.ok) return;
+        const dot = document.getElementById("liveDot");
+        const txt = document.getElementById("liveStatusText");
+        const skinStr = st.variant ? `${st.skin} · ${st.variant}` : (st.skin || state.config.skin);
+        if (st.aiSessionActive) {
+          dot.className = "dot warn";
+          txt.textContent = `AI 表演中 · ${skinStr}`;
+        } else {
+          dot.className = "dot";
+          txt.textContent = st.watchMode === "injected_only" ? "AI 独占静默待命 (alpha=0)" : "全输入体验模式";
+        }
+        document.getElementById("telemetryLine").textContent =
+          `实时探针：已静默忽略人类输入 ${st.ignoredHumanEvents ?? 0} 次 · AI 捕获 ${st.hookEventCount ?? 0} 次 · 追逐落地 ${st.metrics?.landedEvents ?? 0} 次 · 系统指针守护：${st.osCursorSuppressed ? "AI 接管中" : "原生正常"}`;
+      } catch {}
+    }
+
+    async function boot() {
+      resizePad();
+      ensurePadLoop();
+      renderAll(); // Instant local render with live 60fps previews even before network settles
+      try {
+        const [cat, pol, cfg] = await Promise.all([
+          fetch("/api/catalog").then((r) => r.json()),
+          fetch("/api/policies").then((r) => r.json()).catch(() => null),
+          fetch("/api/config").then((r) => r.json()),
+        ]);
+        if (cat && cat.skins) state.catalog = cat;
+        if (pol) state.policies = pol;
+        if (cfg && cfg.config) {
+          Object.assign(state.config, cfg.config);
+          if (cfg.config.variants && typeof cfg.config.variants === "object") {
+            state.config.variants = Object.assign({}, state.config.variants || {}, cfg.config.variants);
+          }
+        }
+        renderAll();
+        pollStatus();
+        setInterval(pollStatus, 1200);
+      } catch {
+        document.getElementById("liveStatusText").textContent = "未连接渲染引擎";
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

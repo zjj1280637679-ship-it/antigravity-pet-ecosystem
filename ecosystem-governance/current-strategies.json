@@ -1,0 +1,926 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-03T15:10:00+08:00",
+  "scope": "基于仓库真实代码验证的 27 项原子化实现策略（Phase 2 全量闭环后：所有适用支柱 pluginMaturity 升级为 enforced，覆盖 MM-01..MM-06 全量 6 大元机制、10/10 跨仓契约门禁与 67/67 实机冒烟测试）",
+  "strategies": [
+    {
+      "id": "S-01",
+      "title": "四支柱零源码耦合、零外部 npm 依赖与单向回环态射架构 (Four-Pillar Zero Coupling & One-Way Loopback Morphisms)",
+      "layer": "architecture",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF",
+        "P-PD",
+        "P-CC"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "enforced"
+      },
+      "mechanism": "支柱 1–3（live-canvas / desktop-pet / stage-fx）彼此严禁源码引用、共享内部文件与跨仓渲染器复用；pet-director 仅通过单向公开 HTTP/SSE 回环接口观测与下发指令；computer-control 仅单向探测 stage-fx（及规划中的 desktop-pet 遮罩）；全部 Node.js 运行时与验证脚本零外部 npm 依赖且纯函数 kernel/ 隔离 DOM/OS I/O。",
+      "defaults": {
+        "externalNpmDeps": 0,
+        "pillar1to3DirectLinks": 0,
+        "allowedMorphisms": [
+          "P-PD -> P-LC",
+          "P-PD -> P-DP",
+          "P-PD -> P-SF",
+          "P-CC -> P-SF",
+          "P-CC -> P-DP"
+        ]
+      },
+      "tradeoffs": "换取极高独立安装性与零供应链漂移；Phase 1+2 已移除 live-canvas 死伴随启动桩及 6,076 行死 C#（PYF-18），并通过 contract-gate.mjs 10/10 彻底封堵跨仓契约漂移。",
+      "evidencePaths": [
+        "antigravity-pet-director/specs/architecture-kg.json",
+        "antigravity-live-canvas/extensions/pet-stage-fx/specs/architecture-kg.json",
+        "antigravity-desktop-pet/specs/architecture-kg.json",
+        "antigravity-stage-fx/specs/architecture-kg.json",
+        "antigravity-computer-control/specs/architecture-kg.json"
+      ]
+    },
+    {
+      "id": "S-02",
+      "title": "8 子集优雅降级与声明式 9 态导演状态机 (8-Subset Graceful Degradation & 9-State Director FSM)",
+      "layer": "kernel_fsm",
+      "plugins": [
+        "P-PD",
+        "P-LC",
+        "P-DP",
+        "P-SF"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "pet-director 以纯函数 kernel/director-fsm.mjs 驱动 9 态状态机（BOOTING / IDLE_MONITORING / CANVAS_FOCUS_TUCK / STAGE_CHASING_RELAY / RELAY_CELEBRATION / PRESET_TRANSITION / MANUAL_OVERRIDE / DEGRADED_PARTIAL / SHUTTING_DOWN）及 8 条不变量（DIR-INV-01..08），对 3 个下游表面的全部 8 种在线/离线子集执行独立适配器容错轮询。",
+      "defaults": {
+        "enabled": true,
+        "pollIntervalMs": 600,
+        "httpPort": 19540,
+        "onlineSubsetBitmaskCoverage": "0..7 (8/8)"
+      },
+      "tradeoffs": "任意支柱未安装或宕机均零崩溃降级为 DEGRADED_PARTIAL；Phase 1+2 已解除 WR-01 队头阻塞、清理幽灵 /api/events 路由并新增 /api/launch-pillars 与 /api/shutdown。",
+      "evidencePaths": [
+        "antigravity-pet-director/specs/director-fsm.json",
+        "antigravity-pet-director/kernel/director-fsm.mjs",
+        "antigravity-pet-director/server/director-daemon.mjs"
+      ]
+    },
+    {
+      "id": "S-03",
+      "title": "AI 操控接力棒协同策略与回归挥手反馈 (AI Control Baton Relay & Return Wave Cue)",
+      "layer": "kernel_fsm",
+      "plugins": [
+        "P-PD",
+        "P-DP",
+        "P-SF"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "director-daemon.mjs 周期轮询 stage-fx /status（真实解析 aiSessionActive / actor.chasing / frame.fsmState）触发 STAGE_CHASING_RELAY，按 aiControlDesktopPolicy 下发 TTL 易失租约隐匿/淡化 desktop-pet，结束后仅在复原 HTTP 200 ACK 且 preLeaseState.visible!==false 时发送 batonReturnCue 挥手返场，并加 rehearse-relay 并发互斥锁。",
+      "defaults": {
+        "aiControlDesktopPolicy": "auto_yield_hide",
+        "canvasOpenDesktopPolicy": "keep_both",
+        "batonReturnCue": "wave",
+        "celebrationMs": 1200
+      },
+      "tradeoffs": "Phase 1 已关闭 PYF-01 P0、SC-02 与 SC-04：黄金快照与真实 Rust /status 100% 对齐，apply_trigger(preserveVisibility:true) 尊重原隐身态，rehearse-relay 具备互斥锁与取消令牌。",
+      "evidencePaths": [
+        "antigravity-pet-director/server/director-daemon.mjs",
+        "antigravity-pet-director/server/surface-adapters.mjs",
+        "antigravity-pet-director/specs/director-fsm.json",
+        "antigravity-pet-director/specs/wire-contract.json",
+        "antigravity-stage-fx/specs/wire-contract.json"
+      ]
+    },
+    {
+      "id": "S-04",
+      "title": "无污染临时租约账本与二层状态代数 DurableBase ⊕ VolatileOverlay(TTL) (Non-Contaminating Lease Ledger & Two-Layer State Algebra)",
+      "layer": "lifecycle_ops",
+      "plugins": [
+        "P-PD",
+        "P-DP"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "enforced",
+        "P-SF": "not_applicable",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "desktop-pet 在 Rust 侧彻底拆分 durable_cfg（save_settings 唯一序列化源，MoveFileExW 原子替换）与 lease_overlays（500..30000ms TTL，33ms 后台 reaper 自愈，/api/lease/release）；pet-director 实施两阶段 releasePending -> HTTP 200 ACK 后删账并周期发送 ~2000ms 租约续期心跳。",
+      "defaults": {
+        "persistOnLease": false,
+        "gracefulSignals": [
+          "SIGINT",
+          "SIGTERM",
+          "beforeExit"
+        ],
+        "serverSideLeaseTtlMs": 5000,
+        "heartbeatIntervalMs": 2000
+      },
+      "tradeoffs": "Phase 1 已关闭 PYF-02 P0 与 SC-01/SC-02：即使 SIGKILL 强杀 pet-director 或租约期间触发并发拖拽/存盘，settings.json SHA-256 100% 零污染且 <=5s 自动复原。",
+      "evidencePaths": [
+        "antigravity-pet-director/kernel/lease-ledger.mjs",
+        "antigravity-pet-director/server/director-daemon.mjs",
+        "antigravity-desktop-pet/native-host/src/config.rs",
+        "antigravity-desktop-pet/native-host/src/http_server.rs",
+        "antigravity-desktop-pet/specs/wire-contract.json"
+      ]
+    },
+    {
+      "id": "S-05",
+      "title": "按需跨端选角镜像、动态回声抑制窗与 stageOnly 安全跳过 (Opt-In Roster Mirroring, Dynamic Echo Suppression & stageOnly Skip)",
+      "layer": "protocol_ipc",
+      "plugins": [
+        "P-PD",
+        "P-LC",
+        "P-DP",
+        "P-SF"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "默认保持三端独立选角（independent），开启镜像后以 Promise.allSettled 并行下发，仅在 res.ok===true 时提交 lastObservedCast[target]，抑制窗动态绑定 max(2500, pollIntervalMs*2+500)，theme_only 查询目标类 variants[classId] 保留记忆，minimal-reticle 100% 安全跳过。",
+      "defaults": {
+        "rosterSyncPolicy": "independent",
+        "suppressMirrorWindowFormula": "max(2500, pollIntervalMs * 2 + 500)",
+        "stageOnlyObjects": [
+          "minimal-reticle"
+        ]
+      },
+      "tradeoffs": "Phase 1 已关闭 PYF-10、SC-03、WR-02 与 theme_only 跨类退化，同步兼顾 stageOnly 形式化跳过守卫（PYF-14）。",
+      "evidencePaths": [
+        "antigravity-pet-director/server/director-daemon.mjs",
+        "antigravity-pet-director/kernel/spec-loader.mjs",
+        "antigravity-pet-director/specs/director-presets.json"
+      ]
+    },
+    {
+      "id": "S-06",
+      "title": "live-canvas 临时回环桥接、64-Hex 令牌认证与离线偏好单调 rev CAS (Ephemeral bridge.json, X-LC-Token & Offline ext_prefs CAS)",
+      "layer": "protocol_ipc",
+      "plugins": [
+        "P-LC",
+        "P-PD"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "not_applicable",
+        "P-SF": "not_applicable",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "live-canvas 监听 127.0.0.1:0 并将随机端口与 64 位十六进制 X-LC-Token 写入 bridge.json，辅以本地 Origin 白名单与 4.5s PRESENCE_TTL_MS；离线偏好统一整数毫秒 updatedAt、单调递增 rev CAS 与 Windows EPERM/EBUSY 原子写重试，pet-director 读桥前先以 process.kill(pid,0) 毫秒级判死。",
+      "defaults": {
+        "presenceTtlMs": 4500,
+        "maxPrefsBytes": 131072,
+        "sseKeepaliveMs": 15000,
+        "tokenBits": 256,
+        "updatedAtFormat": "integer_ms"
+      },
+      "tradeoffs": "Phase 1 已关闭 PYF-07 与 SC-08：杜绝死 bridge.json 900ms 队头阻塞、消除 updatedAt ISO 解析为 0 错配及并发 rev 回退。",
+      "evidencePaths": [
+        "antigravity-live-canvas/server/host-runtime.mjs",
+        "antigravity-live-canvas/specs/wire-contract.json",
+        "antigravity-pet-director/server/surface-adapters.mjs",
+        "antigravity-live-canvas/sidecars/canvas/app.js"
+      ]
+    },
+    {
+      "id": "S-07",
+      "title": "IDE 实时画布 12 态伴随状态机、会话钩子流与日志脱敏 (Live-Canvas 12-State FSM, Hooks & Secret Redaction)",
+      "layer": "kernel_fsm",
+      "plugins": [
+        "P-LC"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "not_applicable",
+        "P-SF": "not_applicable",
+        "P-PD": "not_applicable",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "hooks/capture.mjs 捕获 SessionStart/PreInvocation/PostToolUse(*)/PostInvocation/Stop 事件驱动 stage-director.mjs 与 SSE /api/events；pet-stage-fx 以 12 态 25 转移 8 不变量（INV-01..08）演绎代理状态，transcript-stream.mjs 内置 redactSecrets 脱敏敏感令牌。",
+      "defaults": {
+        "defaultPetId": "sprite-hero",
+        "defaultVariantId": "gemini-neon",
+        "displayModes": [
+          "both",
+          "canvas",
+          "desktop",
+          "auto",
+          "none"
+        ],
+        "fsmStates": 12
+      },
+      "tradeoffs": "实时性高且隐私脱敏内建（redactSecrets 覆盖 X-LC-Token 与 API 密钥）；Phase 2 已用 Atomics.wait 彻底消除 capture.mjs 320ms 忙等（WR-03）并修复 sendBeacon ?token= 鉴权（PYF-13）。",
+      "evidencePaths": [
+        "antigravity-live-canvas/hooks.json",
+        "antigravity-live-canvas/hooks/capture.mjs",
+        "antigravity-live-canvas/server/stage-director.mjs",
+        "antigravity-live-canvas/server/transcript-stream.mjs",
+        "antigravity-live-canvas/extensions/pet-stage-fx/specs/companion-fsm.json"
+      ]
+    },
+    {
+      "id": "S-08",
+      "title": "桌面常驻桌宠原生 WebView2 宿主、10 态 FSM 与 camelCase 350ms 活动钩子 (Desktop-Pet Native Host, 10-State FSM & camelCase Activity Hook)",
+      "layer": "kernel_fsm",
+      "plugins": [
+        "P-DP"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "enforced",
+        "P-SF": "not_applicable",
+        "P-PD": "not_applicable",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "Rust/tao/wry 编写的 desktop-pet.exe 在 Session 1 承载 340×310 @ 30Hz 透明置顶舞台与系统托盘，每 350ms 轮询 hooks/activity-hook.mjs（兼容真实 Antigravity camelCase hookEventName/toolCall.name/conversationId 与 legacy snake_case，带 EPERM/EBUSY 原子写重试），驱动 10 态 19 转移 8 不变量（DPET-INV-01..08），并严格零 OS 注入。",
+      "defaults": {
+        "httpPort": 19530,
+        "stageLogicalPx": "340x310",
+        "renderHz": 30,
+        "activityPollMs": 350,
+        "patrolEnabled": true,
+        "thoughtBubble": true,
+        "alwaysOnTop": true,
+        "excludeFromCapture": false
+      },
+      "tradeoffs": "Phase 1+2 已闭环 PYF-16 camelCase Hook 契约与 PYF-06 易失 CaptureMaskLease + DwmFlush，兼顾用户 OBS 录屏可见性与 AI 截屏零污染。",
+      "evidencePaths": [
+        "antigravity-desktop-pet/native-host/src/main.rs",
+        "antigravity-desktop-pet/hooks/activity-hook.mjs",
+        "antigravity-desktop-pet/specs/desktop-pet-fsm.json",
+        "antigravity-desktop-pet/specs/wire-contract.json",
+        "antigravity-desktop-pet/kernel/desktop-pet-fsm.mjs",
+        "antigravity-desktop-pet/native-host/src/tray_menu.rs"
+      ]
+    },
+    {
+      "id": "S-09",
+      "title": "全屏零焦点穿透特效叠层与 9 态追随动力学状态机 (Full-Screen Click-Through Overlay & 9-State Chasing FSM)",
+      "layer": "kernel_fsm",
+      "plugins": [
+        "P-SF"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "not_applicable",
+        "P-SF": "enforced",
+        "P-PD": "not_applicable",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "stage-fx-overlay.exe 在 Session 1 以 WS_EX_LAYERED + WS_EX_TRANSPARENT + WS_EX_NOACTIVATE 构建全屏点击穿透 WebView2 舞台；9 态 41 转移 12 不变量（SFX-INV-01..12）与 chasing-solver.mjs 控制 74px 偏移避让与 1800ms AI 空闲自动隐身。",
+      "defaults": {
+        "httpPort": 19520,
+        "watchMode": "injected_only",
+        "aiOnlyAutoHide": true,
+        "aiIdleHideMs": 1800,
+        "followMode": "chase_target",
+        "standoffDx": 74,
+        "standoffSidePolicy": "auto_window_fit",
+        "typingPointerPolicy": "auto_dim"
+      },
+      "tradeoffs": "零抢焦穿透与毫秒级追随精度（最差到达误差 0.07px）表现优秀；但 toggle_ai_only 粗暴压缩 watchMode 三态令 api_only 在 UI 不可达。",
+      "evidencePaths": [
+        "antigravity-stage-fx/native-host/src/main.rs",
+        "antigravity-stage-fx/specs/stage-fx-fsm.json",
+        "antigravity-stage-fx/kernel/stage-fsm.mjs",
+        "antigravity-stage-fx/kernel/chasing-solver.mjs",
+        "antigravity-stage-fx/specs/chasing-kinematics.json"
+      ]
+    },
+    {
+      "id": "S-10",
+      "title": "被动注入标志位钩子与零键录隐私屏障 (Passive LLMHF_INJECTED/LLKHF_INJECTED Hooks & Zero-Keylog Shield)",
+      "layer": "protocol_ipc",
+      "plugins": [
+        "P-SF"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "not_applicable",
+        "P-SF": "enforced",
+        "P-PD": "not_applicable",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "native-host/src/hooks.rs 安装被动 WH_MOUSE_LL / WH_KEYBOARD_LL 钩子，仅检查 LLMHF_INJECTED / LLKHF_INJECTED 标志位以区分 AI 与人类操作，在钩子入口立即丢弃 vkCode / scanCode 只向内发送 { injected } 布尔信号（SFX-INV-05）。",
+      "defaults": {
+        "watchMode": "injected_only",
+        "keyCodeCapture": "dropped_at_source",
+        "humanPreemptImmediate": true
+      },
+      "tradeoffs": "源码层满足零键录红线且已通过 stage-fx kg-audit.mjs 全量 6 .rs 覆盖门禁（CG-07）与 Test 11 自动化零键录验证（M-09）。",
+      "evidencePaths": [
+        "antigravity-stage-fx/native-host/src/hooks.rs",
+        "antigravity-stage-fx/specs/stage-fx-fsm.json",
+        "antigravity-stage-fx/specs/architecture-kg.json"
+      ]
+    },
+    {
+      "id": "S-11",
+      "title": "系统光标 RAII 守卫（OsCursorGuard + Panic/Drop SPI_SETCURSORS） (OS Cursor RAII Guard)",
+      "layer": "lifecycle_ops",
+      "plugins": [
+        "P-SF"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "not_applicable",
+        "P-SF": "enforced",
+        "P-PD": "not_applicable",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "native-host/src/win32_ops.rs 通过 OsCursorGuard 封装全局光标隐藏与复原，在人类抢占、AI 空闲隐藏、截图屏蔽、Drop、panic hook 全路径恢复 SPI_SETCURSORS，并持久化 cursor-dirty.flag 哨兵使进程遭 SIGKILL 后下次启动自动复原系统光标（recoveredDirtyCursor:true）。",
+      "defaults": {
+        "cursorMode": "native",
+        "cursorSkin": "prism_blade",
+        "restoreApi": "SystemParametersInfoW(SPI_SETCURSORS)"
+      },
+      "tradeoffs": "Phase 2 已消除 SIGKILL 绕过 Drop 导致光标永久隐身的风险（PYF-18 / M-09），并通过 stage-fx Test 11 实机回归验证。",
+      "evidencePaths": [
+        "antigravity-stage-fx/native-host/src/win32_ops.rs",
+        "antigravity-stage-fx/server/overlay-client.mjs",
+        "antigravity-stage-fx/specs/stage-fx-fsm.json"
+      ]
+    },
+    {
+      "id": "S-12",
+      "title": "人机让行灵动岛与 clear_preempt ACK 重试收敛协议 (Human-AI Yield Dynamic Island & clear_preempt Convergence)",
+      "layer": "protocol_ipc",
+      "plugins": [
+        "P-SF",
+        "P-CC"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "not_applicable",
+        "P-SF": "enforced",
+        "P-PD": "not_applicable",
+        "P-CC": "enforced"
+      },
+      "mechanism": "人类抢占时 computer-control 立即释放全部 OS 按键锁存（YIELD-INV-01..05），单向调用 stage-fx :19520/api/yield-prompt 呈现灵动岛决策；恢复重试前严格调用真实 Rust clear_preempt RPC 并校验成功 ACK（严禁吞错，失败返回 CLEAR_PREEMPT_FAILED），并由 CG-05 + Test 10 静态门禁保证 100% RPC 一致。",
+      "defaults": {
+        "httpYieldPromptUrl": "http://127.0.0.1:19520/api/yield-prompt",
+        "healthzProbeTimeoutMs": 450,
+        "yieldMode": "island_retry",
+        "yieldQuietWaitMs": 3500,
+        "yieldMaxRetries": 3,
+        "preemptClearRpc": "clear_preempt"
+      },
+      "tradeoffs": "Phase 1 已关闭 PYF-17 / NEW-02 P0 与 SC-06：消除 \"resume\" 幽灵调用与静默吞错，21/21 Rust RPC 与 56/56 server/*.mjs 调用点全量静态门禁锁死。",
+      "evidencePaths": [
+        "antigravity-computer-control/specs/yield-convergence.json",
+        "antigravity-computer-control/specs/wire-contract.json",
+        "antigravity-computer-control/server/yield-prompt-client.mjs",
+        "antigravity-computer-control/server/mcp-server.mjs",
+        "antigravity-computer-control/daemon-rs/src/main.rs",
+        "antigravity-stage-fx/native-host/src/http_server.rs"
+      ]
+    },
+    {
+      "id": "S-13",
+      "title": "WDA_EXCLUDEFROMCAPTURE 与 DWM 刷新 /api/capture-mask 截图屏蔽契约 (Capture Exclusion & DWM-Flushed Capture Mask)",
+      "layer": "rendering_fx",
+      "plugins": [
+        "P-SF",
+        "P-DP",
+        "P-CC"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "not_applicable",
+        "P-CC": "enforced"
+      },
+      "mechanism": "stage-fx 与 desktop-pet 均暴露带 DwmFlush 同步 ACK 与 TTL 自动复原的易失 /api/capture-mask（不修改 durable excludeFromCapture）；computer-control telemetry-bus 默认启用双端点 [:19520,:19530] 与 150ms/5s 快速断路器，mcp-server withVisualCaptureMask 中间件统一保护 capture_window、compound_eye、watch_diff_begin 与 watch_diff_finish 全部 4 类截屏通道。",
+      "defaults": {
+        "stageFxExcludeFromCapture": true,
+        "desktopPetExcludeFromCapture": false,
+        "captureMaskMaxTtlMs": 8000,
+        "defaultMaskEndpoints": [
+          "http://127.0.0.1:19520/api/capture-mask",
+          "http://127.0.0.1:19530/api/capture-mask"
+        ],
+        "unifiedCaptureMaskMiddleware": true
+      },
+      "tradeoffs": "Phase 2 已闭环 PYF-06 与 SC-05：彻底解耦用户 OBS 录屏可见性与 AI 视觉截屏零像素污染，离线端点触发 5s 快速断路器接近 0ms 开销。",
+      "evidencePaths": [
+        "antigravity-stage-fx/native-host/src/win32_ops.rs",
+        "antigravity-stage-fx/native-host/src/http_server.rs",
+        "antigravity-desktop-pet/native-host/src/win32_helpers.rs",
+        "antigravity-desktop-pet/native-host/src/http_server.rs",
+        "antigravity-computer-control/server/telemetry-bus.mjs",
+        "antigravity-computer-control/server/mcp-server.mjs",
+        "antigravity-computer-control/specs/wire-contract.json"
+      ]
+    },
+    {
+      "id": "S-14",
+      "title": "5 大艺术流派 × 22 生命体开放名册、跨仓别名契约与自定义图集管线 (5×22 Open Art Roster, Cross-Repo Alias Parity & Custom Atlas)",
+      "layer": "rendering_fx",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "四支柱统一围绕五大流派共 22 个生命体（舞台追加 minimal-reticle）及 14 条传统别名组织名册，全部写入各仓 specs/wire-contract.json 并由 contract-gate.mjs (CG-02/CG-03) 强制跨仓 0 分歧；pet-director 对非法 (classId, variant) 返回 HTTP 400 并在 applyPreset 中真实下发合法枚举。",
+      "defaults": {
+        "artClasses": 5,
+        "livingObjects": 22,
+        "canonicalAliases": 14,
+        "stageOnlyExtras": [
+          "minimal-reticle"
+        ],
+        "customAtlasGrid": "8x11 (1536x2288)",
+        "defaultClass": "sprite-hero",
+        "defaultVariant": "gemini-neon"
+      },
+      "tradeoffs": "Phase 1 已关闭 PYF-04 P1：prism-spirit/cyber-cat/gemini 四仓 100% 对齐，6 套预设 24 个枚举 100% 合法生效，非法配对被拦截。",
+      "evidencePaths": [
+        "antigravity-desktop-pet/specs/desktop-pet-catalog.json",
+        "antigravity-desktop-pet/specs/wire-contract.json",
+        "antigravity-stage-fx/specs/skins-catalog.json",
+        "antigravity-stage-fx/specs/wire-contract.json",
+        "antigravity-live-canvas/extensions/pet-stage-fx/registry.js",
+        "antigravity-live-canvas/specs/wire-contract.json",
+        "antigravity-pet-director/specs/director-presets.json",
+        "antigravity-pet-director/specs/wire-contract.json",
+        "ecosystem-governance/contract-gate.mjs"
+      ]
+    },
+    {
+      "id": "S-15",
+      "title": "单层非叠加特效合成与几何边界约束 (Non-Stacking FX Composition: shadowMode, actorFxPolicy & Stage Bounds)",
+      "layer": "rendering_fx",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "not_applicable",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "desktop-pet 以 shadowMode（auto/character_only/stage_pedestal）与 stage-bounds.mjs 禁止阴影底座双叠及越界（DPET-INV-01）；stage-fx 以 actorFxPolicy（auto/character_only/stage_enhanced）禁止自带特效角色与通用施法光束双叠；live-canvas 以 perch-geometry.json 与 desktop-fx.json 限定栖息边界。",
+      "defaults": {
+        "shadowMode": "auto",
+        "ambientStyle": "aura_orbit",
+        "actorFxPolicy": "auto",
+        "desktopPetStagePx": "340x310"
+      },
+      "tradeoffs": "自动识别角色自带光效并克制舞台附加层，消除双重光斑与阴影堆叠；Phase 2 已通过 visual-qa-gate.mjs（M-10）纳入自动化 CI 门禁。",
+      "evidencePaths": [
+        "antigravity-desktop-pet/kernel/stage-bounds.mjs",
+        "antigravity-desktop-pet/ui/stage.html",
+        "antigravity-stage-fx/specs/fx-choreography.json",
+        "antigravity-stage-fx/ui/stage.html",
+        "antigravity-live-canvas/extensions/pet-stage-fx/specs/perch-geometry.json",
+        "antigravity-live-canvas/extensions/pet-stage-fx/specs/desktop-fx.json"
+      ]
+    },
+    {
+      "id": "S-16",
+      "title": "Antigravity Sidecar 精确代理路由、离线图鉴回退与深色窄栏画布 (Sidecar Exact-Map Proxy, Offline Fallback & Dark Aux-Pane UI)",
+      "layer": "ui_sidecar",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "四支柱均以 sidecar.json 挂载至 SIDECAR_UI_ENTRYPOINT_AUX_PANE（restart_policy: always）；三端代理路由与 ui/*.html、specs/wire-contract.json 通过 CG-01 与单仓冒烟门禁 100% 双向对齐，且 desktop-pet/stage-fx/pet-director 均补齐离线本地 /api/catalog 回退。",
+      "defaults": {
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "restartPolicy": "always",
+        "responsiveBreakpointsPx": [
+          760,
+          540
+        ]
+      },
+      "tradeoffs": "Phase 1+2 已全量闭环 PYF-08、PYF-13、WR-05 与 M-10：三端 Sidecar 统一实现 POST query 保留、runtime.json 令牌透传、动态 /api/asset?path= 与离线图鉴回退，并通过 visual-qa-gate.mjs 4/4 与 CG-01/CG-10 门禁。",
+      "evidencePaths": [
+        "antigravity-live-canvas/sidecars/canvas/main.mjs",
+        "antigravity-desktop-pet/sidecars/canvas/main.mjs",
+        "antigravity-stage-fx/sidecars/canvas/main.mjs",
+        "antigravity-pet-director/sidecars/canvas/main.mjs",
+        "antigravity-desktop-pet/ui/settings.html",
+        "antigravity-stage-fx/ui/settings.html",
+        "antigravity-pet-director/ui/console.html",
+        "ecosystem-governance/contract-gate.mjs"
+      ]
+    },
+    {
+      "id": "S-17a",
+      "title": "单实例全局身份互斥与控制面复用 (Single-Instance Identity Mutex & Control-Plane Reuse)",
+      "layer": "lifecycle_ops",
+      "plugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "desktop-pet（Local\\AntigravityDesktopPet_Global）与 stage-fx（Local\\AntigravityStageFxOverlay_Global）均采用不依赖端口参数的全局身份 Win32 Mutex 并原子发布 runtime.json；三端 MCP/Sidecar 入口统一探活复用 canonical 端口（:19530 / :19520 / :19540），stage-fx 消除 --parent-pid 强绑并以 detach() 保护常驻叠层。",
+      "defaults": {
+        "desktopPetPort": 19530,
+        "stageFxPort": 19520,
+        "petDirectorPort": 19540
+      },
+      "tradeoffs": "Phase 2 已关闭 PYF-03 与 WR-04：Sidecar 与 MCP 并发调用严格收敛为单进程单控制面。",
+      "evidencePaths": [
+        "antigravity-desktop-pet/server/pet-client.mjs",
+        "antigravity-desktop-pet/native-host/src/main.rs",
+        "antigravity-stage-fx/server/mcp-server.mjs",
+        "antigravity-stage-fx/server/overlay-client.mjs",
+        "antigravity-pet-director/server/director-client.mjs"
+      ]
+    },
+    {
+      "id": "S-17b",
+      "title": "统一优雅停服与 Windows .exe 升级锁屏障 (Unified Graceful Shutdown & Windows .exe Upgrade Barrier)",
+      "layer": "lifecycle_ops",
+      "plugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "三端守护进程统一实现 POST /api/shutdown（pet-director 停服前先释放租约并移除 runtime.json），配合 ecosystem-governance/graceful-upgrade.mjs + graceful-upgrade.ps1 执行 7 阶段逆拓扑停服（:19540->:19530->:19520）、NTFS .exe 解锁校验、5 插件同步、strict 清单校验、Session 1 ScheduledTask 恢复与 settings.json SHA-256 校验。",
+      "defaults": {
+        "desktopPetShutdownRoute": "/api/shutdown",
+        "stageFxShutdownRoute": "/api/shutdown",
+        "petDirectorShutdownRoute": "/api/shutdown",
+        "automatedUpgradeScript": true
+      },
+      "tradeoffs": "Phase 2 已关闭 PYF-09、SC-07 与 M-23：支持 --dry-run CI 预检与实机零 NTFS 锁冲突平滑热升级。",
+      "evidencePaths": [
+        "ecosystem-governance/graceful-upgrade.mjs",
+        "ecosystem-governance/graceful-upgrade.ps1",
+        "antigravity-desktop-pet/native-host/src/http_server.rs",
+        "antigravity-stage-fx/native-host/src/http_server.rs",
+        "antigravity-pet-director/server/director-daemon.mjs"
+      ]
+    },
+    {
+      "id": "S-17c",
+      "title": "冷启动 / Session 1 按需守护进程唤醒 (Cold-Start / Session 1 Opt-In Daemon Wake)",
+      "layer": "lifecycle_ops",
+      "plugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "三端 Sidecar 统一暴露 GET/POST /api/sidecar-prefs（原子写入 sidecar-prefs.json，opt-in 默认 autoLaunchDaemon:false，支持 UI 开关按需冷启唤醒）与手工 /api/sidecar-launch；pet-director 额外暴露声明式 POST /api/launch-pillars 与控制台“一键拉起离线支柱”按钮。",
+      "defaults": {
+        "autoLaunchOnColdBoot": false,
+        "optInAutoLaunchConfigurable": true,
+        "manualSidecarLaunchEndpoint": "/api/sidecar-launch",
+        "launchAllPillarsEndpoint": "/api/launch-pillars"
+      },
+      "tradeoffs": "Phase 2 已关闭 PYF-11 与 M-24：坚持用户消极自由（默认 opt-in false），开启后或点击一键全启即可消除冷重启 503 积压。",
+      "evidencePaths": [
+        "antigravity-desktop-pet/sidecars/canvas/sidecar.json",
+        "antigravity-stage-fx/sidecars/canvas/sidecar.json",
+        "antigravity-pet-director/sidecars/canvas/sidecar.json",
+        "antigravity-desktop-pet/sidecars/canvas/main.mjs",
+        "antigravity-stage-fx/sidecars/canvas/main.mjs",
+        "antigravity-pet-director/sidecars/canvas/main.mjs",
+        "antigravity-pet-director/server/director-daemon.mjs"
+      ]
+    },
+    {
+      "id": "S-17d",
+      "title": "运行态桥接发现与 PID 活性快检探针 (Runtime Bridge/Discovery PID Liveness Probe)",
+      "layer": "lifecycle_ops",
+      "plugins": [
+        "P-LC",
+        "P-PD"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "not_applicable",
+        "P-SF": "not_applicable",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "live-canvas 优雅退出时清理 bridge.json（host-runtime.mjs），pet-director 读取 bridge.json 后先以 isPidAlive(bridge.pid)（process.kill(pid, 0)）毫秒级判死跳过死桥，并用 Promise.all 并行轮询 /api/presence 与 /api/ext-prefs。",
+      "defaults": {
+        "bridgeDiscoveryFile": "plugin_data/live-canvas/bridge.json",
+        "pidLivenessProbeEnabled": true,
+        "httpPollTimeoutMs": 900
+      },
+      "tradeoffs": "Phase 1 已关闭 PYF-07 / SC-08 / WR-01：死 PID bridge.json <50ms 跳过，彻底消除对 stage-fx 接力轮询的 900–1800ms 队头阻塞。",
+      "evidencePaths": [
+        "antigravity-live-canvas/server/host-runtime.mjs",
+        "antigravity-pet-director/server/surface-adapters.mjs"
+      ]
+    },
+    {
+      "id": "S-18",
+      "title": "127.0.0.1 回环隔离、图片扩展名白名单与回环令牌鉴权 (Loopback Binding, Extension Allowlist & Token Auth)",
+      "layer": "protocol_ipc",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "全部 4 个回环 HTTP 守护进程仅绑定 127.0.0.1，彻底移除 Access-Control-Allow-Origin: *，强制拒绝非回环 Origin 及 Sec-Fetch-Site: cross-site（403 forbidden_origin），并统一以 64-hex runtime.json / bridge.json 令牌（X-LC-Token / X-DPET-Token / X-SFX-Token / X-DIR-Token）保护写操作与敏感接口。",
+      "defaults": {
+        "bindHost": "127.0.0.1",
+        "liveCanvasTokenAuth": true,
+        "daemons19520_19530_19540_Cors": "strict_loopback_origin_allowlist",
+        "tokenHeaders": [
+          "X-LC-Token",
+          "X-DPET-Token",
+          "X-SFX-Token",
+          "X-DIR-Token"
+        ]
+      },
+      "tradeoffs": "Phase 2 已关闭 PYF-12 与 M-16，全生态 4/4 回环端口达到零信任基线并通过 CG-08 静态门禁与实机 403 冒烟。",
+      "evidencePaths": [
+        "antigravity-live-canvas/server/host-runtime.mjs",
+        "antigravity-desktop-pet/native-host/src/http_server.rs",
+        "antigravity-stage-fx/native-host/src/http_server.rs",
+        "antigravity-pet-director/server/director-daemon.mjs"
+      ]
+    },
+    {
+      "id": "S-19",
+      "title": "UTF-8 无 BOM 原子写盘与规范同步校验 (UTF-8 No-BOM Atomic Writes & Spec Sync Check)",
+      "layer": "lifecycle_ops",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "not_applicable"
+      },
+      "mechanism": "配置文件与跨仓 JSON 规范坚持 UTF-8 无 BOM 编码并通过临时文件写入加原子替换（writeJsonAtomic / Rust save_settings）防止半写损坏；live-canvas 另置 sync-specs.mjs --check 校验扩展规范镜像一致性。",
+      "defaults": {
+        "encoding": "utf-8-no-bom",
+        "writePattern": "write-tmp-then-rename"
+      },
+      "tradeoffs": "Phase 1+2 全生态统一 UTF-8 无 BOM 原子写盘（MoveFileExW / 临时文件原子替换）、单调 rev CAS 与 Windows EPERM/EBUSY 重试，零 BOM 与零并发写损坏。",
+      "evidencePaths": [
+        "antigravity-live-canvas/extensions/pet-stage-fx/tools/sync-specs.mjs",
+        "antigravity-live-canvas/server/host-runtime.mjs",
+        "antigravity-desktop-pet/native-host/src/config.rs",
+        "antigravity-stage-fx/native-host/src/config.rs",
+        "antigravity-pet-director/tools/kg-audit.mjs"
+      ]
+    },
+    {
+      "id": "S-20",
+      "title": "单仓抽象形式化 BFS 状态机与几何/动力学穷举模型检测 (Single-Repo Formal Abstract BFS & Kinematics Checkers)",
+      "layer": "verification",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF",
+        "P-PD",
+        "P-CC"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "enforced"
+      },
+      "mechanism": "5 个仓库共实现 7 个零依赖形式化模型检测脚本，穷举验证全部单仓抽象状态空间（累计 3,088 个抽象状态、67,906 条转移）、全部声明式不变量与 3,872 组栖息/舞台边界与追随动力学用例。",
+      "defaults": {
+        "formalCheckers": 7,
+        "totalAbstractBfsStates": 3088,
+        "totalExploredTransitions": 67906,
+        "totalGeometryKinematicsCases": 3872
+      },
+      "tradeoffs": "严格限定于单仓抽象规范自洽性与几何边界验证（v2.0 撤销其对 C-16a 运行时线缆漂移与 C-14 SIGKILL 的越权 MITIGATES 宣称，防止抽象模型替生产故障洗绿）。",
+      "evidencePaths": [
+        "antigravity-live-canvas/extensions/pet-stage-fx/tools/model-checker.mjs",
+        "antigravity-desktop-pet/tools/model-checker.mjs",
+        "antigravity-stage-fx/tools/model-checker.mjs",
+        "antigravity-pet-director/tools/model-checker.mjs",
+        "antigravity-computer-control/tools/model-checker.mjs",
+        "antigravity-computer-control/tools/yield-model-checker.mjs"
+      ]
+    },
+    {
+      "id": "S-21",
+      "title": "Fail-Closed 全栈排除法架构知识图谱静态红线审计门禁 (Fail-Closed Full-Stack Static KG Redline Audit Gates)",
+      "layer": "verification",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF",
+        "P-PD",
+        "P-CC"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "enforced"
+      },
+      "mechanism": "5 仓全部采用 specs/architecture-kg.json 声明红线并由 tools/kg-audit.mjs 实施排除法全量递归扫描（覆盖 Rust .rs、sidecars/、ui/、server/、kernel/、specs/），内置 Fail-Closed 最小文件数与按语言覆盖门禁，并由 ecosystem-governance/contract-gate.mjs (CG-07) 跨仓统一验收。",
+      "defaults": {
+        "redlineRulesAcrossEcosystem": 22,
+        "runsInSmokeSuite": true,
+        "failClosedMinCoverageEnforced": true
+      },
+      "tradeoffs": "Phase 1 已关闭 PYF-05 P1（5/5 支柱全覆盖：desktop-pet 42 文件/5 .rs、stage-fx 23 文件/6 .rs、pet-director 22 文件/4 server/、computer-control 19 文件/6 .rs，0 违规）。仅作用于静态规范卫生（C-09 / C-16c），不冒充运行时保护。",
+      "evidencePaths": [
+        "antigravity-desktop-pet/tools/kg-audit.mjs",
+        "antigravity-stage-fx/tools/kg-audit.mjs",
+        "antigravity-pet-director/tools/kg-audit.mjs",
+        "antigravity-computer-control/tools/kg-audit.mjs",
+        "antigravity-live-canvas/extensions/pet-stage-fx/specs/architecture-kg.json",
+        "ecosystem-governance/contract-gate.mjs"
+      ]
+    },
+    {
+      "id": "S-22",
+      "title": "零依赖原生节点冒烟测试套件、黄金快照契约与严格插件清单校验 (Zero-Dep Smoke Suites, Golden Contracts & Strict Manifests)",
+      "layer": "verification",
+      "plugins": [
+        "P-LC",
+        "P-DP",
+        "P-SF",
+        "P-PD",
+        "P-CC"
+      ],
+      "pluginMaturity": {
+        "P-LC": "enforced",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "enforced"
+      },
+      "mechanism": "5 个插件内置 node --test tests/smoke.test.mjs 自动化冒烟测试（Phase 2 扩充至 67/67 全绿，覆盖真实 Rust 二进制、黄金快照、camelCase Hook、TTL 租约、捕获遮罩、零信任 403、单实例互斥、SIGKILL 光标复原、Sidecar 完整契约与 RPC 一致性）并配合 agy plugin validate --strict、visual-qa-gate.mjs 及 contract-gate.mjs (10/10 PASS)。",
+      "defaults": {
+        "smokeTestCounts": {
+          "P-LC": 16,
+          "P-DP": 12,
+          "P-SF": 12,
+          "P-PD": 16,
+          "P-CC": 11
+        },
+        "totalSmokeTests": 67
+      },
+      "tradeoffs": "Phase 2 全面升级为 67/67 自动化实机冒烟 + 10/10 跨仓契约门禁 + 4/4 自动化视觉 QA，零假绿 Mock 盲区。",
+      "evidencePaths": [
+        "antigravity-live-canvas/tests/smoke.test.mjs",
+        "antigravity-desktop-pet/tests/smoke.test.mjs",
+        "antigravity-stage-fx/tests/smoke.test.mjs",
+        "antigravity-pet-director/tests/smoke.test.mjs",
+        "antigravity-computer-control/tests/smoke.test.mjs",
+        "ecosystem-governance/contract-gate.mjs"
+      ]
+    },
+    {
+      "id": "S-23",
+      "title": "唯一合法 OS 键鼠执行边界与原子按键锁存回收 (Single Legal OS-Input Executor & Atomic Latch Cleanup)",
+      "layer": "architecture",
+      "plugins": [
+        "P-CC"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "not_applicable",
+        "P-SF": "not_applicable",
+        "P-PD": "not_applicable",
+        "P-CC": "enforced"
+      },
+      "mechanism": "将全部 Win32 SendInput、STA UIA 与视觉捕获能力严格收口于 computer-control (cua-engine.exe)，受 12 态动作生命周期与 12 条不变量（INV-01-NO_STUCK_OS_INPUTS .. INV-12-TIMELINE_ATOMIC_BALANCED_CLEANUP）约束，确保异常或人类抢占时原子释放全部修饰键与鼠标键。",
+      "defaults": {
+        "mcpTools": [
+          "desktop_session",
+          "desktop_observe",
+          "desktop_act",
+          "desktop_input",
+          "desktop_verify"
+        ],
+        "lifecycleStates": 12,
+        "invariants": 12
+      },
+      "tradeoffs": "把高危 OS 注入面缩减至唯一受形式化验证与全栈 Rust KG 审计的信任根；Phase 1+2 已闭环 clear_preempt 让行收敛（PYF-17）与全 4 通道统一截屏 Mask-ACK 中间件（PYF-06）。",
+      "evidencePaths": [
+        "antigravity-computer-control/plugin.json",
+        "antigravity-computer-control/rules/AGENTS.md",
+        "antigravity-computer-control/specs/action-lifecycle-fsm.json",
+        "antigravity-computer-control/server/mcp-server.mjs",
+        "antigravity-computer-control/bin/cua-engine.exe"
+      ]
+    },
+    {
+      "id": "S-24",
+      "title": "声明式 Eager MCP 工具面与 rules/AGENTS.md 代理红线护栏 (Eager MCP Tool Surface & AGENTS.md Guardrails)",
+      "layer": "ui_sidecar",
+      "plugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD",
+        "P-CC"
+      ],
+      "pluginMaturity": {
+        "P-LC": "not_applicable",
+        "P-DP": "enforced",
+        "P-SF": "enforced",
+        "P-PD": "enforced",
+        "P-CC": "enforced"
+      },
+      "mechanism": "desktop-pet、stage-fx、pet-director（9 动作）与 computer-control（5 工具）均通过 mcp_config.json 暴露高内聚 Eager MCP 工具，辅以 rules/AGENTS.md 向 AI 代理声明架构红线、零耦合纪律与安全调用边界。",
+      "defaults": {
+        "mcpPlugins": [
+          "P-DP",
+          "P-SF",
+          "P-PD",
+          "P-CC"
+        ],
+        "directorActions": 9,
+        "cuaTools": 5
+      },
+      "tradeoffs": "让代理能自然用工具控制桌宠、舞台与导演而不碰底层文件；Phase 2 已解除 stage-fx MCP --parent-pid 强绑并实现 :19520 复用（PYF-03 / WR-04）。",
+      "evidencePaths": [
+        "antigravity-desktop-pet/mcp_config.json",
+        "antigravity-desktop-pet/rules/AGENTS.md",
+        "antigravity-stage-fx/mcp_config.json",
+        "antigravity-stage-fx/rules/AGENTS.md",
+        "antigravity-pet-director/mcp_config.json",
+        "antigravity-pet-director/rules/AGENTS.md",
+        "antigravity-computer-control/mcp_config.json",
+        "antigravity-computer-control/rules/AGENTS.md"
+      ]
+    }
+  ]
+}

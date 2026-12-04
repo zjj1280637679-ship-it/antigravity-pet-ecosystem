@@ -1,0 +1,16 @@
+{
+  "name": "stage-fx",
+  "displayName": "Stage FX (AI Computer-Control Avatar)",
+  "description": "Standalone, zero-glue AI computer-control avatar & pointer FX engine with a built-in Settings Page (character picker + 3 pointer modes: native, custom FX pointer, hidden pointer with guaranteed OS cursor restoration), self-contained Gemini Neon / Blackcat / Classic sprite assets, AI-only activation, and WDA_EXCLUDEFROMCAPTURE screenshot immunity.",
+  "version": "0.4.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "zjj1280637679-ship-it",
+    "url": "https://github.com/zjj1280637679-ship-it"
+  },
+  "suggestedPrompts": [
+    "启用独立 AI 电脑控制化身（双子星霓虹，严格仅在 AI 操控电脑时现身）并检查微核心探针",
+    "把 AI 电脑控制化身切换为霓虹异瞳黑猫 (gemini-blackcat) 或双子星经典版 (gemini-classic)",
+    "运行 AI-Only 静默不变量 BFS 验算与零胶水红线审计"
+  ]
+}

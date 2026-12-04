@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0.0",
+  "plugin": "live-canvas",
+  "prefsNamespace": "live-canvas-relay",
+  "modes": [
+    "auto_when_idle",
+    "always_follow_active",
+    "pinned",
+    "off"
+  ],
+  "defaults": {
+    "mode": "auto_when_idle",
+    "pinnedConvId": "",
+    "mainIdleGraceMs": 3500,
+    "stickyFocusMs": 5000,
+    "activeWindowMs": 25000,
+    "workingWindowMs": 60000,
+    "ignoreRoles": [
+      "monitor",
+      "narrator"
+    ],
+    "noiseTools": [
+      "swarm_wait",
+      "read_board"
+    ],
+    "showSourceBadge": true
+  },
+  "bounds": {
+    "mainIdleGraceMs": {
+      "min": 500,
+      "max": 60000
+    },
+    "stickyFocusMs": {
+      "min": 0,
+      "max": 60000
+    },
+    "activeWindowMs": {
+      "min": 3000,
+      "max": 300000
+    },
+    "workingWindowMs": {
+      "min": 5000,
+      "max": 600000
+    },
+    "maxIgnoreRoles": 32,
+    "maxNoiseTools": 64
+  },
+  "uiOptions": {
+    "modes": [
+      {
+        "value": "auto_when_idle",
+        "label": "主空闲接力",
+        "title": "主代理等待或空闲时自动切到活跃子代理"
+      },
+      {
+        "value": "always_follow_active",
+        "label": "跟随最活跃",
+        "title": "主代理与子代理间自动聚焦最新活跃者"
+      },
+      {
+        "value": "off",
+        "label": "关闭",
+        "title": "仅显示主代理，不接力子代理"
+      }
+    ],
+    "mainIdleGracePresetsMs": [
+      1500,
+      3500,
+      8000
+    ],
+    "stickyFocusPresetsMs": [
+      2000,
+      5000,
+      10000
+    ]
+  }
+}

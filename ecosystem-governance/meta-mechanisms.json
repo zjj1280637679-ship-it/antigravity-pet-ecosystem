@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-03T15:10:00+08:00",
+  "scope": "Antigravity 生态 6 大上层元机制本体（MM-01 .. MM-06）：Phase 1 落地 MM-01 / MM-02 / MM-05，Phase 2 全面落地 MM-03 / MM-04，6/6 元机制全量闭环并经 10/10 跨仓契约门禁与 16/16 双门禁 READY 验收",
+  "metaMechanisms": [
+    {
+      "id": "MM-01",
+      "title": "声明式跨边界协议契约 & 黄金快照回放 (Declarative Cross-Boundary Protocol Contracts & Golden Snapshot Replay)",
+      "phase": "Phase 1: Contracts, State & Meta-Audit",
+      "status": "implemented_phase1",
+      "eliminatedAntiPatterns": [
+        "冗余 (Redundancy)",
+        "预期默认场景为积极 (Optimistic-Default Bias)",
+        "高价值被妥协、低价值被高权重保送 (Value-Weight Inversion)"
+      ],
+      "rootCausePattern": "零源码耦合下缺乏跨语言真实协议锚点，单仓冒烟测试用人工手造的错误 Mock 字段（snake_case Hook、顶层 aiControlActive、错误 RPC 方法名 resume、已漂移路由与别名）自证清白，导致测试假绿而生产 100% 静默断裂。",
+      "designPrinciples": [
+        "每个原生/宿主生产者自导出版本化黄金协议快照（/status、Hook 事件样本、RPC 方法表、5×22 名册与精确路由表），严禁消费者在单测中手写脱离宿主的假 Mock。",
+        "所有跨仓适配器（surface-adapters.mjs、activity-hook.mjs、mcp-server.mjs、applyPreset）必须通过真实黄金快照回放门禁，并严格校验 validInClass 与预设枚举。",
+        "清除冗余幽灵栈（live-canvas 残留 3,101 行桌宠代码、6,076 行死 C#）及 Sidecar/规范死路由，确保协议声明与运行实现单一真相源。"
+      ],
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD", "P-CC"],
+      "absorbedFindings": ["PYF-01", "PYF-04", "PYF-08", "PYF-16", "PYF-17"],
+      "acceptanceCriteria": [
+        "pet-director surface-adapters.mjs 通过真实 Rust stage-fx /status 黄金快照测试并实机触发 STAGE_CHASING_RELAY（关闭 PYF-01 / M-18）。",
+        "desktop-pet activity-hook.mjs 兼容真实 Antigravity camelCase 事件载荷且通过实机契约测试（关闭 PYF-16 / M-25）。",
+        "computer-control mcp-server.mjs 让行恢复调用真实 clear_preempt RPC 并通过端到端让行重试测试（关闭 PYF-17 / M-26）。",
+        "四仓 5×22 别名表与 6 套预设枚举 100% 跨仓一致、applyPreset 真实下发生效，且三端 Sidecar 静态路由门禁 0 死链（关闭 PYF-04 / PYF-08）。"
+      ]
+    },
+    {
+      "id": "MM-02",
+      "title": "二层状态代数（DurableBase ⊕ VolatileOverlay(TTL)）+ ACK 先于提交 (Two-Layer State Algebra & ACK-Before-Commit)",
+      "phase": "Phase 1: Contracts, State & Meta-Audit",
+      "status": "implemented_phase1",
+      "eliminatedAntiPatterns": [
+        "粒度不足 (Under-Granularity)",
+        "预期默认场景为积极 (Optimistic-Default Bias)",
+        "必须串行依赖的关系有断裂 (Broken Mandatory Serial Chains)"
+      ],
+      "rootCausePattern": "将持久用户偏好与多主易失租约压扁到同一块可变状态（persist:false 就地改写 self.cfg），并在未收到远端 HTTP 200 ACK 与 UI 线程生效确认前就过早销账、覆写观测快照或触发返场波浪，叠加并发排练竞态与 SIGKILL 强杀造成状态永久污染。",
+      "designPrinciples": [
+        "实施严格的二层状态代数 EffectiveState = DurableBase ⊕ VolatileOverlay(leaseId, expiresAtMs)：save_settings() 永远只序列化 DurableBase，租约层自带服务端 5s TTL 到期自愈。",
+        "强制 ACK-Before-Commit 必串行语义：先收远端 HTTP 200 ACK 且 UI 线程完成状态应用，才允许删租约账本、更新 lastObservedCast 或派发 wave（且原隐身态绝不强制显形）。",
+        "镜像抑制窗与 pollIntervalMs 动态绑定（max(2500, pollIntervalMs * 2 + 500)），theme_only 按目标 variants[classId] 历史记忆解析，rehearse-relay 加串行互斥锁并清除死代码与 SIGKILL 光标隐患。"
+      ],
+      "targetPlugins": ["P-DP", "P-SF", "P-PD", "P-LC"],
+      "absorbedFindings": ["PYF-02", "PYF-10", "PYF-14", "PYF-18"],
+      "acceptanceCriteria": [
+        "desktop-pet 拆分 leaseOverlay 与服务端 TTL，模拟 SIGKILL + 并发 save_settings() 后 settings.json SHA-256 100% 不变且 <= 5s 自动复原（关闭 PYF-02 / M-12）。",
+        "镜像投递失败与 pollIntervalMs=10000ms 下 0 逆向回退回声，theme_only 跨类切换保留目标类变体记忆，rehearse-relay 并发调用零定时器踩踏（关闭 PYF-10 / PYF-18）。",
+        "持续保持 stageOnly (minimal-reticle) 形式化跳过守卫零回归（巩固 PYF-14）。"
+      ]
+    },
+    {
+      "id": "MM-03",
+      "title": "单一控制面、统一生命周期协议与并发隔离 (Single Control Plane, Unified Lifecycle Protocol & Concurrency Isolation)",
+      "phase": "Phase 2: Lifecycle & Security",
+      "status": "implemented_phase2",
+      "eliminatedAntiPatterns": [
+        "粒度不足 (Under-Granularity)",
+        "必须串行依赖的关系有断裂 (Broken Mandatory Serial Chains)",
+        "弱关系被强行串行设限 (Over-Serialized Weak Relations)"
+      ],
+      "rootCausePattern": "多入口（Sidecar / MCP）各自启停导致双实例分脑，升级缺少统一停服与 NTFS 锁释放屏障，冷重启缺少可选唤醒机制，同时把互不依赖的外部表面轮询、目录浏览与 Hook 写入强行串行化导致严重队头阻塞。",
+      "designPrinciples": [
+        "全局单一控制面：每个原生插件使用不依赖端口参数的全局身份 Mutex + runtime.json 发现文件；stage-fx MCP 先探活复用 :19520 解除 --parent-pid 强绑。",
+        "统一生命周期协议：三端守护进程统一实现 POST /api/shutdown（pet-director 停服前先释放租约），交付 graceful-upgrade.ps1 串行执行“释放租约 -> 停服 -> 等 .exe 锁释放 -> 安装 -> 恢复”，并提供 opt-in 冷启动唤醒与 Launch-All。",
+        "解除弱关系过串行：director 对独立表面全面改用 Promise.allSettled 与按表面隔离轮询；bridge.json 先做 process.kill(pid,0) 毫秒级判死 + rev CAS；消除 live-canvas capture.mjs 320ms 同步自旋并补齐 Sidecar 离线本地图鉴与 POST query / sendBeacon 令牌转发。"
+      ],
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD"],
+      "absorbedFindings": ["PYF-03", "PYF-07", "PYF-09", "PYF-11", "PYF-13"],
+      "acceptanceCriteria": [
+        "Sidecar + MCP 并发调用后 stage-fx-overlay.exe 进程数严格 = 1 且稳定监听 :19520（关闭 PYF-03 / M-19）。",
+        "统一 POST /api/shutdown 与 graceful-upgrade.ps1 通过运行态热升级零 EBUSY 验证（关闭 PYF-09 / M-23）。",
+        "bridge.json 死 PID < 10ms 跳过、updatedAt 统一毫秒整数且无锁竞态（关闭 PYF-07 / M-14）；冷启动支持 opt-in 唤醒与一键全启（关闭 PYF-11 / M-24）；Sidecar 保留 POST query 且 unload sendBeacon 零 401（关闭 PYF-13 / M-17）。"
+      ]
+    },
+    {
+      "id": "MM-04",
+      "title": "本地回环零信任安全基线 & 截屏管线统一中间件 (Localhost Zero-Trust Security Baseline & Unified Capture-Mask Middleware)",
+      "phase": "Phase 2: Lifecycle & Security",
+      "status": "implemented_phase2",
+      "eliminatedAntiPatterns": [
+        "消极有倒置 (Negative-Liberty Polarity Inversion)",
+        "必须串行依赖的关系有断裂 (Broken Mandatory Serial Chains)",
+        "预期默认场景为积极 (Optimistic-Default Bias)"
+      ],
+      "rootCausePattern": "默认把 127.0.0.1 视为绝对可信导致三端敞开 Access-Control-Allow-Origin: * 暴露本地图集与停服接口，同时把“允许用户 OBS 录屏”与“对 AI 截屏隐身”混装成一个静态开关且未在 computer-control 唯一底层截屏管线统一插入 Mask-ACK 拦截器。",
+      "designPrinciples": [
+        "全回环端口（:19520 / :19530 / :19540）统一移除 Access-Control-Allow-Origin: *，强制严格本地 Origin 白名单 + 本地回环令牌校验（对齐 live-canvas X-LC-Token 标杆）。",
+        "将 capture-mask 协调下沉为 computer-control 唯一底层 capture_frame() 统一中间件（覆盖 PrintWindow、GDI 回退、compound_eye 与 watch_diff），遵循 mask_begin + DWM Flush ACK -> capture_frame -> mask_end 必串行契约。",
+        "依托方向解耦允许 P-CC -> P-DP 单向 /api/capture-mask（同时严格保持 P-DP -x-> P-CC 禁止反向调用 OS 注入），解耦“用户 OBS 录屏可见”与“AI 视觉截屏零污染”。"
+      ],
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD", "P-CC"],
+      "absorbedFindings": ["PYF-06", "PYF-12"],
+      "acceptanceCriteria": [
+        "4/4 回环守护进程拒绝任意公网 Origin 且对 /api/config、/api/custom-atlas、/api/shutdown 实施本地令牌鉴权（关闭 PYF-12 / M-16）。",
+        "computer-control 全部 4 类截屏通道自动通过统一中间件对 stage-fx 与 desktop-pet 执行 DWM Flush Mask-ACK 遮罩，0 像素污染（关闭 PYF-06 / M-13）。"
+      ]
+    },
+    {
+      "id": "MM-05",
+      "title": "审计器 Fail-Closed 元防呆（排除法全量扫描 + 最小命中率门禁） (Fail-Closed Meta-Auditor Poka-Yoke)",
+      "phase": "Phase 1: Contracts, State & Meta-Audit",
+      "status": "implemented_phase1",
+      "eliminatedAntiPatterns": [
+        "消极有倒置 (Negative-Liberty Polarity Inversion)",
+        "冗余 (Redundancy)",
+        "高价值被妥协、低价值被高权重保送 (Value-Weight Inversion)"
+      ],
+      "rootCausePattern": "静态安全审计脚本采用易过时的白名单目录/后缀枚举且默认 Fail-Open（目录缺失或跳过全部 .rs 时反报 0 violations = PASS），同时将不可执行的自然语言代码审阅（M-09）与人工视觉检查（M-10）包装为已验证指标。",
+      "designPrinciples": [
+        "所有 tools/kg-audit.mjs 改用“排除法全量递归扫描”（默认覆盖 .rs / .mjs / .js / .html / .json，仅排除 target/ / .git/ / bin/），自动纳入 native-host/src/、sidecars/、ui/ 与 server/。",
+        "内置 Fail-Closed 最小命中文件数与按语言命中率元断言（如原生 Rust 仓必须扫描 >= 5 个 .rs 文件，0 命中直接红灯失败）。",
+        "将 M-09（OsCursorGuard / 零键录 / redactSecrets）与 M-10（窄栏深色主题 CDP）从手工人工审阅升级为可重复执行的自动化 CI 守卫。"
+      ],
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD", "P-CC"],
+      "absorbedFindings": ["PYF-05", "PYF-15"],
+      "acceptanceCriteria": [
+        "全部 5 仓 kg-audit.mjs 通过全栈递归扫描与最小文件数元断言，100% 覆盖 Rust .rs、sidecars/、ui/ 与 server/（关闭 PYF-05 / M-21）。",
+        "原 manual_only 指标 M-09 / M-10 升级为可独立运行的自动化验证脚本，消除非可执行自然语言伪验证（巩固 PYF-15）。"
+      ]
+    },
+    {
+      "id": "MM-06",
+      "title": "因果拓扑分级与双门禁价值加权治理底座 (Causal-Topology Tiered & Dual-Gate Value-Weighted Governance Base)",
+      "phase": "Phase 0: Governance",
+      "status": "active_v2",
+      "eliminatedAntiPatterns": [
+        "冗余 (Redundancy)",
+        "粒度不足 (Under-Granularity)",
+        "预期默认场景为积极 (Optimistic-Default Bias)",
+        "消极有倒置 (Negative-Liberty Polarity Inversion)",
+        "必须串行依赖的关系有断裂 (Broken Mandatory Serial Chains)",
+        "弱关系被强行串行设限 (Over-Serialized Weak Relations)",
+        "高价值被妥协、低价值被高权重保送 (Value-Weight Inversion)"
+      ],
+      "rootCausePattern": "v1.0 治理模型自身复制了代码层的全部 7 类反模式：136 条冗余 OWNED_BY 边扭曲节点度、tensions[] 双源存储发生自漂移、对称 FORBIDS_COUPLING 令 PYR-09 自矛盾、S-17/C-16/M-06 粗暴混装、测试套件冒充运行时缓解策略、以及单一 overallStatus=PASS 掩盖 4 个 P0 断裂与 0% 实时遥测覆盖。",
+      "designPrinciples": [
+        "本体去冗余与单一真相源：彻底消除 136 条 OWNED_BY 边、消除冗余 C->M 与重复 (S,C) 边、tensions[] 仅存核心字段由图边推导，pokaYokeRules[] 由审计器直接消费为 SSOT。",
+        "方向解耦与显式因果拓扑：拆分 FORBIDS_SOURCE_COUPLING / ALLOWS_ONEWAY_PROTOCOL / FORBIDS_RUNTIME_CALL 解除 PYR-09 自矛盾，新增 8 条 MUST_ACK_BEFORE 必串行链与 5 处 WEAK_OPTIONAL_DEP 过串行弱关系。",
+        "双门禁抗假绿引擎：将审计严格拆分为 Gate 1 结构完整性（PYR-01..PYR-12）与 Gate 2 生产价值就绪度（PYR-13..PYR-16），剔除抽象 BFS/假 Mock/人工审阅洗绿，存在 P0 未闭环或真实自动化率不足时强硬输出 BLOCKED_P0（--strict-readiness 退出码 2）。"
+      ],
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD", "P-CC"],
+      "absorbedFindings": [],
+      "acceptanceCriteria": [
+        "全部 6 个 v2.0.0 治理 JSON 零 BOM 解析、0 条 OWNED_BY 边、0 处张力双源漂移、100% 磁盘 evidencePaths 实存。",
+        "audit-relations.mjs 默认模式输出 Structural Gate 12/12 PASS（退出码 0）且 Readiness Gate BLOCKED_P0，--strict-readiness 退出码严格为 2。",
+        "离线 relation-map.html 在无头浏览器 CDP 验证零错误呈现双门禁顶部状态栏、五层 N->C->S->M->MM 溯源图、方向解耦拓扑与 8 串行/5 弱关系审查。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-03T06:55:00+08:00",
+  "scope": "Antigravity 四支柱伴随与特效生态（live-canvas / desktop-pet / stage-fx / pet-director）及外部 OS 注入边界（computer-control）的 v2.0.0 分级人类需求本体（修复优先级通胀与插件范围涂抹）",
+  "plugins": [
+    {
+      "id": "P-LC",
+      "name": "live-canvas",
+      "repoDir": "antigravity-live-canvas",
+      "version": "1.1.0",
+      "pillar": 1,
+      "role": "IDE Aux-Pane 实时伴随画布与可扩展舞台宿主（pet-stage-fx v2.1.0）",
+      "runtime": "Node.js >= 20 ESM (zero npm deps) + Antigravity Sidecar",
+      "transport": "Ephemeral 127.0.0.1:0 HTTP/SSE via bridge.json + 64-hex X-LC-Token",
+      "port": "ephemeral",
+      "persistencePath": "%USERPROFILE%\\.gemini\\antigravity\\plugin_data\\live-canvas\\ext_prefs_pet-stage-fx.json",
+      "description": "在 Antigravity 侧栏 Aux-Pane 实时呈现代理任务进展、伴随角色演绎与 5×22 开放生命体扩展舞台，通过 hooks.json 捕获会话生命周期并以 transcript-stream 脱敏输出。"
+    },
+    {
+      "id": "P-DP",
+      "name": "desktop-pet",
+      "repoDir": "antigravity-desktop-pet",
+      "version": "1.0.0",
+      "pillar": 2,
+      "role": "Session 1 桌面常驻情感陪伴桌宠原生宿主",
+      "runtime": "Rust/tao/wry WebView2 (desktop-pet.exe) + Node ESM MCP/Sidecar",
+      "transport": "HTTP 127.0.0.1:19530 + activity.json (350ms poll)",
+      "port": 19530,
+      "persistencePath": "%APPDATA%\\antigravity-desktop-pet\\settings.json",
+      "description": "在 Windows 交互式桌面常驻 340×310 @ 30Hz 透明逻辑舞台，通过 10 态伴随状态机、思绪气泡与 5×22 开放名册（含 Codex 自定义图集）提供低打扰情感陪伴，零 OS 键鼠注入。"
+    },
+    {
+      "id": "P-SF",
+      "name": "stage-fx",
+      "repoDir": "antigravity-stage-fx",
+      "version": "0.4.0",
+      "pillar": 3,
+      "role": "AI 操控屏幕时的全屏零焦点穿透特效舞台",
+      "runtime": "Rust/tao/wry WebView2 (stage-fx-overlay.exe) + Node ESM MCP/Sidecar",
+      "transport": "HTTP 127.0.0.1:19520 + passive WH_MOUSE_LL/WH_KEYBOARD_LL injected-bit hooks",
+      "port": 19520,
+      "persistencePath": "%APPDATA%\\antigravity-stage-fx\\settings.json",
+      "description": "仅在检测到 AI 注入操作时显形的全屏点击穿透叠层，以 9 态追随动力学状态机、OsCursorGuard、WDA_EXCLUDEFROMCAPTURE 与灵动岛让行界面可视化 AI 屏幕动作，零键录、零 OS 注入。"
+    },
+    {
+      "id": "P-PD",
+      "name": "pet-director",
+      "repoDir": "antigravity-pet-director",
+      "version": "1.0.0",
+      "pillar": 4,
+      "role": "零源码耦合四支柱三端编排导演与无污染租约协调器",
+      "runtime": "Node.js >= 20 ESM (zero npm deps) HTTP Daemon + MCP/Sidecar",
+      "transport": "HTTP 127.0.0.1:19540 -> one-way loopback morphisms to P-LC / P-DP / P-SF",
+      "port": 19540,
+      "persistencePath": "%APPDATA%\\antigravity-pet-director\\settings.json",
+      "description": "通过单向公开回环接口协调 live-canvas、desktop-pet 与 stage-fx，实现 AI 接力棒自动隐匿/淡化租约、可选跨端选角镜像、6 套主题预设与 8 种在线子集优雅降级。"
+    },
+    {
+      "id": "P-CC",
+      "name": "computer-control",
+      "repoDir": "antigravity-computer-control",
+      "version": "0.1.0",
+      "pillar": "external_boundary",
+      "role": "生态唯一合法 OS 键鼠注入与视觉捕获执行器边界",
+      "runtime": "Rust STA UIA/SendInput (cua-engine.exe) + Node ESM MCP",
+      "transport": "MCP stdio + optional one-way HTTP probe to P-SF (:19520/api/yield-prompt, AGY_CUA_MASK_URL) & planned P-DP capture-mask",
+      "port": null,
+      "persistencePath": "stateless_runtime_session",
+      "description": "全生态唯一允许执行 Win32 SendInput 与桌面视觉捕获（PrintWindow / GDI CAPTUREBLT / Compound-Eye / watch_diff）的边界插件，以 12 态动作周期与 7 态让行收敛协议保障零卡键与人类瞬时抢占。"
+    }
+  ],
+  "needs": [
+    {
+      "id": "N-01",
+      "title": "人类绝对主权与消极自由 (Human Sovereignty & Negative Liberty)",
+      "domain": "agency_sovereignty",
+      "priority": "P0",
+      "description": "用户在整个桌面与 IDE 中拥有不可让渡的最高控制权：零强迫开启、零窗口抢焦、人类键鼠介入瞬间抢占 AI 操控、人类独立用机期间 AI 特效静默归隐，且所有艺术流派、外观与编排开关均对用户开放自由选择而非家长式限制。",
+      "humanValue": "让用户始终感觉 AI 是听命于人的默契搭档而非鸠占鹊巢的侵略者，维持心理安全感与操作掌控感。",
+      "failureExperience": "AI 特效在用户手动办公时乱晃挡视野、抢走输入焦点、或在用户动鼠标时继续强抢光标，引发强烈失控感与烦躁。",
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD", "P-CC"]
+    },
+    {
+      "id": "N-02",
+      "title": "AI 实时行动可观测性与跨端接力连贯性 (Real-Time AI Observability & Baton Continuity)",
+      "domain": "cognitive_ergonomics",
+      "priority": "P0",
+      "description": "让用户在 IDE 侧栏、桌面常驻伙伴与全屏屏幕操控之间，以毫秒级直觉看清 AI 当前处于思考、扫描、编辑、点击、键入、等待审批还是完成庆祝，并感受跨表面无缝交接的“接力棒”叙事连贯性。",
+      "humanValue": "显著降低等待代理执行时的“黑盒焦虑”，一眼判断是否需要介入或审批。",
+      "failureExperience": "代理在后台或屏幕上操作时毫无态势反馈（如 desktop-pet 钩子字段失配或 stage-fx 接力字段失配），导致信息割裂。",
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD", "P-CC"]
+    },
+    {
+      "id": "N-03",
+      "title": "低打扰情感陪伴与认知减负 (Distraction-Free Emotional Companionship)",
+      "domain": "cognitive_ergonomics",
+      "priority": "P2",
+      "description": "在长时间编码与等待 AI 代理执行期间，通过克制灵动的待机、巡逻、思绪气泡与完成挥手提供温暖陪伴，同时严格收束在紧凑舞台边界内，不制造高频闪烁或认知过载。",
+      "humanValue": "将枯燥机械的异步等待转化为有生命温度的协作节律，舒缓长时间工作的疲劳。",
+      "failureExperience": "伙伴动画喧宾夺主、气泡挡住正文或高频抖动，迫使用户干脆永久关闭插件。",
+      "targetPlugins": ["P-LC", "P-DP"]
+    },
+    {
+      "id": "N-04",
+      "title": "审美工艺与个性化自我表达 (Aesthetic Craft & Self-Expression)",
+      "domain": "aesthetic_expression",
+      "priority": "P2",
+      "description": "提供 5 大艺术流派 × 22 种生命体（含舞台专属 minimal-reticle）及 1536×2288 Codex 自定义精灵图集扩展能力，使用户可以按心情、工作场景与个人审美品位自由定制桌面伙伴与操控特效。",
+      "humanValue": "把冷冰冰的工具界面变成带有个人印记的工艺品，满足创作者的审美愉悦与自我表达欲。",
+      "failureExperience": "外观千篇一律、自定义精灵无法导入，或选中的高级风格因渲染粗糙失去质感。",
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "N-05",
+      "title": "零视觉污染与单层清晰合成 (Zero Visual Pollution & Non-Stacking Clarity)",
+      "domain": "aesthetic_expression",
+      "priority": "P1",
+      "description": "严格杜绝双重阴影底座叠加、双重施法光束堆叠、越界裁切残影等“画蛇添足”式合成污染；并在 AI 接管全屏时按策略自动隐匿或淡化桌宠，确保屏幕每一帧干净克制。",
+      "humanValue": "维持高端电影级透明叠层的精致观感与信息信噪比，避免多特效互搏导致的视觉杂乱。",
+      "failureExperience": "铁甲武士等自带特效角色与通用施法光柱重叠成一团光斑，或 AI 操控时桌面桌宠与舞台特效双双同屏抢戏。",
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "N-06",
+      "title": "截图洁净度与隐私边界保护 (Screenshot Cleanliness & Privacy Boundary)",
+      "domain": "trust_safety",
+      "priority": "P0",
+      "description": "确保 AI 视觉截屏与用户录屏不受特效/桌宠像素污染，严禁任何键盘记录（绝不解析按键字符）与聊天密钥明文泄露，并防止本地控制端口被浏览器中的恶意第三方网页跨站操控或探测本地图片。",
+      "humanValue": "建立对桌面常驻与全局监听类工具的零疑虑信任，同时保证 AI 视觉点击的准确率。",
+      "failureExperience": "AI 把桌宠或光效误识别为按钮点偏、密码输入被侧录、或恶意网页静默读取本地图集与关停服务。",
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD", "P-CC"]
+    },
+    {
+      "id": "N-07",
+      "title": "无损可逆与用户偏好绝对安全 (Non-Destructive Reversibility & Preference Safety)",
+      "domain": "trust_safety",
+      "priority": "P0",
+      "description": "任何编排层发起的临时状态调节（如 AI 操控时隐藏/淡化桌宠）只能作为可自动回收的临时租约存在，绝不篡改用户持久化的 settings.json；即使进程崩溃或被强杀，用户原始偏好与系统光标也必须完整可恢复。",
+      "humanValue": "让用户敢于放心启用自动编排与高级视觉模式，不必担心一次崩溃把个人配置搞乱或弄丢鼠标。",
+      "failureExperience": "导演崩溃后桌宠永久隐身甚至把 visible:false 写死进配置文件，或异常退出导致桌面系统光标彻底消失。",
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "N-08",
+      "title": "IDE 原生零摩擦配置体验 (Zero-Friction IDE-Native Configuration)",
+      "domain": "operability",
+      "priority": "P1",
+      "description": "用户无需记忆 CLI 参数或手改 JSON，在 Antigravity 侧栏 ~480px 窄屏 Aux-Pane 内即可使用统一的深色玻璃拟态控制台实时预览 60fps 角色画布、切换策略、一键启动守护进程与试穿预设。",
+      "humanValue": "把复杂的多端参数调优压缩为所见即所得的点选体验，消除配置门槛与上下文切换成本。",
+      "failureExperience": "侧栏被宿主注入刺眼白底、窄屏排版错乱、按钮在侧栏内报 404 或必须切出去手工编辑本地文件。",
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "N-09",
+      "title": "任意子集独立运行与优雅降级 (Graceful Partial-Surface Independence)",
+      "domain": "architectural_longevity",
+      "priority": "P1",
+      "description": "live-canvas、desktop-pet、stage-fx 与 pet-director 中的任意 0..3 个支柱组合均可独立安装、独立启停与独立卸载；当任一下游守护进程未启动或崩溃时，其余支柱零报错平滑降级运行。",
+      "humanValue": "用户只需为自己需要的功能买单，单个组件离线绝不会引发全链路雪崩或恼人弹窗。",
+      "failureExperience": "只想用桌宠却被迫装全家桶，或关闭画布侧栏后导演与特效进程疯狂报错卡死。",
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "N-10",
+      "title": "零胶水可维护性与长期演化性 (Zero-Glue Maintainability & Architectural Evolvability)",
+      "domain": "architectural_longevity",
+      "priority": "P1",
+      "description": "通过范畴论式零源码耦合边界、声明式 JSON Specs、纯函数状态机内核与零外部 npm 依赖，确保单支柱的内部重构或外观升级不波及其他仓库，且所有跨语言契约长期清晰可审计。",
+      "humanValue": "保护工程团队与未来维护者免陷跨仓胶水泥潭，使生态能够持续演进而不腐化。",
+      "failureExperience": "改动一个插件内部变量导致另外三个仓库静默崩坏，或测试假绿掩盖真实跨仓契约失配。",
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD", "P-CC"]
+    },
+    {
+      "id": "N-11",
+      "title": "确定性可预测行为与异常/退出安全 (Deterministic Predictability & Crash/Exit Safety)",
+      "domain": "trust_safety",
+      "priority": "P0",
+      "description": "所有状态迁移、计时器收敛、追随动力学与按键锁存释放均具备可形式化证明的确定性边界：无死状态、无无限振荡、无卡死修饰键、无悬空光标状态与无孤儿租约残留。",
+      "humanValue": "将“看起来大概能跑”升级为数学级可证明的可靠度，在高压自动化任务中值得托付。",
+      "failureExperience": "状态机卡死在某个中间态永不退回、AI 动作中止后 Ctrl/Alt 键卡住，或 SIGKILL 导致租约/光标永久失联。",
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD", "P-CC"]
+    },
+    {
+      "id": "N-12",
+      "title": "无痛冷启动、单实例与平滑升级运维 (Frictionless Cold-Start, Single-Instance & Safe Upgrade)",
+      "domain": "operability",
+      "priority": "P1",
+      "description": "面向分离式常驻守护进程（P-DP / P-SF / P-PD）：系统重启后能够顺滑进入就绪状态，多入口（Sidecar / MCP / 托盘）严格收敛为单一进程实例杜绝双叠层分脑，且插件升级时能优雅释放 Windows 二进制文件锁完成无痛覆盖。（P-LC 为内嵌临时端口 Sidecar，无固定端口与 .exe 锁问题，故不强行涂抹。）",
+      "humanValue": "把日常开机与版本更新从繁琐的手工排查变成静默无感的基础设施体验。",
+      "failureExperience": "重启电脑后三端一片 503 要逐个手点启动、MCP 额外拉起第二个叠层分脑、或升级时因 .exe 被锁中途报错失败。",
+      "targetPlugins": ["P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "N-13",
+      "title": "人机协作让行与礼貌重试沟通 (Polite Human-AI Yield & Retry Dialogue)",
+      "domain": "agency_sovereignty",
+      "priority": "P0",
+      "description": "当用户在 AI 操控屏幕中途动了鼠标或键盘，系统不仅立即交还控制权，还通过灵动岛式让行提示（或无头静默等待窗口）礼貌沟通是否等人类忙完再继续、重试或中止，并在确认恢复前可靠清除抢占锁存而不莽撞复抢。",
+      "humanValue": "建立像真实人类同事协作般的礼貌边界与顺畅交接体验。",
+      "failureExperience": "用户刚接手点完一个弹窗，AI 立刻抢回鼠标继续乱点，或因误调不存在的 resume RPC 导致每次自动重试立即二次失败。",
+      "targetPlugins": ["P-SF", "P-CC"]
+    },
+    {
+      "id": "N-14",
+      "title": "跨端名册语义一致与按需同步 (Cross-Surface Roster Semantic Consistency & Optional Sync)",
+      "domain": "operability",
+      "priority": "P1",
+      "description": "默认允许用户在画布、桌宠与特效舞台分别独立搭配角色，同时支持一键套用主题预设或按需开启镜像联动（desktop_stage_pair / mirror_all），并保证角色 ID、传统别名与专属舞台角色在各端语义一致、无回声振荡。",
+      "humanValue": "兼顾“各端自由混搭”与“一键主题化全家桶”的双重乐趣，所选即所得。",
+      "failureExperience": "套用主题预设后视觉风格字段静默失效、传统别名在两处映成不同角色，或镜像同步时发生改完又被弹回的回声鬼畜。",
+      "targetPlugins": ["P-LC", "P-DP", "P-SF", "P-PD"]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "antigravity-live-canvas",
+  "version": "1.1.0",
+  "description": "Zero-dependency upward reverse-waterfall attention sliding-window sidecar canvas plugin for Google Antigravity, with a decoupled extension host and 8-pet showcase pack.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "zjj1280637679-ship-it <https://github.com/zjj1280637679-ship-it>",
+  "homepage": "https://github.com/zjj1280637679-ship-it/antigravity-live-canvas#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zjj1280637679-ship-it/antigravity-live-canvas.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zjj1280637679-ship-it/antigravity-live-canvas/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/smoke.test.mjs"
+  },
+  "keywords": [
+    "antigravity",
+    "antigravity-plugin",
+    "sidecar",
+    "live-canvas",
+    "ai-agent",
+    "code-visualizer",
+    "desktop-pet",
+    "zero-dependency"
+  ]
+}

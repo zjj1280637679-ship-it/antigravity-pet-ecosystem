@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "1.0.0",
+  "plugin": "computer-control",
+  "daemon": {
+    "binary": "bin/cua-engine.exe",
+    "source": "daemon-rs/src/main.rs",
+    "transport": "ndjson_stdio",
+    "uiaApartment": "COINIT_MULTITHREADED",
+    "rpcMethods": [
+      "ping",
+      "shutdown",
+      "get_status",
+      "list_windows",
+      "get_foreground",
+      "activate_window",
+      "launch_app",
+      "uia_snapshot",
+      "uia_act",
+      "capture_window",
+      "compound_eye_slice",
+      "send_input_ops",
+      "run_spline_path",
+      "run_timeline",
+      "send_hotkey",
+      "send_text",
+      "emergency_release",
+      "clear_preempt",
+      "diff_watch_begin",
+      "diff_watch_finish",
+      "diff_watch_cancel"
+    ]
+  },
+  "captureMaskProtocol": {
+    "defaultMaskEndpoints": [
+      "http://127.0.0.1:19520/api/capture-mask",
+      "http://127.0.0.1:19530/api/capture-mask"
+    ],
+    "envMaskUrls": "AGY_CUA_MASK_URLS",
+    "envMaskUrl": "AGY_CUA_MASK_URL",
+    "disableValues": [
+      "none",
+      "off"
+    ],
+    "unifiedCaptureMaskMiddleware": true,
+    "protectedOperations": [
+      "capture_window",
+      "compound_eye",
+      "watch_diff_begin",
+      "watch_diff_finish"
+    ],
+    "envTelemetryPort": "AGY_CUA_TELEMETRY_PORT",
+    "defaultTelemetryPort": 19550,
+    "loopbackOnly": true,
+    "sseProtocol": "agy-cua-sse-v2",
+    "tokenHeader": "X-CUA-Token",
+    "maxSseClients": 16,
+    "heartbeatIntervalMs": 15000,
+    "telemetryEndpoints": [
+      "/healthz",
+      "/health",
+      "/events",
+      "/api/events"
+    ],
+    "securityBaseline": {
+      "corsWildcard": false,
+      "hostAllowlist": true,
+      "tokenHeader": "X-CUA-Token"
+    },
+    "maskMethod": "POST",
+    "maskActions": [
+      "begin",
+      "end"
+    ],
+    "maskPhases": [
+      "mask_start",
+      "mask_end"
+    ],
+    "maskRequestFields": [
+      "action",
+      "phase",
+      "token",
+      "ttlMs"
+    ],
+    "maskAckFields": [
+      "acked",
+      "ok",
+      "dwmFlushed"
+    ],
+    "requireDwmFlushed": true,
+    "runtimeDiscovery": true,
+    "defaultTimeoutMs": 1200,
+    "circuitBreakerOfflineTtlMs": 5000,
+    "timeoutReason": "MASK_ACK_TIMEOUT",
+    "failClosedOnTimeout": true
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "$schemaVersion": "1.0.0",
+  "id": "pet-stage-fx.desktop-fx",
+  "description": "Standalone data-driven SSOT for the Desktop Pet FX engine. Completely decoupled from Canvas Code-Pet renderers (pets/*.js) so Desktop Pet renders strictly stage-bounded companion FX with zero cross-window laser beams.",
+  "invariants": [
+    "DPET-INV-01-STAGE_BOUNDED_FX",
+    "DPET-INV-02-ZERO_CANVAS_RENDERER_REUSE",
+    "DPET-INV-03-NEGATIVE_LIBERTY_OPEN_STYLES"
+  ],
+  "stageGeometry": {
+    "safeMarginPx": 20,
+    "maxFxRadiusPx": 64,
+    "spriteHeightPx": 116,
+    "atlasHeightPx": 134,
+    "baseYRatio": 0.67,
+    "previewBaseYRatio": 0.56,
+    "patrolEdgePadPx": 86,
+    "hitHalfWidthPx": 56,
+    "hitTopPx": 64,
+    "hitBottomPx": 54,
+    "bubbleClearancePx": 18
+  },
+  "handover": {
+    "enterFadeMs": 220,
+    "exitFadeMs": 140
+  },
+  "defaultAmbientStyle": "aura_orbit",
+  "ambientStyles": [
+    {
+      "id": "aura_orbit",
+      "label": "星环伴行",
+      "description": "角色周身柔和星环与微粒，严格限定在桌宠舞台边界内",
+      "showGroundGlow": true,
+      "showHaloRing": true,
+      "showOrbitStars": true,
+      "orbitCount": 3,
+      "haloRadiusRatio": 0.72,
+      "orbitRadiusRatio": 0.88
+    },
+    {
+      "id": "prism_halo",
+      "label": "柔光光环",
+      "description": "仅保留角色背后极淡双色呼吸光晕，零轨道粒子",
+      "showGroundGlow": true,
+      "showHaloRing": true,
+      "showOrbitStars": false,
+      "orbitCount": 0,
+      "haloRadiusRatio": 0.66,
+      "orbitRadiusRatio": 0
+    },
+    {
+      "id": "minimal",
+      "label": "纯净极简",
+      "description": "只渲染角色与极浅脚底投影，关闭一切环境光效",
+      "showGroundGlow": true,
+      "showHaloRing": false,
+      "showOrbitStars": false,
+      "orbitCount": 0,
+      "haloRadiusRatio": 0,
+      "orbitRadiusRatio": 0
+    }
+  ],
+  "stateChoreography": {
+    "idle": {
+      "poseKey": "idle",
+      "bobAmpPx": 3.0,
+      "bobSpeed": 2.2,
+      "orbitSpeed": 0.75,
+      "haloAlpha": 0.24,
+      "toneRole": "primary"
+    },
+    "running": {
+      "poseKey": "work",
+      "bobAmpPx": 4.2,
+      "bobSpeed": 4.6,
+      "orbitSpeed": 2.25,
+      "haloAlpha": 0.56,
+      "toneRole": "accent"
+    },
+    "running-right": {
+      "poseKey": "idle",
+      "bobAmpPx": 3.4,
+      "bobSpeed": 5.4,
+      "orbitSpeed": 1.35,
+      "haloAlpha": 0.34,
+      "toneRole": "primary"
+    },
+    "running-left": {
+      "poseKey": "idle",
+      "bobAmpPx": 3.4,
+      "bobSpeed": 5.4,
+      "orbitSpeed": 1.35,
+      "haloAlpha": 0.34,
+      "toneRole": "primary"
+    },
+    "review": {
+      "poseKey": "pensive",
+      "bobAmpPx": 2.2,
+      "bobSpeed": 2.6,
+      "orbitSpeed": 1.25,
+      "haloAlpha": 0.42,
+      "toneRole": "review"
+    },
+    "waiting": {
+      "poseKey": "pensive",
+      "bobAmpPx": 2.6,
+      "bobSpeed": 2.8,
+      "orbitSpeed": 0.9,
+      "haloAlpha": 0.40,
+      "toneRole": "waiting"
+    },
+    "waving": {
+      "poseKey": "work",
+      "bobAmpPx": 3.8,
+      "bobSpeed": 6.0,
+      "orbitSpeed": 1.8,
+      "haloAlpha": 0.48,
+      "toneRole": "primary"
+    },
+    "jumping": {
+      "poseKey": "work",
+      "bobAmpPx": 2.0,
+      "bobSpeed": 6.4,
+      "orbitSpeed": 2.6,
+      "haloAlpha": 0.62,
+      "toneRole": "success"
+    },
+    "failed": {
+      "poseKey": "pensive",
+      "bobAmpPx": 1.4,
+      "bobSpeed": 7.0,
+      "orbitSpeed": 0.5,
+      "haloAlpha": 0.52,
+      "toneRole": "error"
+    }
+  },
+  "toneColors": {
+    "primary": "#38bdf8",
+    "accent": "#f472b6",
+    "review": "#2dd4bf",
+    "waiting": "#fbbf24",
+    "success": "#34d399",
+    "error": "#fb7185"
+  },
+  "categories": [
+    { "id": "starlight", "label": "星光双子 · STARLIGHT" },
+    { "id": "arthropod", "label": "节肢虫群 · ARTHROPOD" },
+    { "id": "creature",  "label": "幻想剧场 · CREATURES" },
+    { "id": "custom",    "label": "自制精灵 · CUSTOM" }
+  ],
+  "catalog": [
+    {
+      "id": "gemini-neon",
+      "category": "starlight",
+      "name": "双子星 · 霓虹猫耳",
+      "shortName": "Neon",
+      "accent": "#38bdf8",
+      "secondary": "#f472b6",
+      "rendererKind": "sprite_pack",
+      "preserveOrientation": true,
+      "sprites": {
+        "idle": "assets/gemini-neon/neon_sideA_idle.png",
+        "pensive": "assets/gemini-neon/neon_sideB_pensive.png",
+        "work": "assets/gemini-neon/neon_work_cast.png",
+        "alt": "assets/gemini-neon/neon_blackcat_idle.png"
+      }
+    },
+    {
+      "id": "gemini",
+      "category": "starlight",
+      "name": "星光双子 · 经典版",
+      "shortName": "Gemini",
+      "accent": "#60a5fa",
+      "secondary": "#a78bfa",
+      "rendererKind": "desktop_totem",
+      "totemShape": "prism_star"
+    },
+    {
+      "id": "spider",
+      "category": "arthropod",
+      "name": "节肢虫群",
+      "shortName": "虫群",
+      "accent": "#22d3ee",
+      "secondary": "#818cf8",
+      "rendererKind": "desktop_totem",
+      "totemShape": "arthropod_core",
+      "variants": [
+        { "id": "prism", "name": "棱镜蛛", "shortName": "棱镜蛛", "accent": "#38bdf8" },
+        { "id": "mecha", "name": "碳纤机甲蛛", "shortName": "机甲蛛", "accent": "#f59e0b" },
+        { "id": "wire", "name": "全息线框蛛", "shortName": "线框蛛", "accent": "#a78bfa" },
+        { "id": "centipede", "name": "机械蜈蚣", "shortName": "蜈蚣", "accent": "#34d399" },
+        { "id": "mantis", "name": "晶刃螳螂", "shortName": "螳螂", "accent": "#f472b6" }
+      ]
+    },
+    {
+      "id": "whale",
+      "category": "creature",
+      "name": "星海鲸",
+      "shortName": "星鲸",
+      "accent": "#38bdf8",
+      "secondary": "#818cf8",
+      "rendererKind": "desktop_totem",
+      "totemShape": "orb_crest"
+    },
+    {
+      "id": "angel",
+      "category": "creature",
+      "name": "星翼精灵",
+      "shortName": "星翼",
+      "accent": "#fde68a",
+      "secondary": "#38bdf8",
+      "rendererKind": "desktop_totem",
+      "totemShape": "prism_star"
+    },
+    {
+      "id": "cat",
+      "category": "creature",
+      "name": "代码小猫",
+      "shortName": "小猫",
+      "accent": "#f472b6",
+      "secondary": "#38bdf8",
+      "rendererKind": "desktop_totem",
+      "totemShape": "cat_emblem"
+    },
+    {
+      "id": "skeleton",
+      "category": "creature",
+      "name": "赛博骷髅",
+      "shortName": "骷髅",
+      "accent": "#cbd5e1",
+      "secondary": "#38bdf8",
+      "rendererKind": "desktop_totem",
+      "totemShape": "orb_crest"
+    },
+    {
+      "id": "odm",
+      "category": "creature",
+      "name": "立体机动",
+      "shortName": "机动",
+      "accent": "#34d399",
+      "secondary": "#38bdf8",
+      "rendererKind": "desktop_totem",
+      "totemShape": "prism_star"
+    }
+  ],
+  "codexAtlasDefaults": {
+    "cols": 8,
+    "rows": 11,
+    "cellWidth": 192,
+    "cellHeight": 208,
+    "rowSpecs": {
+      "idle":            { "row": 0, "frames": 6, "fps": 6,  "loop": true },
+      "running-right":   { "row": 1, "frames": 8, "fps": 12, "loop": true },
+      "running-left":    { "row": 2, "frames": 8, "fps": 12, "loop": true },
+      "waving":          { "row": 3, "frames": 4, "fps": 8,  "loop": false },
+      "jumping":         { "row": 4, "frames": 5, "fps": 10, "loop": false },
+      "failed":          { "row": 5, "frames": 8, "fps": 10, "loop": true },
+      "waiting":         { "row": 6, "frames": 6, "fps": 6,  "loop": true },
+      "running":         { "row": 7, "frames": 6, "fps": 9,  "loop": true },
+      "review":          { "row": 8, "frames": 6, "fps": 7,  "loop": true }
+    }
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "schemaVersion": "4.0.0",
+  "name": "stage-fx-choreography",
+  "defaults": {
+    "enabled": true,
+    "watchMode": "injected_only",
+    "injectedSourceFilter": "signed_or_api",
+    "allowedInjectedTags": ["0x4147594355413031"],
+    "aiOnlyAutoHide": true,
+    "aiIdleHideMs": 1800,
+    "skin": "sprite-hero",
+    "variant": "gemini-neon",
+    "variants": {
+      "sprite-hero": "gemini-neon",
+      "arthropod": "prism",
+      "glyph-blueprint": "whale",
+      "fantasy-actor": "odm",
+      "stylized-craft": "ink"
+    },
+    "customSpritePath": "",
+    "customAtlasPath": "",
+    "followMode": "chase_target",
+    "cursorMode": "native",
+    "cursorSkin": "prism_blade",
+    "actorScale": 1.0,
+    "standoffDx": 74,
+    "standoffSidePolicy": "auto_window_fit",
+    "typingPointerPolicy": "auto_dim",
+    "actorFxPolicy": "auto",
+    "typingIdleHideMs": 1050,
+    "yieldMode": "island_retry",
+    "yieldQuietWaitMs": 3500,
+    "yieldMaxRetries": 3,
+    "showActor": true,
+    "showBeamToTarget": true,
+    "showCursorTrail": true,
+    "showClickRipples": true,
+    "showEdgeAura": true,
+    "showKeySparks": true,
+    "showStatusPill": false,
+    "showAiBadge": true,
+    "subscribeCuaTelemetry": true,
+    "excludeFromCapture": true,
+    "opacity": 0.96,
+    "trailMaxPoints": 28,
+    "trailLifetimeMs": 420
+  },
+  "typingPointerPolicies": [
+    {
+      "id": "auto_dim",
+      "label": "打字柔暗",
+      "description": "打字追击闪烁光标时将闲置特效指针柔和降亮至 24%，聚焦文本光标并快速退场",
+      "dimOpacityMul": 0.24
+    },
+    {
+      "id": "keep_visible",
+      "label": "保持常亮",
+      "description": "打字期间仍以 100% 亮度显示特效指针",
+      "dimOpacityMul": 1.0
+    },
+    {
+      "id": "hide_during_typing",
+      "label": "打字收起",
+      "description": "打字追击光标时暂收特效指针，待下次鼠标移动无缝唤醒",
+      "dimOpacityMul": 0.0
+    }
+  ],
+  "actorFxPolicies": [
+    {
+      "id": "auto",
+      "label": "智能防叠加",
+      "description": "尊重角色自带投影/光晕/施法与尾迹（蜘蛛/鲸鱼/双子星等零重复光束、零星灵底影和光球叠加；自定义静态图自动补光束）"
+    },
+    {
+      "id": "character_only",
+      "label": "纯角色原生",
+      "description": "化身本体层完全不叠加通用光束、冲刺光球与底环，100% 呈现角色原生演出"
+    },
+    {
+      "id": "stage_enhanced",
+      "label": "强制叠加星光",
+      "description": "消极自由覆盖：在任意角色之上额外叠加通用施法光束、冲刺星光球与旋转底环"
+    }
+  ],
+  "injectedSourceFilters": [
+    {
+      "id": "signed_or_api",
+      "label": "仅认证信号 / API",
+      "description": "推荐默认：仅响应带可信 dwExtraInfo 签名的注入键鼠与显式 API 触发，彻底屏蔽输入法上屏等误唤醒"
+    },
+    {
+      "id": "mouse_gated_injected",
+      "label": "注入鼠标门控",
+      "description": "允许任意注入鼠标唤醒，未签名注入键盘仅在活跃注入鼠标后 1.8s 内响应，孤立输入法按键永不唤醒"
+    },
+    {
+      "id": "any_injected",
+      "label": "兼容全部注入",
+      "description": "响应系统全部注入键鼠标记，适合兼容第三方未签名自动化工具"
+    }
+  ],
+  "eventChoreography": {
+    "move": {
+      "mood": "focused",
+      "spritePose": "idle",
+      "actionPose": "chase_glide",
+      "chasePriority": "soft",
+      "beamToTarget": false,
+      "blinkCount": 0,
+      "ripple": false,
+      "edgeAura": true,
+      "holdMs": 1400,
+      "banner": "AI 化身正在追随轨迹"
+    },
+    "down": {
+      "mood": "holding",
+      "spritePose": "work",
+      "actionPose": "tether_pull",
+      "chasePriority": "immediate",
+      "beamToTarget": true,
+      "blinkCount": 1,
+      "ripple": true,
+      "rippleStyle": "lock_in",
+      "edgeAura": true,
+      "holdMs": 4000,
+      "banner": "AI 化身已锁定按压点位 (MouseLatch)"
+    },
+    "up": {
+      "mood": "spark",
+      "spritePose": "work",
+      "actionPose": "click_strike",
+      "chasePriority": "immediate",
+      "beamToTarget": true,
+      "blinkCount": 1,
+      "ripple": true,
+      "rippleStyle": "click_burst",
+      "edgeAura": true,
+      "holdMs": 1800,
+      "banner": "AI 化身完成点位施法"
+    },
+    "click": {
+      "mood": "spark",
+      "spritePose": "work",
+      "actionPose": "click_strike",
+      "chasePriority": "immediate",
+      "beamToTarget": true,
+      "blinkCount": 2,
+      "ripple": true,
+      "rippleStyle": "click_burst",
+      "edgeAura": true,
+      "holdMs": 1800,
+      "banner": "AI 化身飞扑点击目标"
+    },
+    "wheel": {
+      "mood": "focused",
+      "spritePose": "work",
+      "actionPose": "wheel_surf",
+      "chasePriority": "immediate",
+      "beamToTarget": false,
+      "blinkCount": 0,
+      "ripple": true,
+      "rippleStyle": "wheel_chevron",
+      "edgeAura": true,
+      "holdMs": 1500,
+      "banner": "AI 化身随滚轮惯性滑行"
+    },
+    "key_pulse": {
+      "mood": "typing",
+      "spritePose": "work",
+      "actionPose": "caret_knead",
+      "chasePriority": "immediate",
+      "beamToTarget": true,
+      "blinkCount": 0,
+      "ripple": true,
+      "rippleStyle": "key_wave",
+      "edgeAura": true,
+      "holdMs": 1700,
+      "banner": "AI 化身正在输入光标旁施法拍字（隐私保护）"
+    },
+    "success": {
+      "mood": "happy",
+      "spritePose": "work",
+      "actionPose": "celebrate_hop",
+      "chasePriority": "soft",
+      "beamToTarget": false,
+      "blinkCount": 1,
+      "ripple": true,
+      "rippleStyle": "success_ring",
+      "edgeAura": true,
+      "holdMs": 1800,
+      "banner": "AI 操作核验通过"
+    },
+    "error": {
+      "mood": "blush",
+      "spritePose": "pensive",
+      "actionPose": "flustered_shake",
+      "chasePriority": "soft",
+      "beamToTarget": false,
+      "blinkCount": 2,
+      "ripple": true,
+      "rippleStyle": "error_ring",
+      "edgeAura": true,
+      "holdMs": 2000,
+      "banner": "操作受阻或核验不符"
+    },
+    "preempt": {
+      "mood": "alert",
+      "spritePose": "pensive",
+      "actionPose": "yield_step",
+      "chasePriority": "none",
+      "beamToTarget": false,
+      "blinkCount": 2,
+      "ripple": true,
+      "rippleStyle": "preempt_ring",
+      "edgeAura": false,
+      "holdMs": 500,
+      "banner": "真人已接管控制 · 化身退场"
+    },
+    "takeover": {
+      "mood": "waiting",
+      "spritePose": "pensive",
+      "actionPose": "standby_watch",
+      "chasePriority": "none",
+      "beamToTarget": false,
+      "blinkCount": 1,
+      "ripple": false,
+      "edgeAura": true,
+      "holdMs": 4000,
+      "banner": "等待真人完成敏感步骤"
+    }
+  }
+}

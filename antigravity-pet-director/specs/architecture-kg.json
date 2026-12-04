@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "1.0.0",
+  "plugin": {
+    "id": "pet-director",
+    "name": "antigravity-pet-director",
+    "role": "standalone-4th-choreography-director",
+    "runtime": "node-esm-zero-deps"
+  },
+  "nodes": [
+    {
+      "id": "pet-director",
+      "kind": "director-plugin",
+      "port": 19540,
+      "owns": [
+        "specs/",
+        "kernel/",
+        "server/",
+        "sidecars/",
+        "ui/",
+        "tools/",
+        "tests/"
+      ]
+    },
+    {
+      "id": "live-canvas",
+      "kind": "pillar-surface",
+      "repoDir": "antigravity-live-canvas",
+      "readOnlyExternal": true
+    },
+    {
+      "id": "desktop-pet",
+      "kind": "pillar-surface",
+      "repoDir": "antigravity-desktop-pet",
+      "port": 19530,
+      "readOnlyExternal": true
+    },
+    {
+      "id": "stage-fx",
+      "kind": "pillar-surface",
+      "repoDir": "antigravity-stage-fx",
+      "port": 19520,
+      "readOnlyExternal": true
+    }
+  ],
+  "allowedMorphisms": [
+    {
+      "from": "pet-director",
+      "to": "live-canvas",
+      "direction": "one-way",
+      "transport": "loopback-http-and-bridge-json",
+      "endpoints": [
+        "/api/presence",
+        "/api/events",
+        "/api/ext-prefs"
+      ]
+    },
+    {
+      "from": "pet-director",
+      "to": "desktop-pet",
+      "direction": "one-way",
+      "transport": "loopback-http",
+      "baseUrl": "http://127.0.0.1:19530",
+      "endpoints": [
+        "/status",
+        "/api/catalog",
+        "/api/config",
+        "/api/trigger",
+        "/api/reset-position"
+      ]
+    },
+    {
+      "from": "pet-director",
+      "to": "stage-fx",
+      "direction": "one-way",
+      "transport": "loopback-http",
+      "baseUrl": "http://127.0.0.1:19520",
+      "endpoints": [
+        "/status",
+        "/api/catalog",
+        "/api/policies",
+        "/api/config",
+        "/api/cue",
+        "/api/preview",
+        "/api/restore-cursor",
+        "/api/yield-status"
+      ]
+    }
+  ],
+  "redlines": [
+    {
+      "id": "DIR-REDLINE-01",
+      "name": "Zero Pillar 1-3 Source Coupling",
+      "forbiddenTargets": [
+        "antigravity-live-canvas",
+        "antigravity-desktop-pet",
+        "antigravity-stage-fx"
+      ],
+      "rule": "No file in antigravity-pet-director may import, require, read, or write source code in Pillars 1-3."
+    },
+    {
+      "id": "DIR-REDLINE-02",
+      "name": "Zero OS Input Injection or Keylogging",
+      "forbiddenTokens": [
+        "SendInput",
+        "SetWindowsHookEx",
+        "GetAsyncKeyState",
+        "keybd_event",
+        "mouse_event",
+        "koffi",
+        "ffi-napi",
+        "robotjs",
+        "nut-js"
+      ],
+      "rule": "No OS input injection, global keyboard/mouse hooks, or native FFI bindings."
+    },
+    {
+      "id": "DIR-REDLINE-03",
+      "name": "Reversible Ephemeral Leases Only",
+      "rule": "Every lease acquisition and release patch MUST force persist: false and never mutate persisted user state."
+    },
+    {
+      "id": "DIR-REDLINE-04",
+      "name": "Negative-Liberty Default",
+      "rule": "Default rosterSyncPolicy MUST be independent and default canvasOpenDesktopPolicy MUST be keep_both."
+    }
+  ]
+}

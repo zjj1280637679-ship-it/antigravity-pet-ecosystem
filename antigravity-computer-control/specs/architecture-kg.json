@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "antigravity-computer-control-kg",
+  "nodes": [
+    { "id": "spec.ssot",         "layer": "data",      "glob": "specs/*.json" },
+    { "id": "kernel.specs",      "layer": "kernel",    "path": "kernel/spec-loader.mjs" },
+    { "id": "kernel.policy",     "layer": "kernel",    "path": "kernel/policy-engine.mjs" },
+    { "id": "kernel.latch",      "layer": "kernel",    "path": "kernel/input-latch-fsm.mjs" },
+    { "id": "kernel.action",     "layer": "kernel",    "path": "kernel/action-fsm.mjs" },
+    { "id": "kernel.motion",     "layer": "kernel",    "path": "kernel/motion-compiler.mjs" },
+    { "id": "kernel.timeline",   "layer": "kernel",    "path": "kernel/timeline-compiler.mjs" },
+    { "id": "kernel.compound",   "layer": "kernel",    "path": "kernel/compound-eye-planner.mjs" },
+    { "id": "kernel.yield",      "layer": "kernel",    "path": "kernel/yield-controller.mjs" },
+    { "id": "server.mock",       "layer": "transport", "path": "server/mock-daemon.mjs" },
+    { "id": "server.daemon",     "layer": "transport", "path": "server/daemon-client.mjs" },
+    { "id": "server.telemetry",  "layer": "optional",  "path": "server/telemetry-bus.mjs" },
+    { "id": "server.yield",      "layer": "optional",  "path": "server/yield-prompt-client.mjs" },
+    { "id": "server.mcp",        "layer": "transport", "path": "server/mcp-server.mjs" },
+    { "id": "daemon.rs",         "layer": "native",    "glob": "daemon-rs/src/*.rs" },
+    { "id": "ext.live_canvas",   "layer": "external",  "path": "../antigravity-live-canvas" },
+    { "id": "ext.screen_island", "layer": "external",  "path": "../levity-screen-island" }
+  ],
+  "allowedLayerEdges": {
+    "kernel": ["data", "kernel"],
+    "optional": ["data"],
+    "transport": ["data", "kernel", "optional", "transport", "native"],
+    "native": ["data"]
+  },
+  "forbiddenImportPatterns": [
+    {
+      "id": "REDLINE-01-EXEC_NO_GUI",
+      "appliesToDirs": ["kernel", "server", "daemon-rs/src"],
+      "pattern": "antigravity-live-canvas|live-canvas|levity-screen-island|LiveCanvasHost|PetWindow",
+      "reason": "NEED-02 宪法：执行层严禁直接导入或耦合任何桌宠/画布/浮层渲染代码；仅允许通过配置的 HTTP/SSE 端点异步互通。"
+    },
+    {
+      "id": "REDLINE-02-KERNEL_PURE_NO_OS_IO",
+      "appliesToDirs": ["kernel"],
+      "pattern": "node:child_process|node:http|node:net|SendInput|SetWindowsHookEx",
+      "reason": "微核心层必须保持纯确定性逻辑，禁止直接拉起子进程、网络套接字或 Win32 系统调用，确保离线 BFS 模型检验与运行时完全同构。"
+    },
+    {
+      "id": "REDLINE-03-NO_DYNAMIC_EVAL",
+      "appliesToDirs": ["kernel", "server"],
+      "pattern": "\\beval\\s*\\(|new\\s+Function\\s*\\(",
+      "reason": "运动曲线与策略解析严禁使用 eval/new Function，必须走白名单 AST/递归下降解析器。"
+    },
+    {
+      "id": "REDLINE-04-NO_DIRECT_POWERSHELL_SPAWN",
+      "appliesToDirs": ["kernel", "server"],
+      "pattern": "powershell\\.exe|pwsh\\.exe|cmd\\.exe",
+      "reason": "弃用 Levity 1.7.0 每次动作拉起 powershell.exe 的旧桥接模式，全部原生操作走常驻 Rust 引擎。"
+    }
+  ]
+}

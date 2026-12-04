@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "model": "channel-attention-focus-stack",
+  "channels": [
+    {
+      "id": "desktop_stage",
+      "priority": 80,
+      "focusMode": "TRANSIENT_EXCLUSIVE",
+      "surface": "stage",
+      "description": "AI computer-control stage avatar active chasing or performing"
+    },
+    {
+      "id": "ide_focus",
+      "priority": 40,
+      "focusMode": "AMBIENT_MAY_DUCK",
+      "surface": "canvas",
+      "description": "IDE live-canvas sidecar open and focused"
+    },
+    {
+      "id": "ambient_desktop",
+      "priority": 10,
+      "focusMode": "AMBIENT",
+      "surface": "desktop",
+      "description": "Always-on ambient desktop companion"
+    }
+  ],
+  "yieldPolicies": {
+    "desktop": {
+      "onPreempt": {
+        "TRANSIENT_EXCLUSIVE": "auto_yield_hide",
+        "AMBIENT_MAY_DUCK": "coexist"
+      }
+    },
+    "canvas": {
+      "onPreempt": {
+        "TRANSIENT_EXCLUSIVE": "coexist"
+      }
+    },
+    "stage": {
+      "onPreempt": {}
+    }
+  },
+  "policyAliases": {
+    "keep_both": "coexist",
+    "coexist": "coexist",
+    "auto_yield_hide": "auto_yield_hide",
+    "auto_tuck_hide": "auto_tuck_hide",
+    "gentle_dim": "gentle_dim"
+  },
+  "timing": {
+    "enterDelayMs": 0,
+    "exitHoldMs": 450,
+    "minDwellMs": 350,
+    "manualOverrideQuietReleaseMs": 5000,
+    "manualOverrideMaxMs": 15000
+  }
+}

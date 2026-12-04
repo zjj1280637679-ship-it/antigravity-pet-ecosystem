@@ -1,0 +1,287 @@
+{
+  "schemaVersion": "1.0.0",
+  "artClasses": [
+    {
+      "id": "sprite-hero",
+      "label": "Sprite Hero",
+      "objects": [
+        "gemini-neon",
+        "blackcat",
+        "gemini-classic",
+        "warrior"
+      ]
+    },
+    {
+      "id": "arthropod",
+      "label": "Arthropod",
+      "objects": [
+        "prism",
+        "carbon",
+        "centipede",
+        "walknet",
+        "limbo"
+      ]
+    },
+    {
+      "id": "glyph-blueprint",
+      "label": "Glyph Blueprint",
+      "objects": [
+        "whale",
+        "braille-cat",
+        "blueprint-line"
+      ]
+    },
+    {
+      "id": "fantasy-actor",
+      "label": "Fantasy Actor",
+      "objects": [
+        "odm",
+        "angel",
+        "cat",
+        "skeleton",
+        "gemini-star"
+      ]
+    },
+    {
+      "id": "stylized-craft",
+      "label": "Stylized Craft",
+      "objects": [
+        "ink",
+        "pixel",
+        "poly3d",
+        "hologram",
+        "origami"
+      ]
+    }
+  ],
+  "stageOnlyObjects": [
+    {
+      "id": "minimal-reticle",
+      "classId": "minimal-reticle",
+      "variant": "minimal-reticle",
+      "label": "Minimal Reticle (Stage Only)"
+    }
+  ],
+  "legacyAliases": {
+    "gemini-neon": {
+      "classId": "sprite-hero",
+      "defaultVariant": "gemini-neon"
+    },
+    "gemini-blackcat": {
+      "classId": "sprite-hero",
+      "defaultVariant": "blackcat"
+    },
+    "gemini-classic": {
+      "classId": "sprite-hero",
+      "defaultVariant": "gemini-classic"
+    },
+    "warrior": {
+      "classId": "sprite-hero",
+      "defaultVariant": "warrior"
+    },
+    "ironclad-warrior": {
+      "classId": "sprite-hero",
+      "defaultVariant": "warrior"
+    },
+    "spider": {
+      "classId": "arthropod",
+      "defaultVariant": "prism"
+    },
+    "whale": {
+      "classId": "glyph-blueprint",
+      "defaultVariant": "whale"
+    },
+    "odm": {
+      "classId": "fantasy-actor",
+      "defaultVariant": "odm"
+    },
+    "angel": {
+      "classId": "fantasy-actor",
+      "defaultVariant": "angel"
+    },
+    "prism-spirit": {
+      "classId": "fantasy-actor",
+      "defaultVariant": "angel"
+    },
+    "cat": {
+      "classId": "fantasy-actor",
+      "defaultVariant": "cat"
+    },
+    "cyber-cat": {
+      "classId": "fantasy-actor",
+      "defaultVariant": "cat"
+    },
+    "skeleton": {
+      "classId": "fantasy-actor",
+      "defaultVariant": "skeleton"
+    },
+    "gemini": {
+      "classId": "fantasy-actor",
+      "defaultVariant": "gemini-star"
+    }
+  },
+  "presets": [
+    {
+      "id": "prism-orchestra",
+      "name": "Prism Orchestra",
+      "tagline": "Neon prism lead with synchronized stage arthropod relay",
+      "accent": "#38f9d7",
+      "canvas": {
+        "classId": "sprite-hero",
+        "variant": "gemini-neon"
+      },
+      "desktop": {
+        "classId": "sprite-hero",
+        "variant": "gemini-neon",
+        "ambientStyle": "prism_halo",
+        "shadowMode": "stage_pedestal"
+      },
+      "stage": {
+        "classId": "arthropod",
+        "variant": "prism",
+        "cursorMode": "fx_pointer",
+        "actorFxPolicy": "stage_enhanced"
+      },
+      "recommendedPolicies": {
+        "aiControlDesktopPolicy": "auto_yield_hide",
+        "canvasOpenDesktopPolicy": "keep_both",
+        "batonReturnCue": "wave"
+      }
+    },
+    {
+      "id": "ironclad-vanguard",
+      "name": "Ironclad Vanguard",
+      "tagline": "Armored hero on canvas and desktop backed by ODM stage scout",
+      "accent": "#f59e0b",
+      "canvas": {
+        "classId": "sprite-hero",
+        "variant": "warrior"
+      },
+      "desktop": {
+        "classId": "sprite-hero",
+        "variant": "warrior",
+        "ambientStyle": "aura_orbit",
+        "shadowMode": "stage_pedestal"
+      },
+      "stage": {
+        "classId": "fantasy-actor",
+        "variant": "odm",
+        "cursorMode": "fx_pointer",
+        "actorFxPolicy": "stage_enhanced"
+      },
+      "recommendedPolicies": {
+        "aiControlDesktopPolicy": "auto_yield_hide",
+        "canvasOpenDesktopPolicy": "keep_both",
+        "batonReturnCue": "jump"
+      }
+    },
+    {
+      "id": "limbo-arthropod",
+      "name": "Limbo Arthropod",
+      "tagline": "Monochrome kinetic arachnid choreography across all three surfaces",
+      "accent": "#94a3b8",
+      "canvas": {
+        "classId": "arthropod",
+        "variant": "limbo"
+      },
+      "desktop": {
+        "classId": "arthropod",
+        "variant": "carbon",
+        "ambientStyle": "minimal",
+        "shadowMode": "character_only"
+      },
+      "stage": {
+        "classId": "arthropod",
+        "variant": "centipede",
+        "cursorMode": "hidden",
+        "actorFxPolicy": "character_only"
+      },
+      "recommendedPolicies": {
+        "aiControlDesktopPolicy": "gentle_dim",
+        "canvasOpenDesktopPolicy": "gentle_dim",
+        "batonReturnCue": "work"
+      }
+    },
+    {
+      "id": "blueprint-atelier",
+      "name": "Blueprint Atelier",
+      "tagline": "Technical drafting aesthetics with whale and braille glyphs",
+      "accent": "#60a5fa",
+      "canvas": {
+        "classId": "glyph-blueprint",
+        "variant": "blueprint-line"
+      },
+      "desktop": {
+        "classId": "glyph-blueprint",
+        "variant": "whale",
+        "ambientStyle": "aura_orbit",
+        "shadowMode": "auto"
+      },
+      "stage": {
+        "classId": "glyph-blueprint",
+        "variant": "braille-cat",
+        "cursorMode": "fx_pointer",
+        "actorFxPolicy": "auto"
+      },
+      "recommendedPolicies": {
+        "aiControlDesktopPolicy": "gentle_dim",
+        "canvasOpenDesktopPolicy": "keep_both",
+        "batonReturnCue": "work"
+      }
+    },
+    {
+      "id": "origami-craft",
+      "name": "Origami Craft",
+      "tagline": "Tactile paper-fold, ink wash, and holographic studio craft",
+      "accent": "#c084fc",
+      "canvas": {
+        "classId": "stylized-craft",
+        "variant": "origami"
+      },
+      "desktop": {
+        "classId": "stylized-craft",
+        "variant": "ink",
+        "ambientStyle": "prism_halo",
+        "shadowMode": "auto"
+      },
+      "stage": {
+        "classId": "stylized-craft",
+        "variant": "hologram",
+        "cursorMode": "fx_pointer",
+        "actorFxPolicy": "stage_enhanced"
+      },
+      "recommendedPolicies": {
+        "aiControlDesktopPolicy": "auto_yield_hide",
+        "canvasOpenDesktopPolicy": "keep_both",
+        "batonReturnCue": "wave"
+      }
+    },
+    {
+      "id": "stealth-minimal",
+      "name": "Stealth Minimal",
+      "tagline": "Quiet shadow cat companion with minimal-reticle stage precision",
+      "accent": "#64748b",
+      "canvas": {
+        "classId": "sprite-hero",
+        "variant": "blackcat"
+      },
+      "desktop": {
+        "classId": "sprite-hero",
+        "variant": "blackcat",
+        "ambientStyle": "minimal",
+        "shadowMode": "character_only"
+      },
+      "stage": {
+        "classId": "minimal-reticle",
+        "variant": "minimal-reticle",
+        "cursorMode": "native",
+        "actorFxPolicy": "character_only"
+      },
+      "recommendedPolicies": {
+        "aiControlDesktopPolicy": "auto_yield_hide",
+        "canvasOpenDesktopPolicy": "auto_tuck_hide",
+        "batonReturnCue": "none"
+      }
+    }
+  ]
+}

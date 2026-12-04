@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Canvas</title>
+  <script src="/preload.js"></script>
+  <link rel="stylesheet" href="/styles.css?v=17" />
+</head>
+<body>
+  <div class="canvas-root" data-layout="three-band-zero-occlusion">
+    <!-- Band 1: Slim non-floating top bar (32px, zero code occlusion) + optional compact Worker pill strip -->
+    <header class="canvas-topbar" aria-label="Live Canvas 状态栏">
+      <div class="topbar-main-row">
+        <div id="floatingFile" class="floating-file is-standby">
+          <span id="floatingDot" class="floating-dot"></span>
+          <span id="floatingSource" class="floating-source hidden"></span>
+          <span id="floatingName">待机</span>
+        </div>
+        <div class="topbar-actions">
+          <div id="extControls" class="ext-controls"></div>
+          <div id="settingsMenuWrap" class="settings-menu-wrap">
+            <button id="settingsBtn" class="theme-toggle settings-toggle" type="button" aria-label="设置" title="设置"></button>
+            <div id="settingsPopover" class="settings-popover" role="dialog" aria-label="Live Canvas 设置"></div>
+          </div>
+        </div>
+      </div>
+      <div id="workerPillBar" class="worker-pill-bar hidden" role="toolbar" aria-label="活跃代理切换条"></div>
+    </header>
+
+    <!-- Band 2: Pure zero-occlusion Code / Diff viewport (flex: 1; min-height: 0) -->
+    <main id="apertureViewport" class="aperture-viewport">
+      <div id="apertureTrack"></div>
+      <!-- Generic isolated overlay mount point for wide-pane optional side-margin mode (pointer-events: none) -->
+      <div id="extStageRoot" class="ext-stage-root" aria-hidden="true"></div>
+    </main>
+
+    <!-- Band 3: Collapsible bottom companion dock strip (58px, 0px overlap over code lines) -->
+    <footer id="canvasBottomBar" class="canvas-bottom-bar" aria-label="伴随停靠带">
+      <div id="extDockRoot" class="ext-dock-root" aria-hidden="true"></div>
+      <div id="dockStatusLine" class="dock-status-line" title="">
+        <span id="dockStatusDot" class="dock-status-dot hidden"></span>
+        <span id="dockStatusText" class="dock-status-text"></span>
+      </div>
+      <div class="dock-actions">
+        <button id="returnLiveBtn" class="return-live-btn hidden" type="button" title="回到底部并恢复实时跟随">↓ 回到实时</button>
+        <button id="dockCollapseBtn" class="dock-collapse-btn" type="button" aria-label="折叠停靠带" title="折叠/展开底部停靠带">▾</button>
+      </div>
+    </footer>
+  </div>
+  <script src="/flow-controller.js?v=1"></script>
+  <script src="/app.js?v=20"></script>
+</body>
+</html>

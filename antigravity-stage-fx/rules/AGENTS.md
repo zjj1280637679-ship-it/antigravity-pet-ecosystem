@@ -1,0 +1,6 @@
+# Stage FX Safety, Three-Pillar Separation & AI-Only Discipline Rules
+
+1. **Three-Pillar Strict Separation (Asset Alignment Allowed, Zero Code/Engine Reuse)**: Desktop Pet, Code Pet, and Computer-Control Avatar (`stage-fx`) MUST each run on completely independent engines with zero shared runtime, zero imports, and zero glue code. `stage-fx` bundles its own self-contained local static PNG sprites under `assets/avatars/` and coexists simultaneously with the other two pillars.
+2. **AI-Only Activation (`SFX-INV-11`)**: By default (`watchMode: "injected_only"`, `aiOnlyAutoHide: true`), `stage-fx` stays 100% invisible (`alpha = 0`) and silent while the human uses mouse/keyboard; it summons ONLY on AI-injected computer control (`LLMHF_INJECTED` / `LLKHF_INJECTED`) and auto-dismisses cleanly back to `alpha = 0` when AI stops or human preempts.
+3. **Purely Read-Only Visual Layer**: Never injects OS input (`REDLINE-02`), never steals focus, never logs or decodes typed keyboard characters (`REDLINE-04`).
+4. **Full-Spectacle FX + Native Capture Exclusion**: Enables `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` by default (plus DWM-flushed `/api/capture-mask`) so screenshots stay 100% clean while full-strength FX plays for the human eye.

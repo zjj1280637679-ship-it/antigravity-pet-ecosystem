@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desktop Pet · 60fps 透明原生舞台</title>
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: transparent !important;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-app-region: no-drag;
+    }
+    #stageCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stageCanvas"></canvas>
+
+  <!-- Standalone Desktop Pet Roster Engine: 5 Art Classes · 22 Living Objects + Codex Atlas -->
+  <script src="/assets/roster/roster-runtime.js"></script>
+  <script src="/assets/roster/gemini-neon.js"></script>
+  <script src="/assets/roster/gemini-classic.js"></script>
+  <script src="/assets/roster/warrior.js"></script>
+  <script src="/assets/roster/gemini.js"></script>
+  <script src="/assets/roster/spider.js"></script>
+  <script src="/assets/roster/whale.js"></script>
+  <script src="/assets/roster/glyph-variants.js"></script>
+  <script src="/assets/roster/angel.js"></script>
+  <script src="/assets/roster/cat.js"></script>
+  <script src="/assets/roster/skeleton.js"></script>
+  <script src="/assets/roster/odm.js"></script>
+  <script src="/assets/roster/stylized-craft.js"></script>
+  <script src="/assets/roster/classes.js"></script>
+  <script src="/assets/roster/codex-atlas.js"></script>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
+
+    // Dedicated offscreen layer for L3 (character body) enabling crisp dual-backdrop contrast compositing
+    const petCanvas = document.createElement("canvas");
+    const petCtx = petCanvas.getContext("2d", { alpha: true });
+
+    const reducedMotion = Boolean(
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    const LEGACY_ALIASES = {
+      "gemini-neon":      { character: "sprite-hero",     variant: "gemini-neon" },
+      "gemini-blackcat":  { character: "sprite-hero",     variant: "blackcat" },
+      "blackcat":         { character: "sprite-hero",     variant: "blackcat" },
+      "gemini-classic":   { character: "sprite-hero",     variant: "gemini-classic" },
+      "warrior":          { character: "sprite-hero",     variant: "warrior" },
+      "ironclad-warrior": { character: "sprite-hero",     variant: "warrior" },
+      "spider":           { character: "arthropod",       variant: "prism" },
+      "whale":            { character: "glyph-blueprint", variant: "whale" },
+      "braille-cat":      { character: "glyph-blueprint", variant: "braille-cat" },
+      "blueprint-line":   { character: "glyph-blueprint", variant: "blueprint-line" },
+      "odm":              { character: "fantasy-actor",   variant: "odm" },
+      "angel":            { character: "fantasy-actor",   variant: "angel" },
+      "prism-spirit":     { character: "fantasy-actor",   variant: "angel" },
+      "cat":              { character: "fantasy-actor",   variant: "cat" },
+      "cyber-cat":        { character: "fantasy-actor",   variant: "cat" },
+      "skeleton":         { character: "fantasy-actor",   variant: "skeleton" },
+      "gemini":           { character: "fantasy-actor",   variant: "gemini-star" },
+      "gemini-star":      { character: "fantasy-actor",   variant: "gemini-star" },
+      "ink":              { character: "stylized-craft",  variant: "ink" },
+      "pixel":            { character: "stylized-craft",  variant: "pixel" },
+      "poly3d":           { character: "stylized-craft",  variant: "poly3d" },
+      "hologram":         { character: "stylized-craft",  variant: "hologram" },
+      "origami":          { character: "stylized-craft",  variant: "origami" },
+    };
+
+    const FSM_TO_CODEX = {
+      HIDDEN: "idle",
+      IDLE: "idle",
+      PATROL_LEFT: "running-left",
+      PATROL_RIGHT: "running-right",
+      WORKING: "running",
+      REVIEW: "review",
+      WAITING: "waiting",
+      WAVING: "waving",
+      CELEBRATING: "jumping",
+      FAILED: "failed",
+    };
+
+    const BADGE_META = {
+      working:   { label: "进行中", color: "#38BDF8", light: "#0284C7" },
+      done:      { label: "已完成", color: "#34D399", light: "#059669" },
+      review:    { label: "查阅中", color: "#2DD4BF", light: "#0D9488" },
+      waiting:   { label: "等待中", color: "#FBBF24", light: "#D97706" },
+      failed:    { label: "异常",   color: "#FB7185", light: "#E11D48" },
+      thinking:  { label: "思考中", color: "#A78BFA", light: "#7C3AED" },
+      greeting:  { label: "打招呼", color: "#38BDF8", light: "#0284C7" },
+      celebrate: { label: "庆祝",   color: "#FBBF24", light: "#D97706" },
+      notice:    { label: "提醒",   color: "#60A5FA", light: "#2563EB" },
+    };
+
+    const RAW_CODE_LOCALIZATION = {
+      baton_return_celebration: "欢迎回来！",
+      task_done: "任务完成啦！",
+      task_failed: "遇到一点小状况",
+      task_waiting: "等你确认哦",
+      task_review: "正在整理结果…",
+    };
+
+    function sanitizeBubbleText(text, badgeKey) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      if (!clean) return "";
+      if (/^[a-z0-9_]+$/.test(clean)) {
+        if (RAW_CODE_LOCALIZATION[clean]) return RAW_CODE_LOCALIZATION[clean];
+        const bk = String(badgeKey || "").toLowerCase();
+        if (bk === "celebrate" || bk === "done") return "任务完成啦！";
+        if (bk === "greeting") return "你好呀！";
+        if (bk === "notice") return "有新的进展～";
+        if (bk === "failed") return "遇到一点小状况";
+        if (bk === "waiting") return "等你确认哦";
+        if (bk === "review") return "正在整理结果…";
+        return "正在忙碌中…";
+      }
+      return clean;
+    }
+
+    const PET_FRAMING = {
+      "gemini-neon":      { baseScale: 1.72, halfW: 40, yOffset:  0, groundWalker: false },
+      "gemini-classic":   { baseScale: 1.72, halfW: 40, yOffset:  0, groundWalker: false },
+      "warrior":          { baseScale: 1.74, halfW: 40, yOffset:  2, groundWalker: true  },
+      "gemini":           { baseScale: 2.30, halfW: 26, yOffset:  0, groundWalker: false },
+      "spider:prism":     { baseScale: 1.04, halfW: 64, yOffset:  6, groundWalker: true  },
+      "spider:carbon":    { baseScale: 1.04, halfW: 64, yOffset:  6, groundWalker: true  },
+      "spider:centipede": { baseScale: 0.88, halfW: 78, yOffset:  5, groundWalker: true  },
+      "spider:walknet":   { baseScale: 1.15, halfW: 54, yOffset:  5, groundWalker: true  },
+      "spider:limbo":     { baseScale: 0.82, halfW: 82, yOffset: 10, groundWalker: true  },
+      "whale":            { baseScale: 0.94, halfW: 96, yOffset: -2, groundWalker: false },
+      "braille-cat":      { baseScale: 1.95, halfW: 34, yOffset:  0, groundWalker: false },
+      "blueprint-line":   { baseScale: 2.00, halfW: 32, yOffset:  2, groundWalker: false },
+      "angel":            { baseScale: 2.25, halfW: 28, yOffset:  2, groundWalker: false },
+      "cat":              { baseScale: 2.30, halfW: 28, yOffset:  4, groundWalker: false },
+      "skeleton":         { baseScale: 2.15, halfW: 28, yOffset:  4, groundWalker: false },
+      "odm":              { baseScale: 2.15, halfW: 30, yOffset:  6, groundWalker: false },
+      "ink":              { baseScale: 2.10, halfW: 34, yOffset:  2, groundWalker: false },
+      "pixel":            { baseScale: 2.05, halfW: 30, yOffset:  2, groundWalker: false },
+      "poly3d":           { baseScale: 1.95, halfW: 32, yOffset:  0, groundWalker: false },
+      "hologram":         { baseScale: 2.05, halfW: 32, yOffset:  0, groundWalker: false },
+      "origami":          { baseScale: 2.10, halfW: 32, yOffset:  2, groundWalker: false },
+    };
+
+    const DEFAULT_ROW_SPECS = {
+      idle:            { row: 0, frames: 6, fps: 6,  loop: true  },
+      "running-right": { row: 1, frames: 8, fps: 12, loop: true  },
+      "running-left":  { row: 2, frames: 8, fps: 12, loop: true  },
+      waving:          { row: 3, frames: 4, fps: 8,  loop: false },
+      jumping:         { row: 4, frames: 5, fps: 10, loop: false },
+      failed:          { row: 5, frames: 8, fps: 10, loop: true  },
+      waiting:         { row: 6, frames: 6, fps: 6,  loop: true  },
+      running:         { row: 7, frames: 6, fps: 9,  loop: true  },
+      review:          { row: 8, frames: 6, fps: 7,  loop: true  },
+    };
+
+    const DEFAULT_RENDER_CAPABILITIES = {
+      "sprite-hero":     { intrinsicShadow: false, intrinsicAura: true,  defaultFloorRing: true  },
+      "arthropod":       { intrinsicShadow: true,  intrinsicAura: false, defaultFloorRing: false },
+      "glyph-blueprint": { intrinsicShadow: false, intrinsicAura: true,  defaultFloorRing: false },
+      "fantasy-actor":   { intrinsicShadow: false, intrinsicAura: false, defaultFloorRing: false },
+      "stylized-craft":  { intrinsicShadow: false, intrinsicAura: true,  defaultFloorRing: false },
+      "custom":          { intrinsicShadow: false, intrinsicAura: false, defaultFloorRing: false },
+    };
+
+    const DEFAULT_VARIANT_CAPABILITIES = {
+      "sprite-hero:warrior":       { intrinsicShadow: true,  intrinsicAura: false, defaultFloorRing: false },
+      "fantasy-actor:angel":       { intrinsicShadow: false, intrinsicAura: true,  defaultFloorRing: true  },
+      "fantasy-actor:cat":         { intrinsicShadow: true,  intrinsicAura: false, defaultFloorRing: false },
+      "fantasy-actor:gemini-star": { intrinsicShadow: false, intrinsicAura: true,  defaultFloorRing: true  },
+    };
+
+    const catalogCapabilities = Object.assign({}, DEFAULT_RENDER_CAPABILITIES);
+    const catalogVariantCapabilities = Object.assign({}, DEFAULT_VARIANT_CAPABILITIES);
+
+    function getCharacterCapabilities(classId, variantId) {
+      const cKey = String(classId || "").toLowerCase();
+      const vKey = variantId ? `${cKey}:${String(variantId).toLowerCase()}` : "";
+      if (vKey && catalogVariantCapabilities[vKey]) return catalogVariantCapabilities[vKey];
+      if (vKey && DEFAULT_VARIANT_CAPABILITIES[vKey]) return DEFAULT_VARIANT_CAPABILITIES[vKey];
+      return catalogCapabilities[cKey] || DEFAULT_RENDER_CAPABILITIES[cKey] || {
+        intrinsicShadow: false,
+        intrinsicAura: false,
+        defaultFloorRing: false,
+      };
+    }
+
+    async function loadCatalogCapabilities() {
+      try {
+        const res = await fetch("/api/catalog", { cache: "no-store" });
+        if (!res.ok) return;
+        const cat = await res.json();
+        const chars = cat && cat.characters && typeof cat.characters === "object" ? cat.characters : {};
+        for (const [id, info] of Object.entries(chars)) {
+          const cid = id.toLowerCase();
+          if (info && info.renderCapabilities && typeof info.renderCapabilities === "object") {
+            catalogCapabilities[cid] = {
+              intrinsicShadow: Boolean(info.renderCapabilities.intrinsicShadow),
+              intrinsicAura: Boolean(info.renderCapabilities.intrinsicAura),
+              defaultFloorRing: Boolean(info.renderCapabilities.defaultFloorRing),
+            };
+          }
+          if (info && Array.isArray(info.variants)) {
+            for (const v of info.variants) {
+              if (v && v.id && v.renderCapabilities && typeof v.renderCapabilities === "object") {
+                catalogVariantCapabilities[`${cid}:${String(v.id).toLowerCase()}`] = {
+                  intrinsicShadow: Boolean(v.renderCapabilities.intrinsicShadow),
+                  intrinsicAura: Boolean(v.renderCapabilities.intrinsicAura),
+                  defaultFloorRing: Boolean(v.renderCapabilities.defaultFloorRing),
+                };
+              }
+            }
+          }
+        }
+      } catch {
+        // Standalone offline preview: retain SSOT fallback capabilities
+      }
+    }
+
+    // ---------- Runtime State ----------
+    const snap = {
+      ok: true,
+      fsmState: "WAVING",
+      x: 0,
+      y: 0,
+      surfaceW: 340,
+      surfaceH: 310,
+      effectiveAlpha: 0.98,
+      bubbleText: "",
+      bubbleBadge: "working",
+      bubbleAlpha: 0,
+      cursorLocalX: 170,
+      cursorLocalY: 180,
+      facing: 1,
+      patrolVx: 0,
+      anchor: null,
+      transition: null,
+      config: {
+        enabled: true,
+        visible: true,
+        character: "sprite-hero",
+        variant: "gemini-neon",
+        variants: {
+          "sprite-hero": "gemini-neon",
+          "arthropod": "prism",
+          "glyph-blueprint": "whale",
+          "fantasy-actor": "odm",
+          "stylized-craft": "ink",
+        },
+        ambientStyle: "aura_orbit",
+        shadowMode: "auto",
+        bubbleTheme: "dark",
+        patrolEnabled: true,
+        thoughtBubble: true,
+        petScale: 1.0,
+        opacity: 0.98,
+        customAtlasPath: "",
+        customAtlasCols: 8,
+        customAtlasRows: 11,
+      },
+    };
+
+    const rt = {
+      W: 340,
+      H: 310,
+      dpr: Math.min(window.devicePixelRatio || 1, 3),
+      time: 0,
+      lastTs: performance.now(),
+      lastPushAt: 0,
+      lastPollAt: 0,
+      pollInFlight: false,
+      localMouseAt: 0,
+      localMouseX: 170,
+      localMouseY: 180,
+      smoothCursorX: 170,
+      smoothCursorY: 180,
+      smoothAlpha: 0.02,
+      smoothBubbleAlpha: 0,
+      wavePhase: 0,
+      jumpPhase: 0,
+      workPulseAcc: 0,
+      prevFsmState: "",
+      morphTimer: 0,
+      rafId: 0,
+      hiddenSince: 0,
+      lastBubbleLayout: null,
+
+      // Active pet engine instance
+      activeCharId: "",
+      activeVariant: "",
+      activeRenderScale: 1,
+      petState: null,
+
+      // Custom Codex Atlas runtime
+      atlasKey: "",
+      atlasPetDef: null,
+      atlasPetState: null,
+      atlasFallbackImg: null,
+      atlasAnimState: "idle",
+      atlasAnimTime: 0,
+
+      // Fallback sprite cache for gemini-neon blackcat if roster script omits variant branch
+      blackcatImg: null,
+
+      // Stage-bounded L5 local FX (strictly inside [safeMargin, W-safeMargin] x [safeMargin, H-safeMargin])
+      rings: [],
+      particles: [],
+
+      // Pointer drag/click tracking
+      pointerDown: false,
+      dragStarted: false,
+      downX: 0,
+      downY: 0,
+      lastDrawX: 170,
+      lastDrawY: 204,
+      lastScale: 1.0,
+      lastEffectiveR: 84,
+      lastClickAt: 0,
+    };
+
+    // ---------- Canvas Sizing ----------
+    function syncCanvasSize(force = false) {
+      const targetW = Math.max(220, Math.round(snap.surfaceW || window.innerWidth || 340));
+      const targetH = Math.max(200, Math.round(snap.surfaceH || window.innerHeight || 310));
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      if (!force && rt.W === targetW && rt.H === targetH && rt.dpr === dpr) return;
+      rt.W = targetW;
+      rt.H = targetH;
+      rt.dpr = dpr;
+      const bw = Math.max(1, Math.round(targetW * dpr));
+      const bh = Math.max(1, Math.round(targetH * dpr));
+      canvas.width = bw;
+      canvas.height = bh;
+      petCanvas.width = bw;
+      petCanvas.height = bh;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      petCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    syncCanvasSize(true);
+    window.addEventListener("resize", () => syncCanvasSize(false));
+
+    // ---------- IPC Bridge (Stage -> Rust WebView2 Host) ----------
+    function postHostIpc(payload) {
+      const msg = typeof payload === "string" ? payload : JSON.stringify(payload);
+      try {
+        if (window.ipc && typeof window.ipc.postMessage === "function") {
+          window.ipc.postMessage(msg);
+          return true;
+        }
+        if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
+          window.chrome.webview.postMessage(msg);
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    // ---------- Character / Palette Helpers ----------
+    function resolveCharacterAndVariant(cfg) {
+      const rawChar = String(cfg?.character || "sprite-hero").toLowerCase().trim();
+      if (rawChar === "custom" || rawChar.startsWith("custom:")) {
+        return { classId: "custom", variantId: "", engineId: "custom", engineVariant: "" };
+      }
+      const varMap = cfg?.variants && typeof cfg.variants === "object" ? cfg.variants : {};
+      const explicitVar = String(cfg?.variant || "").toLowerCase().trim();
+      const alias = LEGACY_ALIASES[rawChar];
+      const mappedClass = alias ? alias.character : rawChar;
+      const requestedVar = explicitVar || (alias ? alias.variant : "") || String(varMap[mappedClass] || varMap[rawChar] || "").toLowerCase().trim();
+
+      const roster = getRoster();
+      if (roster && typeof roster.resolveClassObject === "function") {
+        const res = roster.resolveClassObject(rawChar, requestedVar);
+        return {
+          classId: res.classId,
+          variantId: res.variantId,
+          engineId: res.engineId,
+          engineVariant: res.engineVariant,
+        };
+      }
+      return {
+        classId: mappedClass || "sprite-hero",
+        variantId: requestedVar || "gemini-neon",
+        engineId: rawChar || "gemini-neon",
+        engineVariant: requestedVar || "neon",
+      };
+    }
+
+    function getFraming(engineId, engineVariant) {
+      const key = engineVariant ? `${engineId}:${engineVariant}` : engineId;
+      return PET_FRAMING[key] || PET_FRAMING[engineId] || { baseScale: 1.6, halfW: 44, yOffset: 0, groundWalker: false };
+    }
+
+    function getStageColors(engineId, engineVariant, fsmState) {
+      let primary = "#38BDF8";
+      let accent = "#F472B6";
+      if (engineId === "gemini-classic") {
+        primary = "#60A5FA"; accent = "#A78BFA";
+      } else if (engineId === "warrior") {
+        primary = "#F97316"; accent = "#E11D48";
+      } else if (engineId === "gemini") {
+        primary = "#F472B6"; accent = "#818CF8";
+      } else if (engineId === "spider") {
+        if (engineVariant === "carbon") { primary = "#F59E0B"; accent = "#38BDF8"; }
+        else if (engineVariant === "centipede") { primary = "#34D399"; accent = "#A855F7"; }
+        else if (engineVariant === "walknet") { primary = "#A78BFA"; accent = "#38BDF8"; }
+        else if (engineVariant === "limbo") { primary = "#94A3B8"; accent = "#E2E8F0"; }
+        else { primary = "#00E5FF"; accent = "#A855F7"; }
+      } else if (engineId === "whale") {
+        primary = "#38BDF8"; accent = "#818CF8";
+      } else if (engineId === "braille-cat") {
+        primary = "#A78BFA"; accent = "#38BDF8";
+      } else if (engineId === "blueprint-line") {
+        primary = "#0EA5E9"; accent = "#38BDF8";
+      } else if (engineId === "angel") {
+        primary = "#FBBF24"; accent = "#38BDF8";
+      } else if (engineId === "cat") {
+        primary = "#FB923C"; accent = "#F472B6";
+      } else if (engineId === "skeleton") {
+        primary = "#22D3EE"; accent = "#A78BFA";
+      } else if (engineId === "odm") {
+        primary = "#34D399"; accent = "#38BDF8";
+      } else if (engineId === "ink") {
+        primary = "#818CF8"; accent = "#BAE6FD";
+      } else if (engineId === "pixel") {
+        primary = "#4ADE80"; accent = "#38BDF8";
+      } else if (engineId === "poly3d") {
+        primary = "#F59E0B"; accent = "#38BDF8";
+      } else if (engineId === "hologram") {
+        primary = "#22D3EE"; accent = "#F472B6";
+      } else if (engineId === "origami") {
+        primary = "#FB923C"; accent = "#FDE68A";
+      } else if (engineId === "gemini-neon" && engineVariant === "blackcat") {
+        primary = "#22D3EE"; accent = "#F472B6";
+      }
+
+      if (fsmState === "FAILED") { primary = "#FB7185"; accent = "#F43F5E"; }
+      else if (fsmState === "CELEBRATING") { primary = "#34D399"; accent = "#FDE047"; }
+      else if (fsmState === "WAITING") { primary = "#FBBF24"; accent = "#38BDF8"; }
+      else if (fsmState === "REVIEW") { primary = "#2DD4BF"; accent = "#818CF8"; }
+      return { primary, accent };
+    }
+
+    function hexToRgba(hex, alpha) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+      if (!m) return `rgba(56, 189, 248, ${alpha})`;
+      const n = parseInt(m[1], 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+    }
+
+    // ---------- Local Bounded FX (DPET-INV-01) ----------
+    function spawnStageRing(x, y, color, maxR = 46) {
+      const safeMaxR = Math.min(maxR, rt.lastEffectiveR * 0.85, 68);
+      if (rt.rings.length >= 8) rt.rings.shift();
+      rt.rings.push({
+        x: clamp(x, 16 + safeMaxR * 0.2, rt.W - 16 - safeMaxR * 0.2),
+        y: clamp(y, 16 + safeMaxR * 0.2, rt.H - 16 - safeMaxR * 0.2),
+        r: 5,
+        maxR: safeMaxR,
+        life: 0,
+        maxLife: 0.48,
+        color,
+      });
+    }
+
+    function spawnStageBurst(x, y, count, colors, opts = null) {
+      if (reducedMotion) return;
+      const spdMul = opts?.speed ?? 1;
+      const gravity = opts?.gravity ?? 26;
+      const n = Math.min(count, 14);
+      for (let i = 0; i < n; i++) {
+        if (rt.particles.length >= 44) rt.particles.shift();
+        const ang = (Math.PI * 2 * i) / Math.max(1, n) + (Math.random() - 0.5) * 0.48;
+        const spd = (24 + Math.random() * 38) * spdMul;
+        const kind = opts?.kind && opts.kind !== "mix" ? opts.kind : (i % 2 === 0 ? "star" : "mote");
+        rt.particles.push({
+          kind,
+          x: clamp(x, 20, rt.W - 20),
+          y: clamp(y, 20, rt.H - 20),
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - (opts?.lift ?? 14),
+          gravity,
+          drag: opts?.drag ?? 0.90,
+          size: kind === "star" ? (3.8 + Math.random() * 2.2) : kind === "feather" ? 4.8 : (1.8 + Math.random() * 1.4),
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 4.8,
+          life: 0,
+          maxLife: (opts?.life ?? 0.48) + Math.random() * 0.22,
+          color: colors[i % colors.length],
+          glyph: opts?.glyph || null,
+        });
+      }
+    }
+
+    // Pet-space -> Stage-space bounded FX adapter passed to roster pets
+    const petFxHelper = {
+      reducedMotion,
+      pushParticle(p) {
+        if (reducedMotion || snap.config?.ambientStyle === "minimal") return;
+        const s = rt.activeRenderScale || 1;
+        if (rt.particles.length >= 44) rt.particles.shift();
+        rt.particles.push({
+          kind: p.kind || "mote",
+          glyph: p.glyph || null,
+          x: clamp((p.x || 0) * s, 18, rt.W - 18),
+          y: clamp((p.y || 0) * s, 18, rt.H - 18),
+          vx: (p.vx || 0) * s * 0.65,
+          vy: (p.vy || 0) * s * 0.65,
+          gravity: (p.gravity ?? 22) * s * 0.6,
+          drag: p.drag ?? 0.91,
+          size: clamp((p.size || 2.2) * Math.min(s, 1.35), 1.4, 5.8),
+          rot: p.rot || 0,
+          vrot: p.vrot || 0,
+          life: 0,
+          maxLife: clamp(p.maxLife || 0.42, 0.18, 0.72),
+          color: p.color || "#38BDF8",
+        });
+      },
+      emitBurst(x, y, count, colors, opts = null) {
+        if (reducedMotion || snap.config?.ambientStyle === "minimal") return;
+        const s = rt.activeRenderScale || 1;
+        spawnStageBurst(x * s, y * s, Math.min(count, 8), colors || ["#38BDF8", "#F472B6"], {
+          ...(opts || {}),
+          speed: (opts?.speed ?? 0.75) * 0.8,
+        });
+      },
+      emitRing(x, y, color, maxR = 16) {
+        if (reducedMotion || snap.config?.ambientStyle === "minimal") return;
+        const s = rt.activeRenderScale || 1;
+        spawnStageRing(x * s, y * s, color || "#38BDF8", Math.min(maxR * s, 34));
+      },
+      emitWave() {
+        // Omitted on compact desktop stage (DPET-INV-01)
+      },
+    };
+
+    // ---------- Roster & Codex Atlas Adapter ----------
+    function getRoster() {
+      return window.DesktopPetRoster || null;
+    }
+
+    function callPetStep(pet, st, env, fx) {
+      if (typeof pet.step === "function") pet.step(st, env, fx);
+      else if (typeof pet.update === "function") pet.update(st, env, fx);
+    }
+
+    function callPetRender(pet, c, st, env) {
+      if (typeof pet.render === "function") pet.render(c, st, env);
+      else if (typeof pet.draw === "function") pet.draw(c, st, env);
+    }
+
+    function ensureBlackcatSprite() {
+      if (!rt.blackcatImg) {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = "/assets/avatars/gemini-neon/blackcat.png";
+        rt.blackcatImg = img;
+      }
+      const img = rt.blackcatImg;
+      return img && img.complete && img.naturalWidth > 0 ? img : null;
+    }
+
+    function petHandlesVariantNatively(pet, charId, variant) {
+      if (charId !== "gemini-neon" || variant !== "blackcat") return true;
+      if (Array.isArray(pet.variants) && pet.variants.some((v) => v && v.id === "blackcat")) return true;
+      return false;
+    }
+
+    function ensurePetInstance(charId, variant, anchorLocal, virtualVp) {
+      const roster = getRoster();
+      if (!roster) return null;
+      const pet = roster.get(charId);
+      if (!pet) return null;
+
+      if (!rt.petState || rt.activeCharId !== charId || rt.activeVariant !== variant) {
+        rt.activeCharId = charId;
+        rt.activeVariant = variant;
+        rt.petState = typeof pet.createState === "function"
+          ? pet.createState({ x: anchorLocal.x, y: anchorLocal.y }, virtualVp, variant)
+          : { pos: { x: anchorLocal.x, y: anchorLocal.y }, vel: { x: 0, y: 0 }, facing: 1 };
+        // Warm up spider/centipede initial facing nicely forward-left or cursor-facing
+        if (charId === "spider" && rt.petState) {
+          rt.petState.angle = -0.35;
+          if (typeof rt.petState.abdomenAngle === "number") rt.petState.abdomenAngle = -0.35;
+        }
+      }
+      return pet;
+    }
+
+    function ensureCodexAtlas(cfg, cx, cy) {
+      const atlasPath = String(cfg?.customAtlasPath || "").trim();
+      if (!atlasPath) return null;
+      const cols = Math.max(1, Number(cfg?.customAtlasCols) || 8);
+      const rows = Math.max(1, Number(cfg?.customAtlasRows) || 11);
+      const key = `${atlasPath}|${cols}x${rows}`;
+      if (rt.atlasKey !== key) {
+        rt.atlasKey = key;
+        rt.atlasPetDef = null;
+        rt.atlasPetState = null;
+        rt.atlasAnimState = "idle";
+        rt.atlasAnimTime = 0;
+        const tokSuffix = window.__DPET_TOKEN__ ? `&token=${encodeURIComponent(window.__DPET_TOKEN__)}` : "";
+        const url = `/api/custom-atlas?v=${encodeURIComponent(atlasPath)}${tokSuffix}`;
+        const api = window.DesktopPetCodexAtlas;
+        const bundle = { id: "custom", slug: "custom", name: "Custom Atlas", cols, rows, cellWidth: 192, cellHeight: 208 };
+        if (api && typeof api.createSpritePetDefinition === "function") {
+          rt.atlasPetDef = api.createSpritePetDefinition(bundle, url);
+          rt.atlasPetState = rt.atlasPetDef.createState({ x: cx, y: cy });
+        } else if (api && typeof api.createAtlasPet === "function") {
+          rt.atlasPetDef = api.createAtlasPet(bundle, url);
+          rt.atlasPetState = rt.atlasPetDef.createState({ x: cx, y: cy });
+        } else {
+          const img = new Image();
+          img.decoding = "async";
+          img.src = url;
+          rt.atlasFallbackImg = img;
+        }
+      }
+      return { cols, rows };
+    }
+
+    function drawCodexAtlasFallback(c, cx, cy, scale, codexState, cols, rows, lookDx, lookDy, dt) {
+      const img = rt.atlasFallbackImg;
+      if (!img || !img.complete || !img.naturalWidth) return false;
+      if (rt.atlasAnimState !== codexState) {
+        rt.atlasAnimState = codexState;
+        rt.atlasAnimTime = 0;
+      } else {
+        rt.atlasAnimTime += dt;
+      }
+      const hasLookRows = rows >= 11;
+      const lookDist = Math.hypot(lookDx, lookDy);
+      let row = 0, col = 0;
+      if (!reducedMotion && hasLookRows && codexState === "idle" && lookDist >= 38) {
+        const deg = ((Math.atan2(lookDx, -lookDy) * 180) / Math.PI + 360) % 360;
+        const slot = Math.round(deg / 22.5) % 16;
+        row = 9 + Math.floor(slot / 8);
+        col = slot % 8;
+      } else {
+        const spec = DEFAULT_ROW_SPECS[codexState] || DEFAULT_ROW_SPECS.idle;
+        row = clamp(spec.row, 0, rows - 1);
+        const raw = Math.floor(rt.atlasAnimTime * spec.fps);
+        col = clamp(spec.loop ? (raw % spec.frames) : Math.min(spec.frames - 1, raw), 0, cols - 1);
+      }
+      const srcW = img.naturalWidth / cols;
+      const srcH = img.naturalHeight / rows;
+      const targetH = 128 * scale;
+      const targetW = targetH * (srcW / srcH);
+      c.save();
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = "high";
+      c.drawImage(img, col * srcW, row * srcH, srcW, srcH, cx - targetW * 0.5, cy - targetH * 0.52, targetW, targetH);
+      c.restore();
+      return true;
+    }
+
+    // ---------- Spider Treadmill Kinematics (Organic Live Walking During Window Patrol!) ----------
+    function applySpiderTreadmill(st, variant, shiftX) {
+      if (!st || Math.abs(shiftX) < 1e-4) return;
+      if (variant === "centipede" && st.centipede) {
+        const cd = st.centipede;
+        for (let i = 1; i < cd.segments.length; i++) cd.segments[i].x += shiftX;
+        for (const l of cd.legs) {
+          l.foot.x += shiftX; l.start.x += shiftX; l.target.x += shiftX;
+        }
+        return;
+      }
+      if (variant === "walknet" && st.walknet) {
+        for (const l of st.walknet.legs) {
+          l.foot.x += shiftX; l.start.x += shiftX; l.target.x += shiftX;
+        }
+        return;
+      }
+      if (variant === "limbo" && st.limbo) {
+        for (const l of st.limbo.legs) {
+          l.foot.x += shiftX; l.start.x += shiftX; l.target.x += shiftX;
+        }
+        return;
+      }
+      if (Array.isArray(st.legs)) {
+        for (const l of st.legs) {
+          l.foot.x += shiftX; l.start.x += shiftX; l.target.x += shiftX;
+        }
+      }
+      if (Array.isArray(st.touchRipples)) {
+        for (const tr of st.touchRipples) tr.x += shiftX;
+      }
+      if (Array.isArray(st.graphNodes)) {
+        for (const gn of st.graphNodes) gn.x += shiftX;
+      }
+    }
+
+    // ---------- Drawing Primitives (3D Orbit, 4-Point Stars, Rounded Rect, Bubble) ----------
+    function drawFourPointStar(c, x, y, r, rotRad, fill) {
+      const inner = r * 0.27;
+      c.save();
+      c.translate(x, y);
+      c.rotate(rotRad);
+      c.fillStyle = fill;
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : inner;
+        const a = (i * Math.PI) / 4;
+        const px = Math.cos(a) * rad;
+        const py = Math.sin(a) * rad;
+        if (i === 0) c.moveTo(px, py);
+        else c.lineTo(px, py);
+      }
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+
+    function drawRoundedRectPath(c, x, y, w, h, r) {
+      const rr = Math.min(r, w * 0.5, h * 0.5);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.lineTo(x + w - rr, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + rr);
+      c.lineTo(x + w, y + h - rr);
+      c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      c.lineTo(x + rr, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - rr);
+      c.lineTo(x, y + rr);
+      c.quadraticCurveTo(x, y, x + rr, y);
+      c.closePath();
+    }
+
+    function drawTiltedOrbitHalf(c, cx, cy, rx, ry, tiltRad, startRad, endRad, colA, colB, alpha, isFront) {
+      c.save();
+      c.translate(cx, cy);
+      c.rotate(tiltRad);
+      c.lineCap = "butt"; // ZERO cap seam bump at 0° / 180° splice!
+
+      const grad = c.createLinearGradient(-rx, 0, rx, 0);
+      grad.addColorStop(0, hexToRgba(colA, alpha));
+      grad.addColorStop(0.5, hexToRgba(colB, alpha));
+      grad.addColorStop(1, hexToRgba(colA, alpha));
+
+      // Pass 1: Crisp dark contrast backing (pops clearly on pure white windows!)
+      c.strokeStyle = `rgba(15, 23, 42, ${(alpha * (isFront ? 0.52 : 0.40)).toFixed(3)})`;
+      c.lineWidth = isFront ? 5.2 : 3.5;
+      c.beginPath();
+      c.ellipse(0, 0, rx, ry, 0, startRad, endRad);
+      c.stroke();
+
+      // Pass 2: Vivid dual-tone neon ribbon
+      c.strokeStyle = grad;
+      c.lineWidth = isFront ? 2.75 : 1.75;
+      c.beginPath();
+      c.ellipse(0, 0, rx, ry, 0, startRad, endRad);
+      c.stroke();
+
+      // Pass 3: Luminous white core on front arc
+      if (isFront) {
+        c.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.80).toFixed(3)})`;
+        c.lineWidth = 1.0;
+        c.beginPath();
+        c.ellipse(0, 0, rx, ry, 0, startRad, endRad);
+        c.stroke();
+      }
+      c.restore();
+    }
+
+    function drawOrbitStarsHalf(c, cx, cy, rx, ry, tiltRad, angles, colA, colB, wantFront, scale) {
+      const ct = Math.cos(tiltRad);
+      const st = Math.sin(tiltRad);
+      for (let i = 0; i < angles.length; i++) {
+        const ang = angles[i];
+        const sinA = Math.sin(ang);
+        const isFront = sinA >= 0;
+        if (isFront !== wantFront) continue;
+
+        const lx = Math.cos(ang) * rx;
+        const ly = sinA * ry;
+        const wx = clamp(cx + lx * ct - ly * st, 16, rt.W - 16);
+        const wy = clamp(cy + lx * st + ly * ct, 16, rt.H - 16);
+
+        const sz = (isFront ? 7.8 : 5.2) * Math.min(1.25, scale);
+        const a = isFront ? 0.97 : 0.68;
+        const starCol = i % 2 === 0 ? colA : colB;
+        const rot = ang * 0.7;
+
+        // 3-pass high-contrast 4-point star: dark halo -> vivid neon -> white core
+        drawFourPointStar(c, wx, wy, sz + 1.8, rot, `rgba(15, 23, 42, ${(a * 0.58).toFixed(3)})`);
+        drawFourPointStar(c, wx, wy, sz, rot, hexToRgba(starCol, a));
+        drawFourPointStar(c, wx, wy, sz * 0.44, rot, `rgba(255, 255, 255, ${a.toFixed(3)})`);
+      }
+    }
+
+    function drawBlackcatFallback(c, drawX, drawY, renderScale, time, casting, primary, accent) {
+      const img = ensureBlackcatSprite();
+      const breath = reducedMotion ? 1 : 1 + Math.sin(time * 3.4) * 0.024;
+      const drawSize = 62 * renderScale;
+      c.save();
+      c.translate(drawX, drawY);
+      c.scale(breath, 1 / breath);
+      if (img) {
+        c.imageSmoothingEnabled = true;
+        c.imageSmoothingQuality = "high";
+        c.drawImage(img, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+      } else {
+        drawFourPointStar(c, 0, 0, 22 * renderScale, time * 2, primary);
+      }
+      c.restore();
+
+      const roster = getRoster();
+      const drawStar = roster?.draw?.drawPrismStar;
+      for (let k = 0; k < 2; k++) {
+        const ang = time * 2.2 + k * Math.PI;
+        const ox = drawX + Math.cos(ang) * (drawSize * 0.48);
+        const oy = drawY + Math.sin(ang) * (drawSize * 0.20) - 4;
+        const depth = 0.68 + 0.32 * Math.sin(ang);
+        if (typeof drawStar === "function") {
+          drawStar(c, ox, oy, (k === 0 ? 7.5 : 5.8) * depth, time * 3.0 + k, false);
+        } else {
+          drawFourPointStar(c, ox, oy, 6.5 * depth, time * 3 + k, k === 0 ? primary : accent);
+        }
+      }
+      if (casting && !reducedMotion) {
+        c.save();
+        c.strokeStyle = hexToRgba(primary, 0.55);
+        c.lineWidth = 1.4;
+        c.setLineDash([4, 4]);
+        c.beginPath();
+        c.arc(drawX, drawY, drawSize * 0.48, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      }
+    }
+
+    function wrapBubbleLines(c, text, maxW, maxLines = 3) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      if (!clean) return [];
+      const lines = [];
+      let cur = "";
+      // Split into tokens preserving spaces so English words wrap cleanly, while still
+      // breaking overlong English tokens / CJK runs at character boundaries.
+      const tokens = clean.match(/\S+\s*/g) || [clean];
+      for (let t = 0; t < tokens.length; t++) {
+        const tok = tokens[t];
+        const candidate = cur ? (cur + tok) : tok.trimStart();
+        if (c.measureText(candidate.trimEnd()).width <= maxW) {
+          cur = candidate;
+          continue;
+        }
+        // Flush existing non-empty line if token itself fits on a fresh line
+        if (cur.trim().length > 0 && c.measureText(tok.trimEnd()).width <= maxW) {
+          if (lines.length === maxLines - 1) {
+            let trimmed = cur.trimEnd();
+            while (trimmed.length > 1 && c.measureText(trimmed + "…").width > maxW) {
+              trimmed = trimmed.slice(0, -1);
+            }
+            lines.push(trimmed + "…");
+            return lines;
+          }
+          lines.push(cur.trimEnd());
+          cur = tok.trimStart();
+          continue;
+        }
+        // Character-by-character break for long English words or CJK runs
+        const chars = Array.from(cur ? (cur + tok) : tok.trimStart());
+        cur = "";
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          const next = cur + ch;
+          if (c.measureText(next).width > maxW && cur.length > 0) {
+            if (lines.length === maxLines - 1) {
+              let trimmed = cur.trimEnd();
+              while (trimmed.length > 1 && c.measureText(trimmed + "…").width > maxW) {
+                trimmed = trimmed.slice(0, -1);
+              }
+              lines.push(trimmed + "…");
+              return lines;
+            }
+            lines.push(cur.trimEnd());
+            cur = ch === " " ? "" : ch;
+          } else {
+            cur = next;
+          }
+        }
+      }
+      if (cur.trim()) lines.push(cur.trimEnd());
+      return lines.slice(0, maxLines);
+    }
+
+    function drawComicSpeechBubble(c, anchorX, maxBottomY, minTopBelowY, rawText, badgeKey, alpha, theme) {
+      const text = sanitizeBubbleText(rawText, badgeKey);
+      if (!text || alpha <= 0.02) return;
+      const isLight = String(theme || "dark").toLowerCase() === "light";
+      const meta = BADGE_META[badgeKey] || BADGE_META.working;
+      const accent = isLight ? meta.light : meta.color;
+
+      const padX = 11;
+      const padY = 7;
+      const maxBoxW = Math.min(244, rt.W - 20);
+      const lineH = 15.0;
+
+      c.save();
+      c.globalAlpha = clamp(alpha, 0, 1);
+      c.font = '500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif';
+      const lines = wrapBubbleLines(c, text, maxBoxW - padX * 2, 3);
+      if (lines.length === 0) { c.restore(); return; }
+
+      let textW = 0;
+      for (const ln of lines) textW = Math.max(textW, c.measureText(ln).width);
+
+      c.font = '700 10px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif';
+      const badgeW = c.measureText(meta.label).width + 14;
+
+      const boxW = Math.min(maxBoxW, Math.max(96, Math.max(textW, badgeW) + padX * 2));
+      const boxH = Math.ceil(padY * 2 + 15 + lines.length * lineH);
+
+      // Screen-edge-aware positioning using negative-coordinate-safe snap.anchor.workArea (B2)
+      const anc = snap.anchor;
+      const dpiScale = anc && Number(anc.dpiScale) > 0 ? Number(anc.dpiScale) : 1;
+      const wa = anc && anc.workArea ? anc.workArea : null;
+      const waLeftLocal = wa ? (wa.left - anc.x) / dpiScale : 0;
+      const waTopLocal = wa ? (wa.top - anc.y) / dpiScale : 0;
+      const waRightLocal = wa ? (wa.right - anc.x) / dpiScale : rt.W;
+      const waBottomLocal = wa ? (wa.bottom - anc.y) / dpiScale : rt.H;
+
+      const safeMinX = clamp(Math.max(10, waLeftLocal + 8), 10, Math.max(10, rt.W - boxW - 10));
+      const safeMaxX = clamp(Math.min(rt.W - boxW - 10, waRightLocal - boxW - 8), safeMinX, Math.max(safeMinX, rt.W - boxW - 10));
+      const bx = clamp(anchorX - boxW * 0.5, safeMinX, safeMaxX);
+
+      const aboveBy = maxBottomY - boxH;
+      const topLimit = Math.max(8, waTopLocal + 8);
+      const bottomLimit = Math.min(rt.H - 8, waBottomLocal - 8);
+      const belowBy = clamp(minTopBelowY, 8, Math.max(8, rt.H - boxH - 8));
+      const shouldFlipBelow = aboveBy < topLimit && (belowBy + boxH <= bottomLimit + 12);
+      const by = shouldFlipBelow ? belowBy : clamp(aboveBy, 8, Math.max(8, rt.H - boxH - 12));
+
+      rt.lastBubbleLayout = {
+        bx: Math.round(bx),
+        by: Math.round(by),
+        boxW: Math.round(boxW),
+        boxH: Math.round(boxH),
+        flipped: shouldFlipBelow,
+        lines: lines.length,
+      };
+
+      const fillCol = isLight ? "rgba(255, 255, 255, 0.96)" : "rgba(15, 23, 42, 0.94)";
+      const textCol = isLight ? "#0F172A" : "#F8FAFC";
+
+      // Bipolar self-contrast outer shadow + opposite-polarity halo (WCAG >= 3:1 on #000 and #FFF, zero pixel sampling)
+      c.shadowColor = isLight ? "rgba(2, 6, 23, 0.34)" : "rgba(2, 6, 23, 0.68)";
+      c.shadowBlur = 12;
+      c.shadowOffsetY = 3;
+      drawRoundedRectPath(c, bx, by, boxW, boxH, 12);
+      c.fillStyle = fillCol;
+      c.fill();
+      c.shadowColor = "transparent";
+      c.shadowBlur = 0;
+      c.shadowOffsetY = 0;
+
+      // Outer bipolar rim (light rim on dark bubble, dark rim on light bubble)
+      drawRoundedRectPath(c, bx - 0.9, by - 0.9, boxW + 1.8, boxH + 1.8, 12.9);
+      c.lineWidth = 1.25;
+      c.strokeStyle = isLight ? "rgba(15, 23, 42, 0.42)" : "rgba(255, 255, 255, 0.48)";
+      c.stroke();
+
+      // Primary semantic accent stroke
+      drawRoundedRectPath(c, bx, by, boxW, boxH, 12);
+      c.lineWidth = 1.45;
+      c.strokeStyle = accent;
+      c.stroke();
+
+      // Subtle inner sheen rim
+      drawRoundedRectPath(c, bx + 1.5, by + 1.5, boxW - 3, boxH - 3, 10.5);
+      c.lineWidth = 0.8;
+      c.strokeStyle = isLight ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.12)";
+      c.stroke();
+
+      // Directional comic tail (always points toward pet head)
+      const tailX = clamp(anchorX, bx + 16, bx + boxW - 16);
+      if (shouldFlipBelow) {
+        c.beginPath();
+        c.moveTo(tailX - 5.5, by + 0.8);
+        c.lineTo(tailX, by - 6.5);
+        c.lineTo(tailX + 5.5, by + 0.8);
+        c.closePath();
+        c.fillStyle = fillCol;
+        c.fill();
+        c.beginPath();
+        c.moveTo(tailX - 5.5, by);
+        c.lineTo(tailX, by - 6.5);
+        c.lineTo(tailX + 5.5, by);
+        c.strokeStyle = accent;
+        c.lineWidth = 1.25;
+        c.stroke();
+      } else {
+        c.beginPath();
+        c.moveTo(tailX - 5.5, by + boxH - 0.8);
+        c.lineTo(tailX, by + boxH + 6.5);
+        c.lineTo(tailX + 5.5, by + boxH - 0.8);
+        c.closePath();
+        c.fillStyle = fillCol;
+        c.fill();
+        c.beginPath();
+        c.moveTo(tailX - 5.5, by + boxH);
+        c.lineTo(tailX, by + boxH + 6.5);
+        c.lineTo(tailX + 5.5, by + boxH);
+        c.strokeStyle = accent;
+        c.lineWidth = 1.25;
+        c.stroke();
+      }
+
+      // Status dot + badge
+      c.fillStyle = accent;
+      c.beginPath();
+      c.arc(bx + padX + 3.5, by + padY + 5.2, 3.0, 0, Math.PI * 2);
+      c.fill();
+
+      c.font = '700 10px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif';
+      c.textAlign = "left";
+      c.textBaseline = "top";
+      c.fillStyle = accent;
+      c.fillText(meta.label, bx + padX + 10.5, by + padY);
+
+      // Wrapped body lines
+      c.font = '500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif';
+      c.fillStyle = textCol;
+      for (let i = 0; i < lines.length; i++) {
+        c.fillText(lines[i], bx + padX, by + padY + 15 + i * lineH);
+      }
+      c.restore();
+    }
+
+    // ---------- Snapshot Ingestion & Zero-Idle Push/Poll Coordination ----------
+    const hasNativeIpc = Boolean(window.ipc && typeof window.ipc.postMessage === "function");
+
+    function ensureRaf() {
+      if (!rt.rafId) {
+        rt.lastTs = performance.now();
+        rt.rafId = requestAnimationFrame(renderFrame);
+      }
+    }
+
+    function applySnapshot(data, fromPush) {
+      if (!data || typeof data !== "object") return;
+      if (fromPush) rt.lastPushAt = performance.now();
+
+      const prevFsm = snap.fsmState;
+      const prevCfgChar = snap.config?.character;
+      const prevCfgVar = snap.config?.variant;
+
+      if (typeof data.fsmState === "string") snap.fsmState = data.fsmState;
+      if (typeof data.x === "number") snap.x = data.x;
+      if (typeof data.y === "number") snap.y = data.y;
+      if (typeof data.surfaceW === "number" && data.surfaceW >= 180) snap.surfaceW = data.surfaceW;
+      if (typeof data.surfaceH === "number" && data.surfaceH >= 160) snap.surfaceH = data.surfaceH;
+      if (typeof data.effectiveAlpha === "number") snap.effectiveAlpha = data.effectiveAlpha;
+      if (typeof data.bubbleText === "string") snap.bubbleText = data.bubbleText;
+      if (typeof data.bubbleBadge === "string") snap.bubbleBadge = data.bubbleBadge;
+      if (typeof data.bubbleAlpha === "number") snap.bubbleAlpha = data.bubbleAlpha;
+      if (typeof data.cursorLocalX === "number" && Number.isFinite(data.cursorLocalX)) snap.cursorLocalX = data.cursorLocalX;
+      if (typeof data.cursorLocalY === "number" && Number.isFinite(data.cursorLocalY)) snap.cursorLocalY = data.cursorLocalY;
+      if (typeof data.facing === "number") snap.facing = data.facing >= 0 ? 1 : -1;
+      if (typeof data.patrolVx === "number") snap.patrolVx = data.patrolVx;
+      if (data.anchor && typeof data.anchor === "object") snap.anchor = data.anchor;
+      if (Object.prototype.hasOwnProperty.call(data, "transition")) {
+        snap.transition = data.transition && typeof data.transition === "object" ? data.transition : null;
+      }
+      if (data.config && typeof data.config === "object") {
+        snap.config = Object.assign({}, snap.config, data.config);
+        if (data.config.variants && typeof data.config.variants === "object") {
+          snap.config.variants = Object.assign({}, snap.config.variants || {}, data.config.variants);
+        }
+      }
+
+      syncCanvasSize(false);
+
+      // Wake rAF immediately whenever visible or running an active two-stage fade transition
+      const cfg = snap.config || {};
+      const fsmUp = String(snap.fsmState || "IDLE").toUpperCase();
+      const shouldBeAwake =
+        (cfg.enabled !== false && cfg.visible !== false && fsmUp !== "HIDDEN") ||
+        Boolean(snap.transition && snap.transition.active) ||
+        rt.smoothAlpha > 0.005;
+      if (shouldBeAwake) {
+        rt.hiddenSince = 0;
+        ensureRaf();
+      }
+
+      // React to discrete FSM transitions
+      if (snap.fsmState !== prevFsm) {
+        const { engineId, engineVariant } = resolveCharacterAndVariant(snap.config);
+        const { primary, accent } = getStageColors(engineId, engineVariant, snap.fsmState);
+        if (snap.fsmState === "CELEBRATING") {
+          rt.jumpPhase = 0;
+          if (snap.config.ambientStyle !== "minimal") {
+            spawnStageRing(rt.lastDrawX, rt.lastDrawY, primary, 52);
+            spawnStageBurst(rt.lastDrawX, rt.lastDrawY - 10, 10, [primary, accent, "#FDE047"], { speed: 1.0 });
+          }
+        } else if (snap.fsmState === "WAVING") {
+          rt.wavePhase = 0;
+        } else if (snap.fsmState === "FAILED") {
+          if (snap.config.ambientStyle !== "minimal") {
+            spawnStageRing(rt.lastDrawX, rt.lastDrawY, "#FB7185", 44);
+          }
+        }
+      }
+
+      if (snap.config.character !== prevCfgChar || snap.config.variant !== prevCfgVar) {
+        // B2: Even in minimal mode, retain a crisp 220ms body micro-scale morph (0.86 -> 1.08 -> 1.0)
+        if (!reducedMotion) {
+          rt.morphTimer = 0.22;
+        }
+        const { engineId, engineVariant } = resolveCharacterAndVariant(snap.config);
+        const { primary, accent } = getStageColors(engineId, engineVariant, snap.fsmState);
+        if (snap.config.ambientStyle !== "minimal") {
+          spawnStageBurst(rt.lastDrawX, rt.lastDrawY, 8, [primary, accent, "#E2E8F0"], { speed: 0.8 });
+        }
+      }
+    }
+
+    window.__DESKTOP_PET_SYNC__ = function (data) {
+      applySnapshot(data, true);
+    };
+
+    async function pollStatusOnce() {
+      if (rt.pollInFlight) return;
+      rt.pollInFlight = true;
+      try {
+        const res = await fetch("/status", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok !== false) applySnapshot(data, false);
+        }
+      } catch {
+        // Standalone offline preview fallback: keep rendering smoothly with defaults
+      } finally {
+        rt.pollInFlight = false;
+      }
+    }
+
+    // Immediate catalog capabilities load; in WebView2 native mode rely on Rust push (ZERO 180ms HTTP polling!)
+    loadCatalogCapabilities();
+    if (hasNativeIpc) {
+      postHostIpc({ type: "ready" });
+      setTimeout(() => {
+        if (rt.lastPushAt === 0) pollStatusOnce();
+      }, 900);
+    } else {
+      pollStatusOnce();
+      setInterval(() => {
+        if (performance.now() - rt.lastPushAt > 400) {
+          pollStatusOnce();
+        }
+      }, 180);
+    }
+
+    // Optional query-param preview override for standalone browser testing (?character=sprite-hero&variant=warrior)
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get("character")) {
+      snap.config.character = qs.get("character");
+      snap.config.variant = qs.get("variant") || "";
+    }
+    if (qs.get("variant")) {
+      snap.config.variant = qs.get("variant");
+      snap.config.variants[snap.config.character] = qs.get("variant");
+    }
+    if (qs.get("ambientStyle")) snap.config.ambientStyle = qs.get("ambientStyle");
+    if (qs.get("shadowMode")) snap.config.shadowMode = qs.get("shadowMode");
+    if (qs.get("bubbleTheme")) snap.config.bubbleTheme = qs.get("bubbleTheme");
+    if (qs.get("fsmState")) snap.fsmState = qs.get("fsmState").toUpperCase();
+    if (qs.get("bubbleText")) {
+      snap.bubbleText = qs.get("bubbleText");
+      snap.bubbleAlpha = 1;
+    }
+
+    // ---------- Pointer Hitbox, Drag, Click, Double-Click, Right-Click IPC ----------
+    function isInsidePetHitbox(px, py) {
+      const sc = rt.lastScale || 1.0;
+      const hw = Math.min(72 * sc, rt.W * 0.42);
+      const top = 74 * sc;
+      const bot = 58 * sc;
+      return (
+        px >= rt.lastDrawX - hw &&
+        px <= rt.lastDrawX + hw &&
+        py >= rt.lastDrawY - top &&
+        py <= rt.lastDrawY + bot
+      );
+    }
+
+    function sendTrigger(kind) {
+      fetch("/api/trigger", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind }),
+      }).catch(() => {});
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      rt.localMouseX = x;
+      rt.localMouseY = y;
+      rt.localMouseAt = performance.now();
+
+      if (rt.pointerDown && !rt.dragStarted) {
+        if (Math.hypot(e.clientX - rt.downX, e.clientY - rt.downY) >= 4) {
+          rt.dragStarted = true;
+          canvas.style.cursor = "grabbing";
+          postHostIpc({ type: "drag_start" });
+        }
+        return;
+      }
+
+      canvas.style.cursor = isInsidePetHitbox(x, y) ? "grab" : "default";
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (!isInsidePetHitbox(x, y)) return;
+      rt.pointerDown = true;
+      rt.dragStarted = false;
+      rt.downX = e.clientX;
+      rt.downY = e.clientY;
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (!rt.pointerDown) return;
+      const wasDrag = rt.dragStarted;
+      rt.pointerDown = false;
+      rt.dragStarted = false;
+      canvas.style.cursor = "grab";
+
+      if (wasDrag || e.button !== 0) return;
+
+      const nowMs = performance.now();
+      const isDbl = nowMs - rt.lastClickAt < 320;
+      rt.lastClickAt = nowMs;
+
+      const { engineId, engineVariant } = resolveCharacterAndVariant(snap.config);
+      const { primary, accent } = getStageColors(engineId, engineVariant, isDbl ? "CELEBRATING" : "WAVING");
+
+      if (isDbl) {
+        rt.jumpPhase = 0;
+        spawnStageRing(rt.lastDrawX, rt.lastDrawY, primary, 56);
+        spawnStageRing(rt.lastDrawX, rt.lastDrawY, accent, 38);
+        spawnStageBurst(rt.lastDrawX, rt.lastDrawY - 12, 12, [primary, accent, "#FDE047", "#FFFFFF"], { speed: 1.05 });
+        sendTrigger("jump");
+      } else {
+        rt.wavePhase = 0;
+        spawnStageRing(rt.lastDrawX, rt.lastDrawY, primary, 46);
+        spawnStageBurst(rt.lastDrawX, rt.lastDrawY - 8, 8, [primary, accent, "#FFFFFF"], { speed: 0.85 });
+        sendTrigger("wave");
+      }
+    });
+
+    canvas.addEventListener("dblclick", (e) => {
+      e.preventDefault();
+    });
+
+    canvas.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      postHostIpc({
+        type: "context_menu",
+        x: Math.round(e.clientX),
+        y: Math.round(e.clientY),
+      });
+    });
+
+    // ---------- Main 60fps 6-Layer Render Loop (L1 -> L6) with True Zero-Idle rAF Suspension ----------
+    function renderFrame(now) {
+      rt.rafId = 0;
+
+      const dt = clamp((now - rt.lastTs) / 1000, 0.004, 0.05);
+      rt.lastTs = now;
+      rt.time += dt;
+      if (rt.morphTimer > 0) rt.morphTimer = Math.max(0, rt.morphTimer - dt);
+
+      const cfg = snap.config || {};
+      const fsmState = String(snap.fsmState || "IDLE").toUpperCase();
+      const wantVisible = Boolean(cfg.enabled !== false && cfg.visible !== false && fsmState !== "HIDDEN");
+      const activeTransition = Boolean(snap.transition && snap.transition.active);
+
+      // DPET-INV-03 + A1 Two-Stage Hide: obey transition delay/fade when hiding, converge cleanly to 0
+      let rawTargetAlpha = 0;
+      if (wantVisible) {
+        rawTargetAlpha = clamp(typeof snap.effectiveAlpha === "number" ? snap.effectiveAlpha : (cfg.opacity ?? 0.98), 0, 1);
+        rt.hiddenSince = 0;
+      } else if (activeTransition && !reducedMotion && snap.transition.fx !== "instant") {
+        rawTargetAlpha = clamp(typeof snap.effectiveAlpha === "number" ? snap.effectiveAlpha : 0, 0, 1);
+        rt.hiddenSince = 0;
+      } else {
+        rawTargetAlpha = 0;
+      }
+
+      if (!wantVisible && (reducedMotion || (activeTransition && snap.transition.fx === "instant"))) {
+        rt.smoothAlpha = 0;
+      } else {
+        rt.smoothAlpha = lerp(rt.smoothAlpha, rawTargetAlpha, clamp(dt * 14, 0, 1));
+        if (!wantVisible && !activeTransition && rt.smoothAlpha < 0.008) rt.smoothAlpha = 0;
+      }
+
+      ctx.clearRect(0, 0, rt.W, rt.H);
+      if (rt.smoothAlpha <= 0.005) {
+        if (!wantVisible && !activeTransition) {
+          if (rt.hiddenSince === 0) rt.hiddenSince = now;
+          // Stop rAF completely after 150ms hidden grace period (zero-idle C5)
+          if (now - rt.hiddenSince >= 150) {
+            return;
+          }
+        }
+        rt.rafId = requestAnimationFrame(renderFrame);
+        return;
+      }
+      rt.hiddenSince = 0;
+
+      const W = rt.W;
+      const H = rt.H;
+      const cx = W * 0.5;
+      const baseCy = H * 0.66; // 204.6 on 340x310
+      const scale = clamp(Number(cfg.petScale ?? 1.0), 0.65, 1.60);
+
+      // DPET-INV-01: Stage-Bounded FX safe margin [16, W-16] x [16, H-16]
+      const safeMargin = 16;
+      const roomX = Math.min(cx - safeMargin, W - safeMargin - cx);
+      const roomY = Math.min(baseCy - safeMargin, H - safeMargin - baseCy);
+      const effectiveR = Math.max(32, Math.min(84 * scale, roomX, roomY));
+      rt.lastEffectiveR = effectiveR;
+      rt.lastScale = scale;
+
+      const { classId, variantId, engineId, engineVariant } = resolveCharacterAndVariant(cfg);
+      const framing = getFraming(engineId, engineVariant);
+      const { primary, accent } = getStageColors(engineId, engineVariant, fsmState);
+
+      // State phases & motion envelopes
+      if (fsmState === "WAVING") rt.wavePhase += dt * 7.5;
+      if (fsmState === "CELEBRATING") rt.jumpPhase += dt * 4.4;
+
+      const isPatrol = fsmState === "PATROL_LEFT" || fsmState === "PATROL_RIGHT";
+      const isWorking = fsmState === "WORKING";
+      const isReview = fsmState === "REVIEW";
+      const isWaiting = fsmState === "WAITING";
+      const isFailed = fsmState === "FAILED";
+      const isWaving = fsmState === "WAVING";
+      const isCelebrating = fsmState === "CELEBRATING";
+      const activeBoost = isWorking || isCelebrating || isWaving;
+
+      const bobAmp = isWorking ? 4.2 : isPatrol ? 3.8 : isWaving ? 3.4 : isReview ? 2.2 : isWaiting ? 2.6 : isCelebrating ? 2.0 : isFailed ? 1.4 : 3.0;
+      const bobSpd = isWorking ? 4.8 : isPatrol ? 6.2 : isWaving ? 6.4 : isReview ? 2.6 : isWaiting ? 2.8 : isCelebrating ? 6.8 : isFailed ? 7.5 : 2.2;
+      const rawBobY = reducedMotion ? 0 : Math.sin(rt.time * bobSpd) * bobAmp;
+      const bobY = framing.groundWalker ? rawBobY * 0.16 : rawBobY;
+      const jumpY = isCelebrating && !reducedMotion ? -Math.abs(Math.sin(rt.jumpPhase * Math.PI)) * 22 : 0;
+      const shakeX = isFailed && !reducedMotion ? Math.sin(rt.time * 44) * 3.4 : 0;
+
+      const drawX = cx + shakeX;
+      const drawY = baseCy + bobY + jumpY;
+      rt.lastDrawX = drawX;
+      rt.lastDrawY = drawY;
+
+      // Smooth cursor target (prefer WebView2 host push; fall back to local browser mouse)
+      const useLocalMouse = (now - rt.lastPushAt > 600) && (now - rt.localMouseAt < 8000);
+      const targetCurX = useLocalMouse ? rt.localMouseX : (Number.isFinite(snap.cursorLocalX) ? snap.cursorLocalX : cx + 60);
+      const targetCurY = useLocalMouse ? rt.localMouseY : (Number.isFinite(snap.cursorLocalY) ? snap.cursorLocalY : baseCy - 14);
+      rt.smoothCursorX = lerp(rt.smoothCursorX, targetCurX, clamp(dt * 10, 0, 1));
+      rt.smoothCursorY = lerp(rt.smoothCursorY, targetCurY, clamp(dt * 10, 0, 1));
+
+      // Ambient FX & Shadow Layer Decoupling (Data-Driven SSOT + Per-Variant Capabilities + Negative Liberty)
+      const ambientStyle = String(cfg.ambientStyle || "aura_orbit").toLowerCase();
+      const shadowMode = String(cfg.shadowMode || "auto").toLowerCase();
+      const cap = getCharacterCapabilities(classId, variantId);
+      const isMinimal = ambientStyle === "minimal";
+      const isAuraOrbit = ambientStyle === "aura_orbit";
+      const isPrismHalo = ambientStyle === "prism_halo";
+
+      const wantStageShadow = isMinimal
+        ? shadowMode === "stage_pedestal"
+        : (shadowMode === "stage_pedestal") || (shadowMode === "auto" && !cap.intrinsicShadow && cap.defaultFloorRing);
+      const wantFloorRing = isMinimal
+        ? shadowMode === "stage_pedestal"
+        : (isAuraOrbit || isPrismHalo) && (
+            (shadowMode === "stage_pedestal") || (shadowMode === "auto" && !cap.intrinsicShadow && cap.defaultFloorRing)
+          );
+
+      const floorY = Math.min(baseCy + 56 * scale, H - 28);
+      const orbitRx = Math.min(effectiveR * 0.94, roomX - 6);
+      const orbitRy = effectiveR * 0.34;
+      const orbitCy = Math.min(drawY + 12 * scale, floorY - orbitRy * 0.45 - 6);
+      const tiltRad = (-11 * Math.PI) / 180;
+      const orbSpd = isWorking ? 2.15 : isCelebrating ? 2.75 : isWaving ? 1.90 : isPatrol ? 1.45 : isFailed ? 0.50 : 0.95;
+      const starAngles = [0, 1, 2].map((i) => rt.time * orbSpd + (Math.PI * 2 * i) / 3);
+
+      // Track highest decorative halo top so L6 bubble ALWAYS clears both character and halo
+      let haloTopY = drawY - 62 * scale;
+
+      ctx.save();
+      ctx.globalAlpha = rt.smoothAlpha;
+
+      // =====================================================================
+      // L1: FLOOR — Decoupled Stage Ground Shadow & Floor Energy Ring (Zero Stacking!)
+      // =====================================================================
+      if (wantStageShadow) {
+        const jumpShadowFactor = clamp(1 - Math.abs(jumpY) / 48, 0.48, 1);
+        const shadowRx = effectiveR * 0.56 * jumpShadowFactor;
+        const shadowRy = 8.2 * jumpShadowFactor;
+
+        const shGrad = ctx.createRadialGradient(cx, floorY, 2, cx, floorY, shadowRx);
+        shGrad.addColorStop(0, "rgba(15, 23, 42, 0.36)");
+        shGrad.addColorStop(0.65, "rgba(15, 23, 42, 0.18)");
+        shGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
+        ctx.fillStyle = shGrad;
+        ctx.beginPath();
+        ctx.ellipse(cx, floorY, shadowRx, shadowRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (wantFloorRing) {
+        const pulse = reducedMotion ? 1 : 0.92 + 0.08 * Math.sin(rt.time * 3.0);
+        const frx = Math.min(effectiveR * 0.78 * pulse, roomX - 4);
+        const fry = Math.min(13 * scale * pulse, Math.max(6, H - safeMargin - floorY));
+
+        // Subtle dark contrast under-ring for crispness on pure white backgrounds
+        ctx.strokeStyle = `rgba(15, 23, 42, ${activeBoost ? 0.34 : 0.24})`;
+        ctx.lineWidth = 4.6;
+        ctx.beginPath();
+        ctx.ellipse(cx, floorY, frx, fry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Outer neon primary floor ring
+        ctx.strokeStyle = hexToRgba(primary, activeBoost ? 0.72 : 0.48);
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(cx, floorY, frx, fry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Inner accent energy ring
+        ctx.strokeStyle = hexToRgba(accent, activeBoost ? 0.88 : 0.62);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.ellipse(cx, floorY, frx * 0.84, fry * 0.84, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // =====================================================================
+      // L2: BACK FX — Prism Halo OR Decoupled Back Aura + Back Half of 3D Saturn Orbit
+      // =====================================================================
+      if (isPrismHalo) {
+        const haloCy = drawY - 6 * scale;
+        const maxHaloAboveFloor = Math.max(40, (floorY - 8) - haloCy);
+        const maxHaloTop = Math.max(40, haloCy - safeMargin);
+        const breathHalo = reducedMotion ? 1 : 0.97 + 0.03 * Math.sin(rt.time * 2.6);
+        const rHalo = Math.min(effectiveR * 0.76, maxHaloAboveFloor, maxHaloTop) * breathHalo;
+        haloTopY = Math.min(haloTopY, haloCy - rHalo);
+
+        // Soft tinted prism glass interior
+        const fillGrad = ctx.createRadialGradient(drawX, haloCy, rHalo * 0.1, drawX, haloCy, rHalo);
+        fillGrad.addColorStop(0, hexToRgba(accent, 0.22));
+        fillGrad.addColorStop(0.68, hexToRgba(primary, 0.16));
+        fillGrad.addColorStop(1, hexToRgba(primary, 0.05));
+        ctx.fillStyle = fillGrad;
+        ctx.beginPath();
+        ctx.arc(drawX, haloCy, rHalo, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Outer dark contrast rim + vivid neon primary ring
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.42)";
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.arc(drawX, haloCy, rHalo, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = hexToRgba(primary, activeBoost ? 0.92 : 0.76);
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.arc(drawX, haloCy, rHalo, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Inner rotating dashed accent ring
+        ctx.save();
+        ctx.strokeStyle = hexToRgba(accent, activeBoost ? 0.88 : 0.68);
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([7, 5]);
+        ctx.lineDashOffset = reducedMotion ? 0 : -rt.time * 18;
+        ctx.beginPath();
+        ctx.arc(drawX, haloCy, rHalo * 0.82, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (isAuraOrbit) {
+        // Rimless soft radial wash behind character ONLY when the character has no intrinsic ambient aura
+        if (!cap.intrinsicAura) {
+          const rAura = effectiveR * 0.66 * (reducedMotion ? 1 : 0.96 + 0.04 * Math.sin(rt.time * 2.4));
+          const auraGrad = ctx.createRadialGradient(drawX, drawY, 4, drawX, drawY, rAura);
+          auraGrad.addColorStop(0, hexToRgba(primary, activeBoost ? 0.30 : 0.20));
+          auraGrad.addColorStop(0.55, hexToRgba(accent, activeBoost ? 0.12 : 0.07));
+          auraGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(drawX, drawY, rAura, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Back half (180°..360°, i.e., PI..2*PI) of tilted 3D Saturn orbital ribbon + back stars
+        drawTiltedOrbitHalf(ctx, drawX, orbitCy, orbitRx, orbitRy, tiltRad, Math.PI, Math.PI * 2, primary, accent, activeBoost ? 0.74 : 0.56, false);
+        drawOrbitStarsHalf(ctx, drawX, orbitCy, orbitRx, orbitRy, tiltRad, starAngles, primary, accent, false, scale);
+      }
+
+      // =====================================================================
+      // L3: REAL 60fps CODE PET / HYBRID SPRITE / CODEX ATLAS (Offscreen + Dual-Backdrop Contrast)
+      // =====================================================================
+      petCtx.clearRect(0, 0, W, H);
+      const codexState = FSM_TO_CODEX[fsmState] || "idle";
+
+      if (classId === "custom" && String(cfg.customAtlasPath || "").trim()) {
+        const atlasInfo = ensureCodexAtlas(cfg, drawX, drawY);
+        const lookDx = rt.smoothCursorX - drawX;
+        const lookDy = rt.smoothCursorY - drawY;
+        if (rt.atlasPetDef && rt.atlasPetState) {
+          const env = {
+            dt,
+            time: rt.time,
+            mode: isWorking ? "gen" : isFailed ? "del" : isCelebrating ? "done" : "idle",
+            casting: isWorking,
+            activityPhase: isFailed ? "error" : isWaiting ? "waiting" : isReview ? "reading" : "",
+            anchor: { x: drawX, y: drawY, lookX: rt.smoothCursorX, lookY: rt.smoothCursorY },
+            target: { x: rt.smoothCursorX, y: rt.smoothCursorY },
+            viewport: { el: null, width: W, height: H },
+            isLight: false,
+            reducedMotion,
+            alpha: 1,
+            desktopMode: true,
+            desktopScale: scale,
+            desktopState: codexState,
+            codexState,
+            drawShadow: !wantStageShadow,
+            desktopVx: snap.patrolVx || 0,
+            desktopVy: 0,
+          };
+          callPetStep(rt.atlasPetDef, rt.atlasPetState, env, petFxHelper);
+          callPetRender(rt.atlasPetDef, petCtx, rt.atlasPetState, env);
+        } else if (atlasInfo) {
+          drawCodexAtlasFallback(petCtx, drawX, drawY, scale, codexState, atlasInfo.cols, atlasInfo.rows, lookDx, lookDy, dt);
+        }
+      } else {
+        const maxScaleX = (W * 0.5 - safeMargin) / Math.max(16, framing.halfW);
+        const renderScale = clamp(framing.baseScale * scale, 0.45, maxScaleX);
+        rt.activeRenderScale = renderScale;
+
+        const vpW = W / renderScale;
+        const vpH = H / renderScale;
+        const virtualVp = { el: null, width: vpW, height: vpH, rowHeight: 28 };
+        const baseAnchorX = drawX / renderScale;
+        const baseAnchorY = (drawY + framing.yOffset * scale) / renderScale;
+        const safeLeftL = (safeMargin + 8) / renderScale;
+        const safeRightL = (W - safeMargin - 8) / renderScale;
+        const safeTopL = (safeMargin + 10) / renderScale;
+        const safeBottomL = (H - safeMargin - 8) / renderScale;
+
+        const pet = ensurePetInstance(engineId, engineVariant, { x: baseAnchorX, y: baseAnchorY }, virtualVp);
+
+        if (pet && rt.petState) {
+          if (!petHandlesVariantNatively(pet, engineId, engineVariant)) {
+            // Blackcat fallback when roster gemini-neon omits blackcat variant branch
+            petCtx.save();
+            if (isWaving) {
+              petCtx.translate(drawX, drawY);
+              petCtx.rotate(Math.sin(rt.wavePhase * 1.3) * 0.13);
+              petCtx.translate(-drawX, -drawY);
+            } else if (isCelebrating) {
+              const sq = 1 + Math.sin(rt.jumpPhase * Math.PI * 2) * 0.08;
+              petCtx.translate(drawX, drawY);
+              petCtx.scale(1 / sq, sq);
+              petCtx.translate(-drawX, -drawY);
+            }
+            drawBlackcatFallback(petCtx, drawX, drawY, renderScale, rt.time, isWorking, primary, accent);
+            petCtx.restore();
+          } else {
+            // Compute pet-specific live choreography anchor & target (strictly inside stage bounds!)
+            let ax = baseAnchorX;
+            let ay = baseAnchorY;
+            let lookX = rt.smoothCursorX / renderScale;
+            let lookY = rt.smoothCursorY / renderScale;
+            let tx = lookX;
+            let ty = lookY;
+            let casting = isWorking;
+            let mode = isFailed ? "del" : isWorking ? "gen" : isCelebrating ? "done" : (isReview || isWaiting ? "seek" : "idle");
+            let activityPhase = isFailed ? "error" : isWaiting ? "waiting" : isReview ? "reading" : isWorking ? "running" : "";
+            const activityLevel = isWorking ? 1.0 : isCelebrating ? 0.9 : isPatrol ? 0.7 : isWaving ? 0.8 : 0.25;
+
+            if (engineId === "spider") {
+              if (isPatrol && !reducedMotion) {
+                const dir = fsmState === "PATROL_LEFT" ? -1 : 1;
+                const treadmillSpeed = engineVariant === "centipede" ? 56 : engineVariant === "limbo" ? 46 : 62;
+                applySpiderTreadmill(rt.petState, engineVariant, -dir * treadmillSpeed * dt);
+                ay += Math.sin(rt.time * 5.2) * (engineVariant === "centipede" ? 6.5 : 2.6);
+                lookX = ax + dir * 110;
+                lookY = ay + Math.sin(rt.time * 2.4) * 14;
+              } else if (engineVariant === "centipede" && !reducedMotion) {
+                const spdMul = isWorking ? 1.65 : isCelebrating ? 1.9 : 1.05;
+                ax += Math.cos(rt.time * 1.15 * spdMul) * 24;
+                ay += Math.sin(rt.time * 2.30 * spdMul) * 12;
+              } else if (!reducedMotion) {
+                const spdMul = isWorking ? 1.75 : isCelebrating ? 2.1 : 0.92;
+                const ampX = isWorking ? 16 : isCelebrating ? 20 : 12;
+                const ampY = isWorking ? 8 : isCelebrating ? 10 : 5.5;
+                ax += Math.sin(rt.time * 0.95 * spdMul) * ampX;
+                ay += Math.sin(rt.time * 1.90 * spdMul) * ampY;
+              }
+
+              const ang = rt.petState.angle || 0;
+              tx = clamp(ax + Math.cos(ang) * 44, safeLeftL + 10, safeRightL - 10);
+              ty = clamp(ay + Math.sin(ang) * 28, safeTopL + 16, safeBottomL - 10);
+              if (isCelebrating) {
+                rt.petState.corePulse = Math.max(rt.petState.corePulse || 0, 0.85);
+                if ((rt.petState.radarWave || 0) <= 0.05) rt.petState.radarWave = 1;
+              }
+            } else if (engineId === "whale") {
+              if (!reducedMotion) {
+                ax += Math.sin(rt.time * 0.95) * (isPatrol ? 6 : 9);
+                ay += Math.sin(rt.time * 1.9) * 4.5;
+              }
+              const desiredFace = isPatrol ? (fsmState === "PATROL_LEFT" ? -1 : 1) : (rt.smoothCursorX >= drawX ? 1 : -1);
+              rt.petState.facing = desiredFace;
+              // Periodic gentle idle spout (1.7s every 9.5s) + continuous spout during WORKING/CELEBRATING/WAVING
+              const periodicIdleSpout = !reducedMotion && fsmState === "IDLE" && (rt.time % 9.5) < 1.7;
+              casting = isWorking || isCelebrating || isWaving || periodicIdleSpout;
+              const blowX = rt.petState.pos.x + rt.petState.facing * 32;
+              const spoutTop = Math.max(safeTopL + 18, rt.petState.pos.y - 54);
+              tx = clamp(blowX + rt.petState.facing * 4, safeLeftL + 16, safeRightL - 16);
+              ty = spoutTop;
+              lookX = tx;
+              lookY = ty;
+            } else {
+              // sprite-hero (gemini-neon / gemini-classic / warrior), glyph-variants, fantasy-actor, stylized-craft
+              if (isPatrol) {
+                const dir = fsmState === "PATROL_LEFT" ? -1 : 1;
+                lookX = ax + dir * 64;
+                lookY = ay - 4;
+                if (engineId === "cat" && !reducedMotion) {
+                  ax += Math.sin(rt.time * 4.6) * 4;
+                }
+              }
+              const faceDir = lookX >= ax ? 1 : -1;
+              if (casting) {
+                // Keep casting beam target gracefully inside safe stage ring
+                const beamDist = (engineId === "gemini-neon" || engineId === "gemini-classic" || engineId === "warrior") ? 26 : 30;
+                tx = clamp(ax + faceDir * beamDist, safeLeftL + 10, safeRightL - 10);
+                ty = clamp(ay - 4 + Math.sin(rt.time * 3.4) * 7, safeTopL + 18, safeBottomL - 14);
+              } else {
+                tx = clamp(lookX, safeLeftL, safeRightL);
+                ty = clamp(lookY, safeTopL, safeBottomL);
+              }
+              if (isWaving && (engineId === "gemini-neon" || engineId === "gemini-classic")) {
+                mode = "gen"; // shows lively waving/cast expression without stray beam
+                casting = false;
+              }
+            }
+
+            const env = {
+              dt,
+              time: rt.time,
+              mode,
+              casting,
+              activityPhase,
+              activity: activityLevel,
+              codingIntensity: activityLevel,
+              variant: engineVariant,
+              anchor: { x: ax, y: ay, lookX, lookY },
+              pos: { x: ax, y: ay },
+              target: { x: tx, y: ty, rowY: ty, rowLeft: safeLeftL, rowRight: safeRightL, text: "" },
+              viewport: virtualVp,
+              vp: virtualVp,
+              isLight: false,
+              reducedMotion,
+              scale,
+              alpha: 1,
+              desktopMode: true,
+              desktopScale: scale,
+              desktopState: codexState,
+              desktopVx: snap.patrolVx || 0,
+              desktopVy: 0,
+            };
+
+            // Periodic subtle character sparks during WORKING
+            if (isWorking && !reducedMotion && typeof pet.onEvent === "function") {
+              rt.workPulseAcc += dt;
+              if (rt.workPulseAcc >= 0.24) {
+                rt.workPulseAcc = 0;
+                try {
+                  pet.onEvent(rt.petState, "char", {
+                    target: env.target,
+                    ch: "✦",
+                    mode: isFailed ? "del" : "gen",
+                    index: Math.floor(rt.time * 8),
+                  }, petFxHelper);
+                } catch {}
+              }
+            }
+
+            callPetStep(pet, rt.petState, env, petFxHelper);
+
+            // Enforce DPET-INV-01 bounds on internal tethers/hooks/minnows/tokens
+            if (engineId === "spider") {
+              if (Array.isArray(rt.petState.tokens)) rt.petState.tokens.length = 0;
+              if (Array.isArray(rt.petState.fadingBoxes)) rt.petState.fadingBoxes.length = 0;
+              if (Array.isArray(rt.petState.harvestPops)) rt.petState.harvestPops.length = 0;
+              if (rt.petState.silkAnchor) {
+                rt.petState.silkAnchor.x = clamp(rt.petState.silkAnchor.x, safeLeftL + 8, safeRightL - 8);
+                rt.petState.silkAnchor.y = clamp(rt.petState.silkAnchor.y, Math.max(safeTopL + 12, ay - (effectiveR * 0.82) / renderScale), safeBottomL - 12);
+              }
+            } else if (engineId === "odm" && Array.isArray(rt.petState.hooks)) {
+              const hookCeilingY = Math.max(safeTopL + 6, ay - (effectiveR * 0.86) / renderScale);
+              for (const hk of rt.petState.hooks) {
+                hk.x = clamp(hk.x, safeLeftL + 6, safeRightL - 6);
+                hk.y = clamp(hk.y, hookCeilingY, ay - 14);
+              }
+            } else if (engineId === "whale" && Array.isArray(rt.petState.minnows)) {
+              for (const m of rt.petState.minnows) {
+                m.x = clamp(m.x, safeLeftL + 10, safeRightL - 10);
+                m.y = clamp(m.y, safeTopL + 14, safeBottomL - 10);
+              }
+            }
+
+            petCtx.save();
+            // Gentle whole-stage wave tilt / celebration squash for non-walkers
+            if (!framing.groundWalker) {
+              if (isWaving && !reducedMotion) {
+                petCtx.translate(drawX, drawY);
+                petCtx.rotate(Math.sin(rt.wavePhase * 1.3) * 0.12);
+                petCtx.translate(-drawX, -drawY);
+              } else if (isCelebrating && !reducedMotion) {
+                const sq = 1 + Math.sin(rt.jumpPhase * Math.PI * 2) * 0.07;
+                petCtx.translate(drawX, drawY);
+                petCtx.scale(1 / sq, sq);
+                petCtx.translate(-drawX, -drawY);
+              }
+            }
+            petCtx.scale(renderScale, renderScale);
+            callPetRender(pet, petCtx, rt.petState, env);
+            petCtx.restore();
+          }
+        } else {
+          // Graceful placeholder before roster scripts finish initializing
+          drawFourPointStar(petCtx, drawX, drawY, 22 * scale, rt.time * 1.8, primary);
+          drawFourPointStar(petCtx, drawX, drawY, 10 * scale, -rt.time * 2.4, "#FFFFFF");
+        }
+      }
+
+      // Composite L3 offscreen canvas onto main stage with bipolar self-contrast outline (WCAG >= 3:1, zero pixel sampling)
+      // plus 220ms body micro-scale morph (0.86 -> 1.08 -> 1.0) on character/variant switch (works in minimal mode too!)
+      let morphScale = 1.0;
+      if (rt.morphTimer > 0 && !reducedMotion) {
+        const u = clamp(1 - rt.morphTimer / 0.22, 0, 1);
+        morphScale = u < 0.55
+          ? lerp(0.86, 1.08, u / 0.55)
+          : lerp(1.08, 1.0, (u - 0.55) / 0.45);
+      }
+      ctx.save();
+      if (Math.abs(morphScale - 1.0) > 0.002) {
+        ctx.translate(drawX, drawY);
+        ctx.scale(morphScale, morphScale);
+        ctx.translate(-drawX, -drawY);
+      }
+      ctx.filter = "drop-shadow(0 0 1.2px rgba(255,255,255,0.62)) drop-shadow(0 1px 2.2px rgba(2,6,23,0.72))";
+      ctx.drawImage(petCanvas, 0, 0, W, H);
+      ctx.filter = "none";
+      ctx.restore();
+
+      // =====================================================================
+      // L4: FRONT 3D FX — Front Half (0°..180°) of Tilted Saturn Orbit + Front Stars
+      // =====================================================================
+      if (isAuraOrbit) {
+        drawTiltedOrbitHalf(ctx, drawX, orbitCy, orbitRx, orbitRy, tiltRad, 0, Math.PI, primary, accent, activeBoost ? 0.96 : 0.84, true);
+        drawOrbitStarsHalf(ctx, drawX, orbitCy, orbitRx, orbitRy, tiltRad, starAngles, primary, accent, true, scale);
+      }
+
+      // =====================================================================
+      // L5: LOCAL BOUNDED RIPPLES & 4-POINT STAR SPARKLE BURSTS
+      // =====================================================================
+      for (let i = rt.rings.length - 1; i >= 0; i--) {
+        const rg = rt.rings[i];
+        rg.life += dt;
+        if (rg.life >= rg.maxLife) { rt.rings.splice(i, 1); continue; }
+        const p = rg.life / rg.maxLife;
+        const rad = rg.r + (rg.maxR - rg.r) * (1 - Math.pow(1 - p, 3));
+        const a = (1 - p) * 0.86;
+        ctx.save();
+        ctx.strokeStyle = `rgba(15, 23, 42, ${(a * 0.45).toFixed(3)})`;
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rad, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = hexToRgba(rg.color, a);
+        ctx.lineWidth = 1.85;
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rad, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (let i = rt.particles.length - 1; i >= 0; i--) {
+        const pt = rt.particles[i];
+        pt.life += dt;
+        if (pt.life >= pt.maxLife) { rt.particles.splice(i, 1); continue; }
+        const damp = Math.pow(pt.drag, dt * 60);
+        pt.vx *= damp;
+        pt.vy = pt.vy * damp + pt.gravity * dt;
+        pt.x = clamp(pt.x + pt.vx * dt, safeMargin, W - safeMargin);
+        pt.y = clamp(pt.y + pt.vy * dt, safeMargin, H - safeMargin);
+        pt.rot += pt.vrot * dt;
+
+        const p = pt.life / pt.maxLife;
+        const a = clamp(p < 0.15 ? p / 0.15 : 1 - (p - 0.15) / 0.85, 0, 1);
+        const sz = pt.size * (1 - p * 0.28);
+
+        ctx.save();
+        if (pt.kind === "star" || pt.kind === "ember") {
+          drawFourPointStar(ctx, pt.x, pt.y, sz + 1.2, pt.rot, `rgba(15, 23, 42, ${(a * 0.5).toFixed(3)})`);
+          drawFourPointStar(ctx, pt.x, pt.y, sz, pt.rot, hexToRgba(pt.color, a));
+          drawFourPointStar(ctx, pt.x, pt.y, sz * 0.42, pt.rot, `rgba(255, 255, 255, ${(a * 0.92).toFixed(3)})`);
+        } else if (pt.kind === "feather") {
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rot);
+          ctx.globalAlpha = a * 0.92;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, sz, sz * 0.36, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (pt.kind === "glyph" && pt.glyph) {
+          ctx.globalAlpha = a * 0.95;
+          ctx.font = '700 10px Consolas, monospace';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "rgba(15,23,42,0.72)";
+          ctx.fillText(pt.glyph, pt.x + 0.8, pt.y + 0.8);
+          ctx.fillStyle = pt.color;
+          ctx.fillText(pt.glyph, pt.x, pt.y);
+        } else if (pt.kind === "slash") {
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rot);
+          ctx.globalAlpha = a * 0.92;
+          ctx.strokeStyle = pt.color;
+          ctx.lineWidth = 1.9;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(0, 0, sz * 2.1, -0.7, 0.7);
+          ctx.stroke();
+        } else {
+          ctx.globalAlpha = a * 0.92;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.45)";
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, sz + 0.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, sz, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // L6: TOPMOST COMIC SPEECH BUBBLE (Generous Clearance Above Character + Halo)
+      // =====================================================================
+      const hasBubbleText = cfg.thoughtBubble !== false && String(snap.bubbleText || "").trim().length > 0;
+      const targetBubAlpha = hasBubbleText ? clamp(snap.bubbleAlpha > 0 ? snap.bubbleAlpha : 0, 0, 1) : 0;
+      rt.smoothBubbleAlpha = lerp(rt.smoothBubbleAlpha, targetBubAlpha, clamp(dt * 10, 0, 1));
+      if (rt.smoothBubbleAlpha > 0.02 && hasBubbleText) {
+        const clearanceBottomY = Math.min(drawY - 76 * scale, haloTopY - 10);
+        const minTopBelowY = Math.min(drawY + 58 * scale, H - 62);
+        drawComicSpeechBubble(
+          ctx,
+          drawX,
+          clearanceBottomY,
+          minTopBelowY,
+          snap.bubbleText,
+          snap.bubbleBadge || "working",
+          rt.smoothBubbleAlpha,
+          cfg.bubbleTheme || "dark"
+        );
+      }
+
+      ctx.restore();
+      rt.rafId = requestAnimationFrame(renderFrame);
+    }
+
+    // Read-only diagnostic hook for automated smoke checks
+    window.__DESKTOP_PET_STAGE_DEBUG__ = () => {
+      const { classId, variantId, engineId, engineVariant } = resolveCharacterAndVariant(snap.config);
+      return {
+        fsmState: snap.fsmState,
+        character: classId,
+        variant: variantId,
+        engineId,
+        engineVariant,
+        ambientStyle: snap.config.ambientStyle,
+        shadowMode: snap.config.shadowMode || "auto",
+        renderCapabilities: getCharacterCapabilities(classId, variantId),
+        bubbleTheme: snap.config.bubbleTheme,
+        effectiveAlpha: Number(rt.smoothAlpha.toFixed(3)),
+        stageW: rt.W,
+        stageH: rt.H,
+        rafRunning: rt.rafId !== 0,
+        httpPollDisabled: hasNativeIpc,
+        lastBubbleLayout: rt.lastBubbleLayout,
+        rosterLoaded: getRoster() ? getRoster().list().map((p) => p.id) : [],
+      };
+    };
+
+    ensureRaf();
+  })();
+  </script>
+</body>
+</html>

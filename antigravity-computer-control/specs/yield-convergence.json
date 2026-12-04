@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "cua-yield-convergence",
+  "philosophy": "Intermittent human-AI desktop co-piloting via polite yield-pause Dynamic Island and bounded quiet-window auto-retry convergence. Never fights ongoing human input, never loops infinitely, always restores MouseLatch and OS cursor immediately on yield.",
+  "policy": {
+    "yieldMode": "immediate_cancel",
+    "quietWaitMs": 3500,
+    "backoffFactor": 0.3,
+    "maxAutoRetries": 0,
+    "maxTotalYieldWaitMs": 25000,
+    "reActivateTargetOnResume": false,
+    "httpYieldPromptUrl": "http://127.0.0.1:19520/api/yield-prompt",
+    "httpProbeTimeoutMs": 450
+  },
+  "states": [
+    "ACTIVE",
+    "YIELD_WAITING_HUMAN_QUIET",
+    "YIELD_COUNTDOWN",
+    "RESUMING_RETRY",
+    "CONVERGED_COMPLETED",
+    "CONVERGED_USER_CANCELLED",
+    "CONVERGED_EXHAUSTED"
+  ],
+  "absorbingStates": [
+    "CONVERGED_COMPLETED",
+    "CONVERGED_USER_CANCELLED",
+    "CONVERGED_EXHAUSTED"
+  ],
+  "invariants": [
+    "YIELD-INV-01-IMMEDIATE_LATCH_RELEASE_ON_PREEMPT",
+    "YIELD-INV-02-HUMAN_ACTIVITY_DEBOUNCES_COUNTDOWN",
+    "YIELD-INV-03-EXPLICIT_CANCEL_ALWAYS_TERMINATES",
+    "YIELD-INV-04-BOUNDED_RETRIES_AND_WALL_CLOCK_CONVERGENCE",
+    "YIELD-INV-05-KILL_SWITCH_BYPASSES_RETRY_IMMEDIATELY"
+  ]
+}

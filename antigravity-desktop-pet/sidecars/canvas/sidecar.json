@@ -1,0 +1,18 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "桌宠设置画布 (Desktop Pet)",
+  "description": "独立桌面宠物的 Antigravity 侧边栏设置画布：实时切换 5 大美术类别 × 22 角色、阴影/特效风格、巡逻与气泡配置，并支持一键唤醒或隐藏桌宠。",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "桌宠设置画布",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "桌宠设置画布"
+      }
+    ]
+  }
+}

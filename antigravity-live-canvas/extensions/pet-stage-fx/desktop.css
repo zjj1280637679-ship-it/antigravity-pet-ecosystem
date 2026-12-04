@@ -1,0 +1,318 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  color: #e2e8f0;
+}
+
+body.is-preview {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(56, 189, 248, 0.14), transparent 46%),
+    radial-gradient(circle at 78% 82%, rgba(167, 139, 250, 0.14), transparent 48%),
+    linear-gradient(145deg, #0b1020 0%, #111827 100%) !important;
+}
+
+body.is-preview[data-theme="light"] {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(56, 189, 248, 0.18), transparent 46%),
+    radial-gradient(circle at 78% 82%, rgba(129, 140, 248, 0.14), transparent 48%),
+    linear-gradient(145deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+  color: #0f172a;
+}
+
+#stageRoot {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent;
+}
+
+#petCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: default;
+}
+
+#petCanvas.is-hover-pet {
+  cursor: grab;
+}
+
+#petCanvas.is-dragging {
+  cursor: grabbing;
+}
+
+#petCanvas.is-vanished {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Compact Glassmorphic Right-Click Context Menu */
+.dp-menu {
+  position: fixed;
+  z-index: 90;
+  width: 228px;
+  max-height: 236px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: #e2e8f0;
+}
+
+body[data-theme="light"] .dp-menu {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}
+
+.dp-menu.is-open {
+  display: flex;
+}
+
+.dp-menu::-webkit-scrollbar {
+  width: 5px;
+}
+
+.dp-menu::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+}
+
+.dp-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  margin-bottom: 3px;
+}
+
+.dp-menu-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.dp-status-pill {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+
+body[data-theme="light"] .dp-status-pill {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+}
+
+.dp-cat {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0.52;
+  padding: 6px 6px 2px;
+}
+
+.dp-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+  transition: background 120ms ease;
+}
+
+.dp-item:hover {
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.dp-item.is-active {
+  background: rgba(56, 189, 248, 0.16);
+  color: #e0f2fe;
+}
+
+body[data-theme="light"] .dp-item.is-active {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1e3a8a;
+}
+
+.dp-item-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--item-accent, #60a5fa);
+  box-shadow: 0 0 8px var(--item-accent, #60a5fa);
+  flex-shrink: 0;
+}
+
+.dp-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dp-item-check {
+  font-size: 11px;
+  opacity: 0;
+  color: var(--item-accent, #38bdf8);
+}
+
+.dp-item.is-active .dp-item-check {
+  opacity: 1;
+}
+
+.dp-sublist {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 4px 14px;
+  padding-left: 8px;
+  border-left: 1px dashed rgba(148, 163, 184, 0.3);
+}
+
+.dp-subitem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.dp-subitem:hover {
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.dp-subitem.is-active {
+  background: rgba(56, 189, 248, 0.14);
+  font-weight: 600;
+}
+
+.dp-sep {
+  height: 1px;
+  margin: 4px 2px;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.dp-mode-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  padding: 2px 1px 6px;
+  margin-bottom: 3px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.dp-mode-btn {
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(148, 163, 184, 0.08);
+  color: inherit;
+  opacity: 0.75;
+  border-radius: 6px;
+  padding: 4px 1px;
+  font-size: 9.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dp-mode-btn:hover {
+  opacity: 1;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.dp-mode-btn.is-active {
+  opacity: 1;
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(56, 189, 248, 0.18);
+}
+
+body[data-theme="light"] .dp-mode-btn.is-active {
+  color: #1d4ed8;
+  border-color: rgba(37, 99, 235, 0.5);
+  background: rgba(37, 99, 235, 0.12);
+}
+
+/* Preview-only floating state test strip (never visible in Tauri native pet window) */
+.dp-preview-bar {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 50;
+  display: none;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+}
+
+body.is-preview .dp-preview-bar {
+  display: flex;
+}
+
+.dp-preview-btn {
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(30, 41, 59, 0.75);
+  color: #e2e8f0;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.dp-preview-btn:hover {
+  border-color: rgba(56, 189, 248, 0.6);
+}
+
+.dp-preview-btn.is-on {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+}

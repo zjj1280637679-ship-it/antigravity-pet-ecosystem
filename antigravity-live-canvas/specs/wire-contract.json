@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0.0",
+  "plugin": "live-canvas",
+  "bridge": {
+    "host": "127.0.0.1",
+    "authHeader": "X-LC-Token",
+    "authQueryParam": "token",
+    "bridgeFileEnv": "LIVE_CANVAS_BRIDGE_FILE",
+    "pluginDataEnv": "PLUGIN_DATA",
+    "bridgeFilePaths": [
+      "~/.gemini/antigravity/plugin_data/live-canvas/bridge.json",
+      "~/.gemini/antigravity-ide/plugin_data/live-canvas/bridge.json",
+      "<pluginRoot>/.data/bridge.json"
+    ]
+  },
+  "endpoints": {
+    "/status": { "methods": ["GET"] },
+    "/health": { "methods": ["GET"] },
+    "/api/presence": { "methods": ["GET", "POST"], "beaconTokenParam": "token" },
+    "/api/events": { "methods": ["GET"], "transport": "sse", "events": ["presence", "prefs"] },
+    "/api/ext-prefs": { "methods": ["GET", "POST"] },
+    "/api/relay-config": { "methods": ["GET", "POST"] },
+    "/api/turn-state": { "methods": ["GET"] },
+    "/api/scenes": { "methods": ["GET"] },
+    "/api/extensions": { "methods": ["GET"] },
+    "/api/ext-asset": { "methods": ["GET"] },
+    "/api/custom-bundles": { "methods": ["GET"] },
+    "/api/custom-bundle-asset": { "methods": ["GET"] },
+    "/api/media": { "methods": ["GET"] }
+  },
+  "extPrefsSchema": {
+    "filePattern": "ext_prefs_<extId>.json",
+    "maxBytes": 131072,
+    "fields": {
+      "id": "string",
+      "rev": "monotonic_int",
+      "updatedAt": "integer_ms",
+      "prefs": "object"
+    },
+    "updatedAt": "integer_ms",
+    "updatedAtAcceptedReadFormats": ["integer_ms", "iso_8601"],
+    "rev": "monotonic_int"
+  },
+  "taxonomy": {
+    "source": "extensions/pet-stage-fx/registry.js",
+    "classCount": 5,
+    "objectCount": 22,
+    "legacyAliasCount": 14,
+    "classes": [
+      {
+        "id": "sprite-hero",
+        "defaultVariant": "gemini-neon",
+        "objects": ["gemini-neon", "blackcat", "gemini-classic", "warrior"]
+      },
+      {
+        "id": "arthropod",
+        "defaultVariant": "prism",
+        "objects": ["prism", "carbon", "centipede", "walknet", "limbo"]
+      },
+      {
+        "id": "glyph-blueprint",
+        "defaultVariant": "whale",
+        "objects": ["whale", "braille-cat", "blueprint-line"]
+      },
+      {
+        "id": "fantasy-actor",
+        "defaultVariant": "odm",
+        "objects": ["odm", "angel", "cat", "skeleton", "gemini-star"]
+      },
+      {
+        "id": "stylized-craft",
+        "defaultVariant": "ink",
+        "objects": ["ink", "pixel", "poly3d", "hologram", "origami"]
+      }
+    ],
+    "legacyAliases": {
+      "gemini-neon": { "id": "sprite-hero", "variant": "gemini-neon" },
+      "gemini-blackcat": { "id": "sprite-hero", "variant": "blackcat" },
+      "gemini-classic": { "id": "sprite-hero", "variant": "gemini-classic" },
+      "warrior": { "id": "sprite-hero", "variant": "warrior" },
+      "ironclad-warrior": { "id": "sprite-hero", "variant": "warrior" },
+      "spider": { "id": "arthropod", "variant": "prism" },
+      "whale": { "id": "glyph-blueprint", "variant": "whale" },
+      "odm": { "id": "fantasy-actor", "variant": "odm" },
+      "angel": { "id": "fantasy-actor", "variant": "angel" },
+      "prism-spirit": { "id": "fantasy-actor", "variant": "angel" },
+      "cat": { "id": "fantasy-actor", "variant": "cat" },
+      "cyber-cat": { "id": "fantasy-actor", "variant": "cat" },
+      "skeleton": { "id": "fantasy-actor", "variant": "skeleton" },
+      "gemini": { "id": "fantasy-actor", "variant": "gemini-star" }
+    }
+  }
+}

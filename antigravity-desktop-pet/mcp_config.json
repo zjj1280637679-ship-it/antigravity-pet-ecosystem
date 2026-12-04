@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "desktop-pet": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server/mcp-server.mjs"
+      ],
+      "tools": {
+        "desktop_pet": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

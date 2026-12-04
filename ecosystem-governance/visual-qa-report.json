@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-03T19:01:50.720Z",
+  "workspaceRoot": "<WORKSPACE>",
+  "readOnly": true,
+  "metricId": "M-10",
+  "summary": {
+    "overallStatus": "PASS",
+    "passed": 4,
+    "total": 4,
+    "totalViolations": 0
+  },
+  "results": [
+    {
+      "plugin": "desktop-pet",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "sidecarEntrypointOk": true,
+        "darkImportantOverrideOk": true,
+        "breakpointsPx": [
+          760,
+          540,
+          360
+        ],
+        "cdnHits": [],
+        "inlineScriptsParsed": 2,
+        "offlineBannerOk": true,
+        "autoLaunchControlOk": true,
+        "capabilityTokensMatched": [
+          "shadowMode",
+          "shadowModes",
+          "stage_pedestal",
+          "catalog:character_only",
+          "catalog:stage_pedestal"
+        ]
+      }
+    },
+    {
+      "plugin": "stage-fx",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "sidecarEntrypointOk": true,
+        "darkImportantOverrideOk": true,
+        "breakpointsPx": [
+          760,
+          540
+        ],
+        "cdnHits": [],
+        "inlineScriptsParsed": 2,
+        "offlineBannerOk": true,
+        "autoLaunchControlOk": true,
+        "capabilityTokensMatched": [
+          "actorFxPolicy",
+          "character_only",
+          "stage_enhanced"
+        ]
+      }
+    },
+    {
+      "plugin": "pet-director",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "sidecarEntrypointOk": true,
+        "darkImportantOverrideOk": true,
+        "breakpointsPx": [
+          760,
+          540
+        ],
+        "cdnHits": [],
+        "inlineScriptsParsed": 1,
+        "offlineBannerOk": true,
+        "autoLaunchControlOk": true,
+        "capabilityTokensMatched": [
+          "btnLaunchPillars",
+          "/api/launch-pillars"
+        ]
+      }
+    },
+    {
+      "plugin": "live-canvas",
+      "status": "PASS",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "sidecarEntrypointOk": true,
+        "darkThemeTokensOk": true,
+        "cdnHits": [],
+        "appJsParsedOk": true,
+        "htmlExists": true
+      }
+    }
+  ]
+}

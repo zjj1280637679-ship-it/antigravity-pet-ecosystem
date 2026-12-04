@@ -1,0 +1,4 @@
+daemon-rs/target/
+node_modules/
+*.log
+.DS_Store

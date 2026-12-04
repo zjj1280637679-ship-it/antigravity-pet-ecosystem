@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "1.0.0",
+  "initialState": "BOOTING",
+  "states": [
+    "BOOTING",
+    "IDLE_MONITORING",
+    "CANVAS_FOCUS_TUCK",
+    "STAGE_CHASING_RELAY",
+    "RELAY_CELEBRATION",
+    "PRESET_TRANSITION",
+    "MANUAL_OVERRIDE",
+    "DEGRADED_PARTIAL",
+    "SHUTTING_DOWN"
+  ],
+  "surfaceBitmask": {
+    "canvas": 1,
+    "desktop": 2,
+    "stage": 4
+  },
+  "defaultConfig": {
+    "enabled": true,
+    "rosterSyncPolicy": "independent",
+    "aiControlDesktopPolicy": "auto_yield_hide",
+    "canvasOpenDesktopPolicy": "keep_both",
+    "batonReturnCue": "wave",
+    "pollIntervalMs": 600,
+    "celebrationMs": 1200,
+    "httpPort": 19540
+  },
+  "policyEnums": {
+    "rosterSyncPolicy": [
+      "independent",
+      "mirror_all",
+      "desktop_stage_pair",
+      "theme_only"
+    ],
+    "aiControlDesktopPolicy": [
+      "auto_yield_hide",
+      "gentle_dim",
+      "coexist"
+    ],
+    "canvasOpenDesktopPolicy": [
+      "keep_both",
+      "auto_tuck_hide",
+      "gentle_dim"
+    ],
+    "batonReturnCue": [
+      "wave",
+      "jump",
+      "work",
+      "none"
+    ]
+  },
+  "leasePatches": {
+    "auto_yield_hide": {
+      "visible": false
+    },
+    "auto_tuck_hide": {
+      "visible": false
+    },
+    "gentle_dim": {
+      "opacity": 0.35
+    },
+    "coexist": null,
+    "keep_both": null
+  },
+  "invariants": [
+    {
+      "id": "DIR-INV-01",
+      "title": "One-way loopback morphism only",
+      "description": "All cross-plugin coordination flows strictly outward from pet-director to declared public loopback HTTP endpoints."
+    },
+    {
+      "id": "DIR-INV-02",
+      "title": "Zero Pillar 1-3 source coupling",
+      "description": "No source file inside antigravity-live-canvas, antigravity-desktop-pet, or antigravity-stage-fx is read, modified, or imported."
+    },
+    {
+      "id": "DIR-INV-03",
+      "title": "Reversible ephemeral leases (persist: false)",
+      "description": "Every automated lease forces persist: false, never overwrites preLeaseState on re-entry, and restores exact preLeaseState upon release."
+    },
+    {
+      "id": "DIR-INV-04",
+      "title": "Negative-liberty default",
+      "description": "Default rosterSyncPolicy is independent and default canvasOpenDesktopPolicy is keep_both."
+    },
+    {
+      "id": "DIR-INV-05",
+      "title": "Graceful partial degradation across all 8 online subsets (0..7)",
+      "description": "The FSM operates deterministically for every surface-online bitmask from 0 to 7 without throwing or leaving dangling leases."
+    },
+    {
+      "id": "DIR-INV-06",
+      "title": "Bounded baton return celebration with lease restore",
+      "description": "RELAY_CELEBRATION restores the desktop relay lease, emits the configured batonReturnCue when not none, and exits within celebrationMs."
+    },
+    {
+      "id": "DIR-INV-07",
+      "title": "Guaranteed lease release on disable or quit",
+      "description": "Any disable, quit, or SHUTTING_DOWN transition releases every active lease with exact preLeaseState and persist: false."
+    },
+    {
+      "id": "DIR-INV-08",
+      "title": "Canonical 5x22 cast and 14 legacy alias preservation",
+      "description": "All 5 art classes x 22 objects, stage-only minimal-reticle, and all 14 legacy aliases resolve deterministically while preserving explicit variants."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "action-lifecycle-fsm",
+  "initialState": "IDLE",
+  "states": [
+    "IDLE",
+    "POLICY_CHECK",
+    "DENIED",
+    "MANUAL_TAKEOVER",
+    "APPROVAL_WAIT",
+    "PRE_DISPATCH_PREP",
+    "MASK_HANDSHAKE",
+    "FOCUS_GUARD",
+    "EXECUTING",
+    "VERIFYING",
+    "ROLLBACK",
+    "HUMAN_PREEMPT"
+  ],
+  "mutatingStates": ["PRE_DISPATCH_PREP", "MASK_HANDSHAKE", "FOCUS_GUARD", "EXECUTING", "VERIFYING"],
+  "blockedInputStates": ["MANUAL_TAKEOVER", "HUMAN_PREEMPT"],
+  "receiptPolicy": {
+    "targetCheckTtlSec": 120,
+    "maxActiveReceipts": 1,
+    "invalidateOnStates": ["PRE_DISPATCH_PREP", "HUMAN_PREEMPT", "MANUAL_TAKEOVER"],
+    "validVerdicts": ["matched", "mismatched", "unknown"],
+    "validEvidences": ["screenshot", "accessibility", "readback", "pixel_diff", "window_state"]
+  },
+  "epochPolicy": {
+    "requireFreshEpochFor": ["desktop_act"],
+    "invalidateEpochAfterCommit": true,
+    "ttlMs": 15000,
+    "maxCachedSnapshots": 16
+  },
+  "transitions": [
+    { "from": "IDLE",              "event": "SUBMIT_REQUEST",      "to": "POLICY_CHECK",       "id": "T01" },
+    { "from": "POLICY_CHECK",      "event": "DENY",                "to": "DENIED",             "id": "T02" },
+    { "from": "POLICY_CHECK",      "event": "REQUIRE_TAKEOVER",    "to": "MANUAL_TAKEOVER",    "id": "T03" },
+    { "from": "POLICY_CHECK",      "event": "REQUIRE_APPROVAL",    "to": "APPROVAL_WAIT",      "id": "T04" },
+    { "from": "POLICY_CHECK",      "event": "ALLOW",               "to": "PRE_DISPATCH_PREP",  "id": "T05" },
+    { "from": "DENIED",            "event": "RESET_IDLE",          "to": "IDLE",               "id": "T06" },
+    { "from": "APPROVAL_WAIT",     "event": "APPROVE",             "to": "PRE_DISPATCH_PREP",  "id": "T07" },
+    { "from": "APPROVAL_WAIT",     "event": "REJECT_OR_EXPIRE",    "to": "IDLE",               "id": "T08" },
+    { "from": "MANUAL_TAKEOVER",   "event": "TAKEOVER_END",        "to": "IDLE",               "id": "T09" },
+    { "from": "PRE_DISPATCH_PREP", "event": "NEEDS_MASK",          "to": "MASK_HANDSHAKE",     "id": "T10" },
+    { "from": "PRE_DISPATCH_PREP", "event": "SKIP_MASK",           "to": "FOCUS_GUARD",        "id": "T11" },
+    { "from": "MASK_HANDSHAKE",    "event": "MASK_ACK",            "to": "FOCUS_GUARD",        "id": "T12" },
+    { "from": "MASK_HANDSHAKE",    "event": "MASK_TIMEOUT",        "to": "ROLLBACK",           "id": "T13" },
+    { "from": "FOCUS_GUARD",       "event": "FOCUS_OK",            "to": "EXECUTING",          "id": "T14" },
+    { "from": "FOCUS_GUARD",       "event": "FOCUS_MISMATCH",      "to": "ROLLBACK",           "id": "T15" },
+    { "from": "EXECUTING",         "event": "TX_COMMITTED",        "to": "VERIFYING",          "id": "T16" },
+    { "from": "EXECUTING",         "event": "TX_ERROR",            "to": "ROLLBACK",           "id": "T17" },
+    { "from": "VERIFYING",         "event": "RECEIPT_ATTACHED",    "to": "IDLE",               "id": "T18" },
+    { "from": "ROLLBACK",          "event": "ROLLBACK_DONE",       "to": "IDLE",               "id": "T19" },
+    { "from": "*",                 "event": "HUMAN_PREEMPT",       "to": "HUMAN_PREEMPT",      "id": "T20" },
+    { "from": "*",                 "event": "KILL_SWITCH",         "to": "HUMAN_PREEMPT",      "id": "T21" },
+    { "from": "HUMAN_PREEMPT",     "event": "RESUME",              "to": "IDLE",               "id": "T22" }
+  ],
+  "invariants": [
+    "INV-01-NO_STUCK_OS_INPUTS",
+    "INV-02-HUMAN_PREEMPT_DOMINANCE",
+    "INV-03-HARD_DENY_UNREACHABLE_EXEC",
+    "INV-04-TAKEOVER_BLOCKS_EXEC",
+    "INV-05-STALE_EPOCH_REJECTED",
+    "INV-06-FOCUS_GUARD_ENFORCED",
+    "INV-07-COMMIT_AFTER_SENDINPUT",
+    "INV-08-NO_UNMASKED_GDI_CAPTURE",
+    "INV-09-SINGLE_RECEIPT_LOCKFREE_DISPATCH",
+    "INV-10-SAFE_MOTION_ENVELOPE",
+    "INV-11-NOISE_BOUNDED_ZERO_ENDPOINT_MISS",
+    "INV-12-TIMELINE_ATOMIC_BALANCED_CLEANUP"
+  ]
+}

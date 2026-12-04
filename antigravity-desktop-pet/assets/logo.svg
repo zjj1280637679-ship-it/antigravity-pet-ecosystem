@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="dpBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="dpStar" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#dpBg)"/>
+  <ellipse cx="64" cy="96" rx="34" ry="8" fill="#38bdf8" opacity="0.22"/>
+  <circle cx="64" cy="60" r="36" fill="none" stroke="url(#dpStar)" stroke-width="3" stroke-dasharray="9 6" opacity="0.72"/>
+  <path d="M64 26 L73 51 L98 60 L73 69 L64 94 L55 69 L30 60 L55 51 Z" fill="url(#dpStar)"/>
+  <circle cx="57" cy="58" r="3.4" fill="#0f172a"/>
+  <circle cx="71" cy="58" r="3.4" fill="#0f172a"/>
+  <circle cx="56" cy="56.8" r="1.2" fill="#ffffff"/>
+  <circle cx="70" cy="56.8" r="1.2" fill="#ffffff"/>
+</svg>

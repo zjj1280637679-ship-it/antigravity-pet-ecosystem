@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "input-latch-fsm",
+  "philosophy": "One press. Multiple observations. Explicit release. (MouseLatch + Ref-Counted Modifier Ledger)",
+  "mouseButtons": ["left", "right", "middle", "x1", "x2"],
+  "holdableModifiers": ["ctrl", "shift", "alt"],
+  "forbiddenModifiers": ["win", "lwin", "rwin", "meta", "super", "windows", "os", "cmd", "command"],
+  "maxModifierRefCount": 8,
+  "holdLeaseMs": 90000,
+  "maxSequenceSteps": 32,
+  "maxTextLength": 8192,
+  "textBatchMaxEvents": 128,
+  "chordGrammar": {
+    "requirePrimaryNonModifierKey": true,
+    "allowDuplicateModifiers": false,
+    "separator": "+",
+    "validPrimaryKeys": [
+      "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
+      "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
+      "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+      "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11", "f12",
+      "f13", "f14", "f15", "f16", "f17", "f18", "f19", "f20", "f21", "f22", "f23", "f24",
+      "enter", "return", "tab", "space", "backspace", "escape", "esc",
+      "delete", "del", "insert", "ins", "home", "end", "pageup", "pgup", "pagedown", "pgdn",
+      "left", "up", "right", "down",
+      "plus", "minus", "-", "equal", "=", "comma", ",", "period", ".", "slash", "/",
+      ";", "[", "]", "\\", "printscreen", "pause", "menu", "capslock", "numlock", "scrolllock",
+      "numpad0", "numpad1", "numpad2", "numpad3", "numpad4", "numpad5", "numpad6", "numpad7", "numpad8", "numpad9",
+      "kp_0", "kp_1", "kp_2", "kp_3", "kp_4", "kp_5", "kp_6", "kp_7", "kp_8", "kp_9"
+    ],
+    "modifierAliases": {
+      "ctrl": "ctrl",
+      "control": "ctrl",
+      "control_l": "ctrl",
+      "control_r": "ctrl",
+      "shift": "shift",
+      "shift_l": "shift",
+      "shift_r": "shift",
+      "alt": "alt",
+      "alt_l": "alt",
+      "alt_r": "alt"
+    }
+  },
+  "transactionContract": {
+    "commitAfterSendInput": true,
+    "reverseReleaseOnPartialFailure": true,
+    "retainOwnershipUntilOsConfirmsLift": true,
+    "emergencyReleaseTriggers": [
+      "HUMAN_PREEMPT",
+      "KILL_SWITCH",
+      "LEASE_EXPIRED",
+      "OWNER_DEAD",
+      "SHUTDOWN",
+      "MANUAL_TAKEOVER"
+    ]
+  }
+}

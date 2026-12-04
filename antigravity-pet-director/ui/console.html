@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pet Director · 三端编排导演台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%23090b12'/%3E%3Cpath d='M8 11l8-4 8 4v10l-8 4-8-4V11z' fill='none' stroke='url(%23g)' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%2322d3ee'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-canvas: #090b12;
+      --bg-elevated: rgba(15, 19, 32, 0.76);
+      --bg-card: rgba(18, 23, 39, 0.72);
+      --bg-card-hover: rgba(25, 32, 54, 0.86);
+      --bg-inset: rgba(8, 10, 18, 0.68);
+      --border-hairline: rgba(148, 163, 224, 0.14);
+      --border-strong: rgba(148, 163, 224, 0.28);
+      --text-primary: #eef2ff;
+      --text-secondary: #9aa7c7;
+      --text-muted: #647194;
+      --accent-indigo: #7c83ff;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-violet: #a78bfa;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --shadow-glow-indigo: 0 0 24px rgba(124, 131, 255, 0.22);
+      --font-sans: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(900px 520px at 12% -10%, rgba(99, 102, 241, 0.18), transparent 62%),
+        radial-gradient(760px 460px at 90% -8%, rgba(34, 211, 238, 0.13), transparent 58%),
+        radial-gradient(720px 520px at 50% 108%, rgba(167, 139, 250, 0.09), transparent 60%);
+      background-attachment: fixed;
+    }
+
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 22px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Glass surfaces */
+    .glass {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Error / Daemon Unreachable Banner */
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #fecdd3;
+      font-size: 13px;
+    }
+    .banner.visible {
+      display: flex;
+    }
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Section 1: Top Header */
+    .topbar {
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 240px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(124, 131, 255, 0.24), rgba(34, 211, 238, 0.18));
+      border: 1px solid rgba(124, 131, 255, 0.42);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-glow-indigo);
+      flex-shrink: 0;
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      background: linear-gradient(95deg, #f8fafc 0%, #c7d2fe 65%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .version-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(124, 131, 255, 0.14);
+      border: 1px solid rgba(124, 131, 255, 0.3);
+      color: #c7d2fe;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Master toggle switch */
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 160ms var(--ease);
+    }
+    .toggle-wrap:hover {
+      border-color: var(--border-strong);
+    }
+    .toggle-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: var(--radius-pill);
+      background: rgba(100, 113, 148, 0.38);
+      transition: background 180ms var(--ease);
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      transition: transform 180ms var(--ease), background 180ms var(--ease);
+    }
+    .toggle-wrap input {
+      display: none;
+    }
+    .toggle-wrap input:checked + .switch {
+      background: linear-gradient(90deg, #6366f1, #22d3ee);
+    }
+    .toggle-wrap input:checked + .switch::after {
+      transform: translateX(16px);
+      background: #ffffff;
+    }
+
+    /* FSM Pill */
+    .fsm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .led.online, .led.idle {
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+    }
+    .led.relay, .led.active {
+      background: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.9);
+      animation: pulseLed 1.1s ease-in-out infinite;
+    }
+    .led.celebrate {
+      background: var(--accent-amber);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.9);
+      animation: pulseLed 0.8s ease-in-out infinite;
+    }
+    .led.warn {
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.65);
+    }
+    .led.offline, .led.error {
+      background: var(--accent-rose);
+      box-shadow: 0 0 8px rgba(251, 113, 133, 0.6);
+    }
+    .led.muted {
+      background: var(--text-muted);
+    }
+    @keyframes pulseLed {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: 0.68; }
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: rgba(30, 37, 62, 0.72);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 140ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease), box-shadow 160ms var(--ease), opacity 160ms var(--ease);
+    }
+    .btn:hover:not(:disabled) {
+      background: rgba(42, 52, 86, 0.88);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #5b63f6 0%, #0891b2 100%);
+      border-color: rgba(124, 131, 255, 0.55);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(91, 99, 246, 0.32);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #6d74ff 0%, #06b6d4 100%);
+      border-color: rgba(165, 180, 252, 0.72);
+      box-shadow: 0 8px 26px rgba(34, 211, 238, 0.34);
+    }
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.12);
+      border-color: rgba(251, 113, 133, 0.36);
+      color: #fda4af;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(251, 113, 133, 0.22);
+      border-color: rgba(251, 113, 133, 0.58);
+      color: #ffe4e6;
+    }
+    .btn-sm {
+      font-size: 12px;
+      padding: 6px 11px;
+    }
+
+    /* Rehearsal live progress bar */
+    .rehearsal-bar {
+      display: none;
+      margin-top: -8px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.16), rgba(34, 211, 238, 0.14));
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rehearsal-bar.active {
+      display: flex;
+    }
+    .rehearsal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .rehearsal-phase {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #cffafe;
+    }
+    .rehearsal-countdown {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+    .progress-track {
+      height: 5px;
+      width: 100%;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.72);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #6366f1, #22d3ee, #34d399);
+      transition: width 80ms linear;
+    }
+
+    /* 3-Pillar Telemetry Row */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .pillar-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .pillar-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: var(--pillar-accent, linear-gradient(90deg, #6366f1, #22d3ee));
+      opacity: 0.75;
+    }
+    .pillar-card.leased {
+      border-color: rgba(251, 191, 36, 0.45);
+      box-shadow: var(--shadow-card), 0 0 24px rgba(251, 191, 36, 0.12);
+    }
+    .pillar-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pillar-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pillar-port {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(100, 113, 148, 0.18);
+      border: 1px solid rgba(100, 113, 148, 0.3);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .status-badge.online {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.36);
+      color: #6ee7b7;
+    }
+    .pillar-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .metric-box {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid rgba(148, 163, 224, 0.1);
+    }
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .opacity-bar {
+      margin-top: 5px;
+      height: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(148, 163, 224, 0.16);
+      overflow: hidden;
+    }
+    .opacity-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #22d3ee);
+      transition: width 220ms var(--ease);
+    }
+    .pillar-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+    .lease-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(100, 113, 148, 0.14);
+      border: 1px solid rgba(148, 163, 224, 0.14);
+      color: var(--text-muted);
+    }
+    .lease-pill.active {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.48);
+      color: #fde68a;
+    }
+    .quick-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #93c5fd;
+      text-decoration: none;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      background: rgba(59, 130, 246, 0.08);
+      transition: background 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .quick-link:hover {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(147, 197, 253, 0.48);
+    }
+
+    /* Section Header */
+    .section-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .section-title-group h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title-group p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .count-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(148, 163, 224, 0.14);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Section 2: Presets Grid */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .preset-card {
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(12, 16, 29, 0.78);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 160ms var(--ease), border-color 160ms var(--ease), background 160ms var(--ease);
+    }
+    .preset-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: var(--preset-accent, #7c83ff);
+      opacity: 0.85;
+    }
+    .preset-card:hover {
+      transform: translateY(-2px);
+      background: rgba(19, 25, 44, 0.9);
+      border-color: var(--border-strong);
+    }
+    .preset-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .preset-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .preset-id {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .preset-tagline {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .preset-cast-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cast-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(148, 163, 224, 0.1);
+      border: 1px solid rgba(148, 163, 224, 0.14);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .cast-chip b {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Section 3: Casting Matrix */
+    .scope-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 150ms var(--ease);
+    }
+    .pill-btn:hover:not(:disabled) {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: rgba(30, 38, 64, 0.75);
+    }
+    .pill-btn.active {
+      background: rgba(124, 131, 255, 0.22);
+      border-color: rgba(124, 131, 255, 0.65);
+      color: #eef2ff;
+      box-shadow: 0 0 16px rgba(124, 131, 255, 0.22);
+    }
+    .pill-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    .class-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .class-tab {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: rgba(12, 16, 29, 0.72);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 150ms var(--ease);
+    }
+    .class-tab:hover:not(:disabled) {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: rgba(24, 31, 54, 0.86);
+    }
+    .class-tab.active {
+      background: linear-gradient(135deg, rgba(124, 131, 255, 0.26), rgba(34, 211, 238, 0.16));
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #ffffff;
+    }
+    .class-tab:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(148, 163, 224, 0.14);
+      color: var(--text-secondary);
+    }
+    .class-tab.active .tab-badge {
+      background: rgba(34, 211, 238, 0.22);
+      color: #a5f3fc;
+    }
+
+    .objects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+      gap: 11px;
+    }
+    .object-tile {
+      appearance: none;
+      text-align: left;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(12, 16, 29, 0.76);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 140ms var(--ease), border-color 150ms var(--ease), background 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+    .object-tile:hover {
+      transform: translateY(-2px);
+      background: rgba(22, 29, 52, 0.92);
+      border-color: rgba(124, 131, 255, 0.45);
+    }
+    .object-tile.current {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(34, 211, 238, 0.14));
+      border-color: rgba(34, 211, 238, 0.65);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.16);
+    }
+    .object-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .object-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .object-variant {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .object-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .object-live-tags {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      min-height: 18px;
+    }
+    .surface-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+    }
+
+    /* Section 4: Policies + Decision Trace */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 18px;
+    }
+
+    .policy-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .policy-group {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      border: 1px solid rgba(148, 163, 224, 0.11);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .policy-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .policy-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .policy-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .policy-chip {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: rgba(18, 23, 39, 0.8);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 140ms var(--ease);
+    }
+    .policy-chip:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    .policy-chip.active {
+      background: rgba(124, 131, 255, 0.24);
+      border-color: rgba(124, 131, 255, 0.72);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(124, 131, 255, 0.22);
+    }
+
+    /* Decision Trace Feed */
+    .trace-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 360px;
+    }
+    .trace-feed {
+      flex: 1;
+      max-height: 410px;
+      overflow-y: auto;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      border: 1px solid rgba(148, 163, 224, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .trace-feed::-webkit-scrollbar {
+      width: 6px;
+    }
+    .trace-feed::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 224, 0.22);
+      border-radius: 999px;
+    }
+    .trace-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(18, 24, 42, 0.76);
+      border: 1px solid rgba(148, 163, 224, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .trace-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .trace-transition {
+      color: #a5f3fc;
+      font-weight: 700;
+    }
+    .trace-time {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+    .trace-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+    .trace-event {
+      color: #c7d2fe;
+    }
+    .trace-lease {
+      color: #fde68a;
+    }
+    .trace-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+      padding: 36px 16px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    /* Toast stack */
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 20, 36, 0.94);
+      border: 1px solid rgba(124, 131, 255, 0.42);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+      animation: toastIn 180ms var(--ease);
+    }
+    .toast.ok {
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .toast.err {
+      border-color: rgba(251, 113, 133, 0.55);
+      color: #fecdd3;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .pillars-grid, .presets-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 680px) {
+      .shell {
+        padding: 14px 12px 32px;
+      }
+      .pillars-grid, .presets-grid, .daily-modes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Phase 5: Daily Mode Cards, Chinese Narrative Banner & Collapsible Dev Diagnostics */
+    .story-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+    }
+    .story-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+    .story-state-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      color: #e0e7ff;
+      white-space: nowrap;
+    }
+    .story-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .daily-modes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .mode-card {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(148, 163, 224, 0.18);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mode-card:hover {
+      border-color: rgba(129, 140, 248, 0.45);
+      background: rgba(30, 41, 59, 0.55);
+      transform: translateY(-1px);
+    }
+    .mode-card.is-active {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(99, 102, 241, 0.14));
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25);
+    }
+    .mode-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .mode-card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .dev-diag-drawer {
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+    }
+    .dev-diag-drawer > summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .dev-diag-drawer > summary::-webkit-details-marker {
+      display: none;
+    }
+    .dev-diag-body {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .dev-diag-kv {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text-muted);
+    }
+    .dev-diag-chip {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 224, 0.16);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Offline / Error Banner -->
+    <div id="errorBanner" class="banner" role="alert">
+      <div class="banner-left">
+        <span class="led error"></span>
+        <span id="errorBannerText">无法连接到 Pet Director 守护进程，正在自动重试…</span>
+      </div>
+      <button type="button" class="btn btn-sm" id="btnRetryPoll">立即重连</button>
+    </div>
+
+    <!-- Section 1: Top Header & Live 3-Pillar Telemetry Row -->
+    <header class="glass topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L20.5 7.25V16.75L12 21.5L3.5 16.75V7.25L12 2.5Z" stroke="#a5b4fc" stroke-width="1.8"/>
+            <path d="M12 2.5V12M12 12L20.5 7.25M12 12L3.5 7.25" stroke="#22d3ee" stroke-width="1.5" stroke-opacity="0.85"/>
+            <circle cx="12" cy="12" r="2.6" fill="#22d3ee"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>Pet Director · 三端编排导演台</h1>
+            <span id="versionChip" class="version-chip">v1.0.0</span>
+          </div>
+          <div class="brand-sub">独立第四支柱 · 负自由单向态射编排 · 零侵入临时租约</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <label class="toggle-wrap" title="总开关：启用或暂停导演编排（关闭时自动释放全部租约）">
+          <span class="toggle-label">导演编排</span>
+          <input type="checkbox" id="chkEnabled" checked />
+          <span class="switch"></span>
+        </label>
+
+        <div class="fsm-pill" title="当前导演运行状态">
+          <span id="fsmLed" class="led idle"></span>
+          <span id="fsmStateText">空闲守望</span>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btnRehearse">
+          <span>🎬</span>
+          <span id="btnRehearseLabel">4.5s 跨端接力排练</span>
+        </button>
+
+        <button type="button" class="btn" id="btnLaunchPillars" style="display: none;" title="拉起当前离线的桌宠或电脑化身独立进程">
+          <span>🚀</span>
+          <span id="btnLaunchPillarsLabel">一键拉起离线支柱</span>
+        </button>
+
+        <button type="button" class="btn btn-danger" id="btnReleaseLeases">
+          <span>🔓</span>
+          <span>紧急释放全部租约</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Chinese Narrative Banner + Explicit Persistent Lock Toggle -->
+    <section class="glass story-banner" id="storyBanner" aria-label="实时状态叙事">
+      <div class="story-main">
+        <span class="story-state-badge" id="storyStateBadge">空闲守望</span>
+        <span class="story-text" id="storyLineText">正在连接三端守护服务…</span>
+      </div>
+      <label class="sidecar-autolaunch-toggle" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;" title="开启后将持续保持人工接管，不随 5 秒静默自动恢复">
+        <input type="checkbox" id="chkManualLock" />
+        <span>人工持久锁定</span>
+      </label>
+    </section>
+
+    <!-- One-Click Daily Mode Cards -->
+    <section class="glass section-card" aria-label="日常模式一键切换">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2>日常陪伴模式 <span class="count-tag">3 种一键方案</span></h2>
+          <p>按工作场景一键调整桌宠与 AI 化身的让位默契，所有自动让位均不改写你的永久设置</p>
+        </div>
+      </div>
+      <div class="daily-modes-grid" id="dailyModesGrid">
+        <button type="button" class="mode-card" data-daily-mode="focus_coding">
+          <div class="mode-card-head"><span>🎯 专注编码</span><span class="count-tag">打开画布自动收拢</span></div>
+          <div class="mode-card-desc">打开 IDE 画布或 AI 执勤时，桌宠自动轻柔让位，关闭或结束后即刻回归。</div>
+        </button>
+        <button type="button" class="mode-card" data-daily-mode="desktop_companion">
+          <div class="mode-card-head"><span>✨ 桌面陪伴</span><span class="count-tag">推荐默认</span></div>
+          <div class="mode-card-desc">日常画布与桌宠各自独立共存；仅在 AI 电脑化身执勤时桌宠礼貌让位并交棒庆祝。</div>
+        </button>
+        <button type="button" class="mode-card" data-daily-mode="all_together">
+          <div class="mode-card-head"><span>🎉 全员同台</span><span class="count-tag">三端始终共存</span></div>
+          <div class="mode-card-desc">画布宠、桌宠与 AI 化身始终同屏共存，不做任何自动隐藏或变暗。</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Live Rehearsal Phase & Countdown Strip -->
+    <div id="rehearsalBar" class="rehearsal-bar" aria-live="polite">
+      <div class="rehearsal-head">
+        <div class="rehearsal-phase">
+          <span class="led relay"></span>
+          <span id="rehearsalPhaseText">Phase 1/2 · 跨端接力排练进行中（零侵入临时租约 persist:false）</span>
+        </div>
+        <div class="rehearsal-countdown" id="rehearsalCountdown">4.5s</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="rehearsalProgress"></div>
+      </div>
+    </div>
+
+    <!-- 3-Pillar Live Telemetry Cards -->
+    <section class="pillars-grid" aria-label="三端实时遥测">
+      <!-- Pillar 1: Live Canvas -->
+      <article class="glass pillar-card" id="card-canvas" style="--pillar-accent: linear-gradient(90deg, #818cf8, #c084fc);">
+        <div class="pillar-head">
+          <div>
+            <div class="pillar-title">Live Canvas · 画布宠</div>
+            <div class="pillar-port">IDE Bridge / ext-prefs</div>
+          </div>
+          <span class="status-badge" id="badge-canvas"><span class="led muted"></span><span>OFFLINE</span></span>
+        </div>
+        <div class="pillar-metrics">
+          <div class="metric-box">
+            <div class="metric-label">当前角色 / 变体</div>
+            <div class="metric-val" id="cast-canvas">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">可见性 / 透明度</div>
+            <div class="metric-val" id="vis-canvas">—</div>
+            <div class="opacity-bar"><div class="opacity-bar-fill" id="opbar-canvas" style="width: 0%;"></div></div>
+          </div>
+        </div>
+        <div class="pillar-foot">
+          <span class="lease-pill" id="lease-canvas">无临时租约</span>
+          <span class="pillar-port" id="meta-canvas">bridge 离线可写偏好</span>
+        </div>
+      </article>
+
+      <!-- Pillar 2: Desktop Pet -->
+      <article class="glass pillar-card" id="card-desktop" style="--pillar-accent: linear-gradient(90deg, #34d399, #22d3ee);">
+        <div class="pillar-head">
+          <div>
+            <div class="pillar-title">Desktop Pet · 桌宠</div>
+            <div class="pillar-port">127.0.0.1:19530</div>
+          </div>
+          <span class="status-badge" id="badge-desktop"><span class="led muted"></span><span>OFFLINE</span></span>
+        </div>
+        <div class="pillar-metrics">
+          <div class="metric-box">
+            <div class="metric-label">当前角色 / 变体</div>
+            <div class="metric-val" id="cast-desktop">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">可见性 / 透明度</div>
+            <div class="metric-val" id="vis-desktop">—</div>
+            <div class="opacity-bar"><div class="opacity-bar-fill" id="opbar-desktop" style="width: 0%;"></div></div>
+          </div>
+        </div>
+        <div class="pillar-foot">
+          <span class="lease-pill" id="lease-desktop">无临时租约</span>
+          <a class="quick-link" href="http://127.0.0.1:19530/settings" target="_blank" rel="noopener">:19530/settings ↗</a>
+        </div>
+      </article>
+
+      <!-- Pillar 3: Stage FX -->
+      <article class="glass pillar-card" id="card-stage" style="--pillar-accent: linear-gradient(90deg, #22d3ee, #6366f1);">
+        <div class="pillar-head">
+          <div>
+            <div class="pillar-title">Stage FX · 电脑化身</div>
+            <div class="pillar-port">127.0.0.1:19520</div>
+          </div>
+          <span class="status-badge" id="badge-stage"><span class="led muted"></span><span>OFFLINE</span></span>
+        </div>
+        <div class="pillar-metrics">
+          <div class="metric-box">
+            <div class="metric-label">当前角色 / 变体</div>
+            <div class="metric-val" id="cast-stage">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">可见性 / 透明度</div>
+            <div class="metric-val" id="vis-stage">—</div>
+            <div class="opacity-bar"><div class="opacity-bar-fill" id="opbar-stage" style="width: 0%;"></div></div>
+          </div>
+        </div>
+        <div class="pillar-foot">
+          <span class="lease-pill" id="lease-stage">无临时租约</span>
+          <a class="quick-link" href="http://127.0.0.1:19520/settings" target="_blank" rel="noopener">:19520/settings ↗</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- Section 2: 6 One-Click Scene Presets Grid -->
+    <section class="glass section-card" aria-label="一键场景预设">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2>一键场景预设 <span class="count-tag" id="presetCountTag">6 Presets</span></h2>
+          <p>同时编排画布宠、桌宠与电脑化身的三端视觉阵容（显式保存 persist: true）</p>
+        </div>
+      </div>
+      <div class="presets-grid" id="presetsGrid"></div>
+    </section>
+
+    <!-- Section 3: Unified 5 Art Classes x 22 Objects Casting Matrix -->
+    <section class="glass section-card" aria-label="统一 5 大美术类别 x 22 角色选角矩阵">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2>统一 5 大美术类别 × 22 角色选角矩阵 <span class="count-tag" id="objectCountTag">5 Classes · 22 Objects</span></h2>
+          <p>先选择作用范围，再点击任意角色瓦片即时下发至对应支柱</p>
+        </div>
+        <div class="scope-bar" id="scopeBar" role="radiogroup" aria-label="选角作用范围"></div>
+      </div>
+
+      <div class="class-tabs" id="classTabs" role="tablist" aria-label="美术类别"></div>
+      <div class="objects-grid" id="objectsGrid"></div>
+    </section>
+
+    <!-- Section 4: Negative-Liberty Handoff Policies -->
+    <section class="glass section-card" aria-label="每端让位与交接策略">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2>每端让位与交接策略</h2>
+          <p>所有编排均尊重独立默认与可逆原则，修改后即时写入导演配置</p>
+        </div>
+      </div>
+      <div class="policy-list" id="policyList"></div>
+    </section>
+
+    <!-- Collapsible Developer Diagnostics Drawer (default collapsed) -->
+    <details class="glass dev-diag-drawer" id="devDiagDrawer">
+      <summary>
+        <span>🛠️ 开发者诊断（FSM 枚举 · onlineMask · 焦点栈 · 实时决策轨迹）</span>
+        <span class="count-tag" id="traceCountTag">0</span>
+      </summary>
+      <div class="dev-diag-body">
+        <div class="dev-diag-kv" id="devDiagKv">
+          <span class="dev-diag-chip">FSM: —</span>
+          <span class="dev-diag-chip">onlineMask: —</span>
+          <span class="dev-diag-chip">SSE: connecting</span>
+        </div>
+        <div class="trace-feed" id="traceFeed">
+          <div class="trace-empty">等待导演调度事件…</div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================== Fallback Canonical Catalog ======================== */
+      var FALLBACK_CLASSES = [
+        { id: "sprite-hero", label: "精灵主角", accent: "#818cf8" },
+        { id: "arthropod", label: "机械节肢", accent: "#22d3ee" },
+        { id: "glyph-blueprint", label: "符号蓝图", accent: "#38bdf8" },
+        { id: "fantasy-actor", label: "奇幻角色", accent: "#c084fc" },
+        { id: "stylized-craft", label: "风格工艺", accent: "#34d399" },
+        { id: "minimal-reticle", label: "极简准星 (化身专属)", accent: "#94a3b8", stageOnly: true }
+      ];
+
+      var FALLBACK_OBJECTS = [
+        { classId: "sprite-hero", variant: "gemini-neon", label: "霓虹双子" },
+        { classId: "sprite-hero", variant: "blackcat", label: "暗夜黑猫" },
+        { classId: "sprite-hero", variant: "gemini-classic", label: "经典双子" },
+        { classId: "sprite-hero", variant: "warrior", label: "铁甲武士" },
+
+        { classId: "arthropod", variant: "prism", label: "棱镜蛛灵" },
+        { classId: "arthropod", variant: "carbon", label: "碳纤蜘蛛" },
+        { classId: "arthropod", variant: "centipede", label: "赛博蜈蚣" },
+        { classId: "arthropod", variant: "walknet", label: "步行网络" },
+        { classId: "arthropod", variant: "limbo", label: "暗影林波" },
+
+        { classId: "glyph-blueprint", variant: "whale", label: "像素星鲸" },
+        { classId: "glyph-blueprint", variant: "braille-cat", label: "盲文点阵猫" },
+        { classId: "glyph-blueprint", variant: "blueprint-line", label: "建筑蓝图猫" },
+
+        { classId: "fantasy-actor", variant: "odm", label: "立体机动" },
+        { classId: "fantasy-actor", variant: "angel", label: "圣光天使" },
+        { classId: "fantasy-actor", variant: "cat", label: "霓虹灵猫" },
+        { classId: "fantasy-actor", variant: "skeleton", label: "像素骷髅" },
+        { classId: "fantasy-actor", variant: "gemini-star", label: "星芒双子" },
+
+        { classId: "stylized-craft", variant: "ink", label: "水墨玄猫" },
+        { classId: "stylized-craft", variant: "pixel", label: "复古像素" },
+        { classId: "stylized-craft", variant: "poly3d", label: "低模 3D 舱" },
+        { classId: "stylized-craft", variant: "hologram", label: "全息投影" },
+        { classId: "stylized-craft", variant: "origami", label: "折纸机巧" },
+
+        { classId: "minimal-reticle", variant: "minimal-reticle", label: "极简准星", stageOnly: true }
+      ];
+
+      var FALLBACK_PRESETS = [
+        {
+          id: "prism-orchestra",
+          name: "棱镜交响",
+          tagline: "全彩棱镜与霓虹双子协同演出",
+          accent: "#22d3ee",
+          canvas: { classId: "sprite-hero", variant: "gemini-neon" },
+          desktop: { classId: "stylized-craft", variant: "poly3d" },
+          stage: { classId: "arthropod", variant: "prism" }
+        },
+        {
+          id: "ironclad-vanguard",
+          name: "铁甲先锋",
+          tagline: "铁甲武士领衔三端高能攻坚",
+          accent: "#f59e0b",
+          canvas: { classId: "sprite-hero", variant: "warrior" },
+          desktop: { classId: "sprite-hero", variant: "warrior" },
+          stage: { classId: "sprite-hero", variant: "warrior" }
+        },
+        {
+          id: "limbo-arthropod",
+          name: "暗影节肢",
+          tagline: "极简剪影林波与碳纤机械蛛",
+          accent: "#818cf8",
+          canvas: { classId: "arthropod", variant: "limbo" },
+          desktop: { classId: "arthropod", variant: "carbon" },
+          stage: { classId: "arthropod", variant: "limbo" }
+        },
+        {
+          id: "blueprint-atelier",
+          name: "蓝图工坊",
+          tagline: "建筑制图与盲文点阵架构美学",
+          accent: "#38bdf8",
+          canvas: { classId: "glyph-blueprint", variant: "blueprint-line" },
+          desktop: { classId: "glyph-blueprint", variant: "braille-cat" },
+          stage: { classId: "glyph-blueprint", variant: "whale" }
+        },
+        {
+          id: "origami-craft",
+          name: "水墨折纸",
+          tagline: "东方玄墨与 12fps 折纸机巧",
+          accent: "#34d399",
+          canvas: { classId: "stylized-craft", variant: "ink" },
+          desktop: { classId: "stylized-craft", variant: "origami" },
+          stage: { classId: "stylized-craft", variant: "ink" }
+        },
+        {
+          id: "stealth-minimal",
+          name: "极简静默",
+          tagline: "低干扰高专注工作流搭配极简准星",
+          accent: "#94a3b8",
+          canvas: { classId: "sprite-hero", variant: "blackcat" },
+          desktop: { classId: "stylized-craft", variant: "hologram" },
+          stage: { classId: "minimal-reticle", variant: "minimal-reticle" }
+        }
+      ];
+
+      var SCOPES = [
+        { id: "all", label: "三端同步 (all)" },
+        { id: "desktop_stage", label: "桌面+化身 (desktop_stage)" },
+        { id: "canvas", label: "仅画布 (canvas)" },
+        { id: "desktop", label: "仅桌宠 (desktop)" },
+        { id: "stage", label: "仅化身 (stage)" }
+      ];
+
+      var POLICY_GROUPS = [
+        {
+          key: "rosterSyncPolicy",
+          title: "三端角色同步策略",
+          options: [
+            { value: "independent", label: "默认独立 (independent)" },
+            { value: "mirror_all", label: "三端镜像 (mirror_all)" },
+            { value: "desktop_stage_pair", label: "桌宠+化身 (desktop_stage_pair)" },
+            { value: "theme_only", label: "仅主题联动 (theme_only)" }
+          ]
+        },
+        {
+          key: "aiControlDesktopPolicy",
+          title: "AI 操控时桌宠礼让策略",
+          options: [
+            { value: "auto_yield_hide", label: "默认接力隐身 (auto_yield_hide)" },
+            { value: "gentle_dim", label: "轻度半透 (gentle_dim)" },
+            { value: "coexist", label: "保持共存 (coexist)" }
+          ]
+        },
+        {
+          key: "canvasOpenDesktopPolicy",
+          title: "画布打开时桌宠策略",
+          options: [
+            { value: "keep_both", label: "默认双端共存 (keep_both)" },
+            { value: "auto_tuck_hide", label: "自动收起隐身 (auto_tuck_hide)" },
+            { value: "gentle_dim", label: "轻度半透 (gentle_dim)" }
+          ]
+        },
+        {
+          key: "batonReturnCue",
+          title: "接力归还欢呼动作",
+          options: [
+            { value: "wave", label: "挥手 (wave)" },
+            { value: "jump", label: "跳跃 (jump)" },
+            { value: "work", label: "开工 (work)" },
+            { value: "none", label: "静默 (none)" }
+          ]
+        }
+      ];
+
+      /* ======================== App State ======================== */
+      var state = {
+        status: null,
+        config: {
+          enabled: true,
+          rosterSyncPolicy: "independent",
+          aiControlDesktopPolicy: "auto_yield_hide",
+          canvasOpenDesktopPolicy: "keep_both",
+          batonReturnCue: "wave"
+        },
+        classes: FALLBACK_CLASSES.slice(),
+        objects: FALLBACK_OBJECTS.slice(),
+        presets: FALLBACK_PRESETS.slice(),
+        selectedScope: "all",
+        selectedClass: "sprite-hero",
+        pollingInFlight: false,
+        pollTimer: null,
+        rehearsing: false,
+        rehearsalStartMs: 0,
+        rehearsalDurationMs: 4500,
+        rehearsalTickTimer: null,
+        applyingPresetId: null,
+        launchingPillars: false
+      };
+
+      /* ======================== DOM Helpers ======================== */
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg, kind) {
+        var stack = $("toastStack");
+        if (!stack) return;
+        var el = document.createElement("div");
+        el.className = "toast " + (kind || "ok");
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3000);
+      }
+
+      function setErrorBanner(visible, message) {
+        var banner = $("errorBanner");
+        var txt = $("errorBannerText");
+        if (!banner || !txt) return;
+        if (visible) {
+          txt.textContent = message || "无法连接到 Pet Director 守护进程，正在自动重试…";
+          banner.classList.add("visible");
+        } else {
+          banner.classList.remove("visible");
+        }
+      }
+
+      /* ======================== Safe HTTP Helpers ======================== */
+      function apiGet(path) {
+        return fetch(path, { method: "GET", cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          });
+      }
+
+      function getDirectorToken() {
+        if (typeof window.__PET_DIRECTOR_TOKEN__ === "string" && window.__PET_DIRECTOR_TOKEN__) {
+          return window.__PET_DIRECTOR_TOKEN__;
+        }
+        try {
+          return new URLSearchParams(window.location.search).get("token") || "";
+        } catch (_e) {
+          return "";
+        }
+      }
+
+      function apiPost(path, body) {
+        var headers = { "Content-Type": "application/json" };
+        var dirTok = getDirectorToken();
+        if (dirTok) {
+          headers["X-DIR-Token"] = dirTok;
+        }
+        return fetch(path, {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify(body || {})
+        }).then(function (res) {
+          return res.text().then(function (text) {
+            var data = null;
+            try {
+              data = text ? JSON.parse(text) : {};
+            } catch (_e) {
+              data = { ok: res.ok, raw: text };
+            }
+            if (!res.ok) {
+              throw new Error((data && data.error) || ("HTTP " + res.status));
+            }
+            return data;
+          });
+        });
+      }
+
+      /* ======================== Data Normalizers ======================== */
+      function scopeIncludesStage(scope) {
+        return scope === "stage" || scope === "desktop_stage" || scope === "all";
+      }
+
+      function getClassAccent(classId) {
+        for (var i = 0; i < state.classes.length; i++) {
+          if (state.classes[i].id === classId && state.classes[i].accent) {
+            return state.classes[i].accent;
+          }
+        }
+        return "#7c83ff";
+      }
+
+      function normalizeCatalog(cat) {
+        if (!cat || typeof cat !== "object") return;
+
+        var accentMap = {};
+        for (var a = 0; a < FALLBACK_CLASSES.length; a++) {
+          accentMap[FALLBACK_CLASSES[a].id] = FALLBACK_CLASSES[a].accent;
+        }
+        var labelMap = {};
+        for (var b = 0; b < FALLBACK_CLASSES.length; b++) {
+          labelMap[FALLBACK_CLASSES[b].id] = FALLBACK_CLASSES[b].label;
+        }
+        var objLabelMap = {};
+        for (var c = 0; c < FALLBACK_OBJECTS.length; c++) {
+          objLabelMap[FALLBACK_OBJECTS[c].classId + "/" + FALLBACK_OBJECTS[c].variant] = FALLBACK_OBJECTS[c].label;
+        }
+
+        var rawClasses = Array.isArray(cat.classes) ? cat.classes : (Array.isArray(cat.artClasses) ? cat.artClasses : []);
+        if (rawClasses.length > 0) {
+          state.classes = rawClasses.map(function (cls) {
+            var id = cls.id || cls.classId || "";
+            return {
+              id: id,
+              label: cls.label || cls.name || labelMap[id] || id,
+              accent: cls.accent || accentMap[id] || "#7c83ff",
+              stageOnly: Boolean(cls.stageOnly || id === "minimal-reticle")
+            };
+          }).filter(function (cls) { return Boolean(cls.id); });
+        }
+
+        var normalizedObjects = [];
+        if (Array.isArray(cat.objects) && cat.objects.length > 0) {
+          normalizedObjects = cat.objects.map(function (obj) {
+            var cid = obj.classId || obj.class || obj.skin || "";
+            var vid = obj.variant || obj.id || "";
+            return {
+              classId: cid,
+              variant: vid,
+              label: obj.label || obj.name || objLabelMap[cid + "/" + vid] || vid,
+              stageOnly: Boolean(obj.stageOnly || cid === "minimal-reticle")
+            };
+          }).filter(function (o) { return Boolean(o.classId && o.variant); });
+        } else if (rawClasses.length > 0) {
+          rawClasses.forEach(function (cls) {
+            var cid = cls.id || cls.classId || "";
+            var vars = cls.variants || cls.objects || [];
+            if (Array.isArray(vars)) {
+              vars.forEach(function (v) {
+                var vid = typeof v === "string" ? v : (v.variant || v.id || "");
+                var vlbl = typeof v === "string" ? (objLabelMap[cid + "/" + vid] || vid) : (v.label || v.name || objLabelMap[cid + "/" + vid] || vid);
+                if (cid && vid) {
+                  normalizedObjects.push({
+                    classId: cid,
+                    variant: vid,
+                    label: vlbl,
+                    stageOnly: Boolean(cls.stageOnly || cid === "minimal-reticle")
+                  });
+                }
+              });
+            }
+          });
+        }
+
+        if (Array.isArray(cat.stageOnlyObjects)) {
+          cat.stageOnlyObjects.forEach(function (obj) {
+            var cid = obj.classId || obj.id || "minimal-reticle";
+            var vid = obj.variant || obj.id || cid;
+            if (!normalizedObjects.some(function (x) { return x.classId === cid && x.variant === vid; })) {
+              normalizedObjects.push({
+                classId: cid,
+                variant: vid,
+                label: obj.label || obj.name || objLabelMap[cid + "/" + vid] || vid,
+                stageOnly: true
+              });
+            }
+          });
+        }
+
+        if (normalizedObjects.length > 0) {
+          var hasMinimal = normalizedObjects.some(function (o) { return o.classId === "minimal-reticle"; });
+          if (!hasMinimal) {
+            normalizedObjects.push({ classId: "minimal-reticle", variant: "minimal-reticle", label: "极简准星", stageOnly: true });
+          }
+          state.objects = normalizedObjects;
+        }
+
+        var hasMinimalClass = state.classes.some(function (cl) { return cl.id === "minimal-reticle"; });
+        if (!hasMinimalClass) {
+          state.classes.push({ id: "minimal-reticle", label: "极简准星 (化身专属)", accent: "#94a3b8", stageOnly: true });
+        }
+
+        if (Array.isArray(cat.presets) && cat.presets.length > 0) {
+          state.presets = cat.presets;
+        }
+      }
+
+      function readSurfaceCast(surfaceObj) {
+        if (!surfaceObj || typeof surfaceObj !== "object") {
+          return { classId: "", variant: "" };
+        }
+        var cid = surfaceObj.classId || surfaceObj.character || surfaceObj.skin || surfaceObj.selectedId ||
+          (surfaceObj.cast && surfaceObj.cast.classId) || (surfaceObj.status && (surfaceObj.status.character || surfaceObj.status.skin || surfaceObj.status.classId)) || "";
+        var vid = surfaceObj.variant || (surfaceObj.cast && surfaceObj.cast.variant) ||
+          (surfaceObj.status && surfaceObj.status.variant) || "";
+        return { classId: String(cid || ""), variant: String(vid || "") };
+      }
+
+      function readSurfaceVisibility(surfaceObj) {
+        if (!surfaceObj || typeof surfaceObj !== "object") {
+          return { visible: null, opacity: null };
+        }
+        var src = surfaceObj.status && typeof surfaceObj.status === "object" ? surfaceObj.status : surfaceObj;
+        var vis = typeof surfaceObj.visible === "boolean" ? surfaceObj.visible
+          : (typeof src.visible === "boolean" ? src.visible
+          : (typeof surfaceObj.open === "boolean" ? surfaceObj.open : null));
+        var op = typeof surfaceObj.opacity === "number" ? surfaceObj.opacity
+          : (typeof src.opacity === "number" ? src.opacity : null);
+        return { visible: vis, opacity: op };
+      }
+
+      function formatTime(ts) {
+        if (!ts) return "--:--:--";
+        var d = typeof ts === "number" ? new Date(ts) : new Date(String(ts));
+        if (isNaN(d.getTime())) return String(ts);
+        var hh = String(d.getHours()).padStart(2, "0");
+        var mm = String(d.getMinutes()).padStart(2, "0");
+        var ss = String(d.getSeconds()).padStart(2, "0");
+        var ms = String(d.getMilliseconds()).padStart(3, "0");
+        return hh + ":" + mm + ":" + ss + "." + ms;
+      }
+
+      /* ======================== Renderers ======================== */
+      function renderTopAndPillars() {
+        var st = state.status;
+        if (st && st.version) {
+          $("versionChip").textContent = "v" + String(st.version).replace(/^v/i, "");
+        }
+
+        var enabled = state.config.enabled !== false;
+        $("chkEnabled").checked = enabled;
+
+        var fsm = (st && st.fsmState) ? String(st.fsmState) : "IDLE_MONITORING";
+        var disp = (st && st.display) || {};
+        var stateLabel = disp.stateLabel || fsm;
+        $("fsmStateText").textContent = stateLabel;
+        if ($("storyStateBadge")) $("storyStateBadge").textContent = stateLabel;
+        if ($("storyLineText")) $("storyLineText").textContent = disp.storyLine || "三端各自独立陪伴中。";
+        if ($("chkManualLock")) $("chkManualLock").checked = Boolean(st && st.manualOverrideLocked);
+
+        var activeMode = "";
+        if (state.config.canvasOpenDesktopPolicy === "auto_tuck_hide" && state.config.aiControlDesktopPolicy === "auto_yield_hide") {
+          activeMode = "focus_coding";
+        } else if (state.config.canvasOpenDesktopPolicy === "keep_both" && state.config.aiControlDesktopPolicy === "auto_yield_hide") {
+          activeMode = "desktop_companion";
+        } else if (state.config.canvasOpenDesktopPolicy === "keep_both" && state.config.aiControlDesktopPolicy === "coexist") {
+          activeMode = "all_together";
+        }
+        var modeCards = document.querySelectorAll("[data-daily-mode]");
+        for (var mi = 0; mi < modeCards.length; mi++) {
+          modeCards[mi].classList.toggle("is-active", modeCards[mi].getAttribute("data-daily-mode") === activeMode);
+        }
+
+        if ($("devDiagKv") && st) {
+          var domCh = (st.focusStack && st.focusStack.dominantChannel) ? st.focusStack.dominantChannel : "none";
+          $("devDiagKv").innerHTML =
+            '<span class="dev-diag-chip">FSM: ' + escapeHtml(fsm) + '</span>' +
+            '<span class="dev-diag-chip">onlineMask: ' + escapeHtml(String(st.onlineMask != null ? st.onlineMask : 0)) + '</span>' +
+            '<span class="dev-diag-chip">focus: ' + escapeHtml(domCh) + '</span>' +
+            '<span class="dev-diag-chip">reconcile: ' + escapeHtml(String(st.reconcileIntervalMs || 5000)) + 'ms</span>' +
+            '<span class="dev-diag-chip">SSE: ' + escapeHtml(state.sseConnected ? "live" : "poll-fallback") + '</span>';
+        }
+
+        var led = $("fsmLed");
+        led.className = "led " + (
+          fsm === "STAGE_CHASING_RELAY" ? "relay" :
+          fsm === "RELAY_CELEBRATION" ? "celebrate" :
+          fsm === "DISABLED" || fsm === "SHUTTING_DOWN" ? "muted" :
+          fsm === "DEGRADED_PARTIAL" ? "warn" :
+          "idle"
+        );
+
+        var surfaces = (st && st.surfaces) || {};
+        var leases = (st && st.leases) || {};
+
+        var launchBtn = $("btnLaunchPillars");
+        if (launchBtn) {
+          var desktopOffline = !(surfaces.desktop && surfaces.desktop.online);
+          var stageOffline = !(surfaces.stage && surfaces.stage.online);
+          var hasOfflinePillar = Boolean(st) && (desktopOffline || stageOffline);
+          launchBtn.style.display = hasOfflinePillar ? "inline-flex" : "none";
+          launchBtn.disabled = state.launchingPillars || !hasOfflinePillar;
+        }
+
+        ["canvas", "desktop", "stage"].forEach(function (key) {
+          var s = surfaces[key] || {};
+          var lease = leases[key] || {};
+          var online = Boolean(s.online);
+          var badge = $("badge-" + key);
+          var card = $("card-" + key);
+          var castEl = $("cast-" + key);
+          var visEl = $("vis-" + key);
+          var opBar = $("opbar-" + key);
+          var leaseEl = $("lease-" + key);
+
+          if (badge) {
+            badge.className = "status-badge" + (online ? " online" : "");
+            badge.innerHTML = '<span class="led ' + (online ? "online" : "muted") + '"></span><span>' + (online ? "ONLINE" : "OFFLINE") + "</span>";
+          }
+
+          var cast = readSurfaceCast(s);
+          if (castEl) {
+            castEl.textContent = cast.classId ? (cast.variant ? (cast.classId + " / " + cast.variant) : cast.classId) : (online ? "已连接" : "—");
+          }
+
+          var vo = readSurfaceVisibility(s);
+          var opPct = vo.opacity != null ? Math.round(Math.max(0, Math.min(1, vo.opacity)) * 100) : (online ? 100 : 0);
+          if (visEl) {
+            if (!online && vo.visible === null) {
+              visEl.textContent = "—";
+            } else {
+              var visLabel = vo.visible === false ? "已隐身" : "可见";
+              visEl.textContent = visLabel + (vo.opacity != null ? (" · " + opPct + "%") : "");
+            }
+          }
+          if (opBar) {
+            opBar.style.width = (vo.visible === false ? 0 : opPct) + "%";
+          }
+
+          var leased = Boolean(lease && lease.active);
+          if (card) {
+            card.classList.toggle("leased", leased);
+          }
+          if (leaseEl) {
+            leaseEl.className = "lease-pill" + (leased ? " active" : "");
+            leaseEl.textContent = leased
+              ? ("⚡ 临时租约中 · " + (lease.reason || "ephemeral"))
+              : "无临时租约";
+          }
+        });
+      }
+
+      function renderPresets() {
+        var grid = $("presetsGrid");
+        if (!grid) return;
+        $("presetCountTag").textContent = state.presets.length + " Presets";
+        grid.innerHTML = state.presets.map(function (p) {
+          var accent = p.accent || "#7c83ff";
+          var cCast = p.canvas ? ((p.canvas.classId || "") + "/" + (p.canvas.variant || "")) : "—";
+          var dCast = p.desktop ? ((p.desktop.classId || "") + "/" + (p.desktop.variant || "")) : "—";
+          var sCast = p.stage ? ((p.stage.classId || "") + "/" + (p.stage.variant || "")) : "—";
+          var busy = state.applyingPresetId === p.id;
+          return (
+            '<div class="preset-card" style="--preset-accent:' + escapeHtml(accent) + ';">' +
+              '<div>' +
+                '<div class="preset-top">' +
+                  '<div>' +
+                    '<div class="preset-name">' + escapeHtml(p.name || p.id) + '</div>' +
+                    '<div class="preset-id">' + escapeHtml(p.id) + '</div>' +
+                  '</div>' +
+                  '<button type="button" class="btn btn-sm" data-apply-preset="' + escapeHtml(p.id) + '"' + (busy ? " disabled" : "") + '>' +
+                    (busy ? "应用中…" : "一键应用") +
+                  '</button>' +
+                '</div>' +
+                '<div class="preset-tagline">' + escapeHtml(p.tagline || p.description || "") + '</div>' +
+              '</div>' +
+              '<div class="preset-cast-row">' +
+                '<span class="cast-chip"><b>画布</b> ' + escapeHtml(cCast) + '</span>' +
+                '<span class="cast-chip"><b>桌宠</b> ' + escapeHtml(dCast) + '</span>' +
+                '<span class="cast-chip"><b>化身</b> ' + escapeHtml(sCast) + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderCastingMatrix() {
+        var scopeBar = $("scopeBar");
+        if (scopeBar) {
+          scopeBar.innerHTML = SCOPES.map(function (sc) {
+            var active = state.selectedScope === sc.id;
+            return '<button type="button" class="pill-btn' + (active ? " active" : "") + '" data-scope="' + escapeHtml(sc.id) + '">' + escapeHtml(sc.label) + "</button>";
+          }).join("");
+        }
+
+        if (!scopeIncludesStage(state.selectedScope) && state.selectedClass === "minimal-reticle") {
+          state.selectedClass = "sprite-hero";
+        }
+
+        var coreObjectsCount = state.objects.filter(function (o) { return o.classId !== "minimal-reticle"; }).length;
+        $("objectCountTag").textContent = "5 Classes · " + coreObjectsCount + " Objects";
+
+        var tabs = $("classTabs");
+        if (tabs) {
+          tabs.innerHTML = state.classes.map(function (cls) {
+            var count = state.objects.filter(function (o) { return o.classId === cls.id; }).length;
+            var disabled = cls.stageOnly && !scopeIncludesStage(state.selectedScope);
+            var active = state.selectedClass === cls.id;
+            return (
+              '<button type="button" class="class-tab' + (active ? " active" : "") + '" data-class="' + escapeHtml(cls.id) + '"' + (disabled ? " disabled" : "") + '>' +
+                '<span class="object-dot" style="background:' + escapeHtml(cls.accent || "#7c83ff") + ';"></span>' +
+                '<span>' + escapeHtml(cls.label || cls.id) + '</span>' +
+                '<span class="tab-badge">' + count + '</span>' +
+              '</button>'
+            );
+          }).join("");
+        }
+
+        var surfaces = (state.status && state.status.surfaces) || {};
+        var liveCasts = {
+          canvas: readSurfaceCast(surfaces.canvas),
+          desktop: readSurfaceCast(surfaces.desktop),
+          stage: readSurfaceCast(surfaces.stage)
+        };
+
+        var filtered = state.objects.filter(function (o) {
+          return o.classId === state.selectedClass;
+        });
+
+        var dotColor = getClassAccent(state.selectedClass);
+        var grid = $("objectsGrid");
+        if (grid) {
+          grid.innerHTML = filtered.map(function (obj) {
+            var matchedSurfaces = [];
+            if (liveCasts.canvas.classId === obj.classId && liveCasts.canvas.variant === obj.variant) matchedSurfaces.push("画布");
+            if (liveCasts.desktop.classId === obj.classId && liveCasts.desktop.variant === obj.variant) matchedSurfaces.push("桌宠");
+            if (liveCasts.stage.classId === obj.classId && liveCasts.stage.variant === obj.variant) matchedSurfaces.push("化身");
+
+            var isCurrent = matchedSurfaces.length > 0;
+            var tagsHtml = matchedSurfaces.map(function (sName) {
+              return '<span class="surface-tag">' + escapeHtml(sName) + "</span>";
+            }).join("");
+
+            return (
+              '<button type="button" class="object-tile' + (isCurrent ? " current" : "") + '" data-cast-class="' + escapeHtml(obj.classId) + '" data-cast-variant="' + escapeHtml(obj.variant) + '">' +
+                '<div class="object-tile-top">' +
+                  '<span class="object-name">' + escapeHtml(obj.label || obj.variant) + '</span>' +
+                  '<span class="object-dot" style="background:' + escapeHtml(dotColor) + ';"></span>' +
+                '</div>' +
+                '<div class="object-variant">' + escapeHtml(obj.classId + " / " + obj.variant) + '</div>' +
+                '<div class="object-live-tags">' + tagsHtml + '</div>' +
+              '</button>'
+            );
+          }).join("");
+        }
+      }
+
+      function renderPolicies() {
+        var list = $("policyList");
+        if (!list) return;
+        list.innerHTML = POLICY_GROUPS.map(function (grp) {
+          var currentVal = state.config[grp.key];
+          var chips = grp.options.map(function (opt) {
+            var active = currentVal === opt.value;
+            return (
+              '<button type="button" class="policy-chip' + (active ? " active" : "") + '" data-policy-key="' + escapeHtml(grp.key) + '" data-policy-val="' + escapeHtml(opt.value) + '">' +
+                escapeHtml(opt.label) +
+              "</button>"
+            );
+          }).join("");
+          return (
+            '<div class="policy-group">' +
+              '<div class="policy-header">' +
+                '<span class="policy-title">' + escapeHtml(grp.title) + '</span>' +
+                '<span class="policy-key">' + escapeHtml(grp.key) + '</span>' +
+              '</div>' +
+              '<div class="chip-row">' + chips + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderTraces() {
+        var feed = $("traceFeed");
+        var countTag = $("traceCountTag");
+        if (!feed) return;
+        var traces = (state.status && Array.isArray(state.status.traces)) ? state.status.traces : [];
+        if (countTag) countTag.textContent = String(traces.length);
+
+        if (traces.length === 0) {
+          feed.innerHTML = '<div class="trace-empty">等待导演调度事件…</div>';
+          return;
+        }
+
+        var ordered = traces.slice().reverse();
+        feed.innerHTML = ordered.map(function (tr) {
+          var prev = tr.prevState || tr.prev || tr.from || "—";
+          var next = tr.nextState || tr.next || tr.to || tr.state || "—";
+          var evt = tr.event || tr.trigger || tr.type || "event";
+          var leaseAct = tr.leaseAction || tr.action || tr.decision || tr.summary || "";
+          if (!leaseAct && Array.isArray(tr.effects) && tr.effects.length > 0) {
+            leaseAct = tr.effects.map(function (ef) { return ef.type || ef.action || "effect"; }).join(", ");
+          }
+          var ts = formatTime(tr.ts || tr.timestamp || tr.at || tr.time);
+          return (
+            '<div class="trace-item">' +
+              '<div class="trace-row-top">' +
+                '<span class="trace-transition">' + escapeHtml(prev + " → " + next) + '</span>' +
+                '<span class="trace-time">' + escapeHtml(ts) + '</span>' +
+              '</div>' +
+              '<div class="trace-meta">' +
+                '<span class="trace-event">event: ' + escapeHtml(evt) + '</span>' +
+                (leaseAct ? ('<span class="trace-lease">action: ' + escapeHtml(leaseAct) + '</span>') : "") +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderAll() {
+        renderTopAndPillars();
+        renderPresets();
+        renderCastingMatrix();
+        renderPolicies();
+        renderTraces();
+      }
+
+      /* ======================== Rehearsal Live Countdown ======================== */
+      function startRehearsalUi(durationMs) {
+        state.rehearsing = true;
+        state.rehearsalStartMs = Date.now();
+        state.rehearsalDurationMs = durationMs || 4500;
+        $("btnRehearse").disabled = true;
+        $("btnRehearseLabel").textContent = "排练进行中…";
+        $("rehearsalBar").classList.add("active");
+
+        if (state.rehearsalTickTimer) clearInterval(state.rehearsalTickTimer);
+        state.rehearsalTickTimer = setInterval(function () {
+          var elapsed = Date.now() - state.rehearsalStartMs;
+          var remain = Math.max(0, state.rehearsalDurationMs - elapsed);
+          var pct = Math.min(100, (elapsed / state.rehearsalDurationMs) * 100);
+          $("rehearsalProgress").style.width = pct.toFixed(1) + "%";
+          $("rehearsalCountdown").textContent = (remain / 1000).toFixed(1) + "s";
+
+          if (elapsed < 3000) {
+            $("rehearsalPhaseText").textContent = "Phase 1/2 · STAGE_CHASING_RELAY（桌宠临时礼让 + 电脑化身接力预览）";
+          } else {
+            $("rehearsalPhaseText").textContent = "Phase 2/2 · RELAY_CELEBRATION（精确还原桌宠租约 + 接棒欢呼）";
+          }
+
+          if (remain <= 0) {
+            stopRehearsalUi();
+            pollStatus();
+          }
+        }, 80);
+      }
+
+      function stopRehearsalUi() {
+        state.rehearsing = false;
+        if (state.rehearsalTickTimer) {
+          clearInterval(state.rehearsalTickTimer);
+          state.rehearsalTickTimer = null;
+        }
+        $("btnRehearse").disabled = false;
+        $("btnRehearseLabel").textContent = "4.5s 跨端接力排练";
+        $("rehearsalBar").classList.remove("active");
+        $("rehearsalProgress").style.width = "0%";
+      }
+
+      /* ======================== Actions & Polling ======================== */
+      function pollStatus() {
+        if (state.pollingInFlight) return Promise.resolve();
+        state.pollingInFlight = true;
+        return apiGet("/status")
+          .then(function (data) {
+            state.status = data || {};
+            if (data && data.config && typeof data.config === "object") {
+              state.config = Object.assign({}, state.config, data.config);
+            }
+            setErrorBanner(false);
+            renderTopAndPillars();
+            renderCastingMatrix();
+            renderPolicies();
+            renderTraces();
+          })
+          .catch(function (err) {
+            setErrorBanner(true, "无法连接到 Pet Director 守护进程（" + (err && err.message ? err.message : "网络不可达") + "），每 1.2s 自动重试…");
+          })
+          .then(function () {
+            state.pollingInFlight = false;
+          });
+      }
+
+      function loadCatalog() {
+        return apiGet("/api/catalog")
+          .then(function (cat) {
+            normalizeCatalog(cat);
+            renderPresets();
+            renderCastingMatrix();
+          })
+          .catch(function () {
+            /* Graceful fallback already rendered */
+          });
+      }
+
+      function updateConfig(patch, toastLabel) {
+        var prev = Object.assign({}, state.config);
+        state.config = Object.assign({}, state.config, patch);
+        renderTopAndPillars();
+        renderPolicies();
+
+        apiPost("/api/config", patch)
+          .then(function (res) {
+            if (res && res.config) {
+              state.config = Object.assign({}, state.config, res.config);
+            }
+            showToast(toastLabel || "导演配置已更新", "ok");
+            pollStatus();
+          })
+          .catch(function (err) {
+            state.config = prev;
+            renderTopAndPillars();
+            renderPolicies();
+            showToast("更新配置失败：" + err.message, "err");
+          });
+      }
+
+      function applyPreset(presetId) {
+        if (!presetId || state.applyingPresetId) return;
+        state.applyingPresetId = presetId;
+        renderPresets();
+
+        apiPost("/api/apply-preset", { presetId: presetId, persist: true })
+          .then(function () {
+            showToast("已应用预设：" + presetId, "ok");
+            pollStatus();
+          })
+          .catch(function (err) {
+            showToast("应用预设失败：" + err.message, "err");
+          })
+          .then(function () {
+            state.applyingPresetId = null;
+            renderPresets();
+          });
+      }
+
+      function castObject(classId, variant) {
+        var scope = state.selectedScope;
+        apiPost("/api/cast", {
+          scope: scope,
+          classId: classId,
+          variant: variant,
+          persist: true
+        })
+          .then(function () {
+            showToast("已切换 [" + scope + "] → " + classId + "/" + variant, "ok");
+            pollStatus();
+          })
+          .catch(function (err) {
+            showToast("角色切换失败：" + err.message, "err");
+          });
+      }
+
+      function triggerRehearsal() {
+        if (state.rehearsing) return;
+        startRehearsalUi(4500);
+        apiPost("/api/rehearse-relay", {})
+          .then(function (res) {
+            if (res && typeof res.durationMs === "number" && res.durationMs >= 1000) {
+              state.rehearsalDurationMs = res.durationMs;
+            }
+            showToast("跨端接力排练已启动（零侵入临时租约）", "ok");
+            pollStatus();
+          })
+          .catch(function (err) {
+            stopRehearsalUi();
+            showToast("排练启动失败：" + err.message, "err");
+          });
+      }
+
+      function releaseAllLeases() {
+        apiPost("/api/release-leases", {})
+          .then(function () {
+            stopRehearsalUi();
+            showToast("已紧急释放全部临时租约并还原现场", "ok");
+            pollStatus();
+          })
+          .catch(function (err) {
+            showToast("释放租约失败：" + err.message, "err");
+          });
+      }
+
+      function launchOfflinePillars() {
+        if (state.launchingPillars) return;
+        state.launchingPillars = true;
+        var btn = $("btnLaunchPillars");
+        var lbl = $("btnLaunchPillarsLabel");
+        if (btn) btn.disabled = true;
+        if (lbl) lbl.textContent = "正在拉起离线支柱…";
+
+        apiPost("/api/launch-pillars", {})
+          .then(function (res) {
+            var pillars = (res && res.pillars) || {};
+            var launched = Object.keys(pillars).filter(function (k) { return pillars[k] && pillars[k].online; });
+            if (res && res.ok) {
+              showToast("离线支柱已就绪：" + (launched.join(", ") || "全部在线"), "ok");
+            } else {
+              showToast("部分支柱未能拉起，请检查插件安装路径", "err");
+            }
+            pollStatus();
+          })
+          .catch(function (err) {
+            showToast("拉起离线支柱失败：" + err.message, "err");
+          })
+          .then(function () {
+            state.launchingPillars = false;
+            if (lbl) lbl.textContent = "一键拉起离线支柱";
+            renderTopAndPillars();
+          });
+      }
+
+      /* ======================== Event Wiring ======================== */
+      function bindEvents() {
+        $("chkEnabled").addEventListener("change", function (e) {
+          var next = Boolean(e.target.checked);
+          updateConfig({ enabled: next }, next ? "已开启导演编排" : "已暂停导演编排并释放租约");
+        });
+
+        $("btnRehearse").addEventListener("click", triggerRehearsal);
+        $("btnLaunchPillars").addEventListener("click", launchOfflinePillars);
+        $("btnReleaseLeases").addEventListener("click", releaseAllLeases);
+        $("btnRetryPoll").addEventListener("click", function () {
+          loadCatalog();
+          pollStatus();
+        });
+
+        $("presetsGrid").addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-apply-preset]");
+          if (btn) applyPreset(btn.getAttribute("data-apply-preset"));
+        });
+
+        $("scopeBar").addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-scope]");
+          if (!btn) return;
+          state.selectedScope = btn.getAttribute("data-scope");
+          renderCastingMatrix();
+        });
+
+        $("classTabs").addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-class]");
+          if (!btn || btn.disabled) return;
+          state.selectedClass = btn.getAttribute("data-class");
+          renderCastingMatrix();
+        });
+
+        $("objectsGrid").addEventListener("click", function (e) {
+          var tile = e.target.closest("[data-cast-class]");
+          if (!tile) return;
+          castObject(tile.getAttribute("data-cast-class"), tile.getAttribute("data-cast-variant"));
+        });
+
+        $("policyList").addEventListener("click", function (e) {
+          var chip = e.target.closest("[data-policy-key]");
+          if (!chip) return;
+          var key = chip.getAttribute("data-policy-key");
+          var val = chip.getAttribute("data-policy-val");
+          if (state.config[key] === val) return;
+          var patch = {};
+          patch[key] = val;
+          updateConfig(patch, "已更新策略 " + key + " = " + val);
+        });
+
+        var dailyModesGrid = $("dailyModesGrid");
+        if (dailyModesGrid) {
+          dailyModesGrid.addEventListener("click", function (e) {
+            var card = e.target.closest("[data-daily-mode]");
+            if (!card) return;
+            var mode = card.getAttribute("data-daily-mode");
+            if (mode === "focus_coding") {
+              updateConfig(
+                { enabled: true, canvasOpenDesktopPolicy: "auto_tuck_hide", aiControlDesktopPolicy: "auto_yield_hide", rosterSyncPolicy: "independent" },
+                "已切换至「专注编码」模式"
+              );
+            } else if (mode === "desktop_companion") {
+              updateConfig(
+                { enabled: true, canvasOpenDesktopPolicy: "keep_both", aiControlDesktopPolicy: "auto_yield_hide", rosterSyncPolicy: "independent" },
+                "已切换至「桌面陪伴」默认模式"
+              );
+            } else if (mode === "all_together") {
+              updateConfig(
+                { enabled: true, canvasOpenDesktopPolicy: "keep_both", aiControlDesktopPolicy: "coexist", rosterSyncPolicy: "independent" },
+                "已切换至「全员同台」模式"
+              );
+            }
+          });
+        }
+
+        var manualLockChk = $("chkManualLock");
+        if (manualLockChk) {
+          manualLockChk.addEventListener("change", function (e) {
+            var locked = Boolean(e.target.checked);
+            apiPost("/api/release-leases", locked ? { active: true, locked: true } : { active: false, locked: false })
+              .then(function () {
+                toast(locked ? "已开启人工持久锁定（自动让位暂停）" : "已解除人工锁定，恢复自动守望", "ok");
+                pollStatus();
+              })
+              .catch(function (err) {
+                manualLockChk.checked = !locked;
+                toast("切换人工锁定失败：" + err.message, "err");
+              });
+          });
+        }
+      }
+
+      function connectSse() {
+        if (typeof window.EventSource !== "function") return;
+        var dirTok = getDirectorToken();
+        if (!dirTok) return;
+        try {
+          var es = new EventSource("/api/events?token=" + encodeURIComponent(dirTok));
+          var onPayload = function (ev) {
+            try {
+              var data = JSON.parse(ev.data);
+              if (data && data.ok) {
+                state.sseConnected = true;
+                state.status = data;
+                if (data.config) state.config = Object.assign({}, state.config, data.config);
+                hideErrorBanner();
+                renderAll();
+              }
+            } catch (_e) {}
+          };
+          es.addEventListener("state_snapshot", onPayload);
+          es.addEventListener("state_delta", onPayload);
+          es.onerror = function () {
+            state.sseConnected = false;
+          };
+          state.eventSource = es;
+        } catch (_e) {
+          state.sseConnected = false;
+        }
+      }
+
+      /* ======================== Bootstrap ======================== */
+      renderAll();
+      bindEvents();
+      loadCatalog();
+      pollStatus();
+      connectSse();
+      state.pollTimer = setInterval(pollStatus, 5000);
+    })();
+  </script>
+</body>
+</html>

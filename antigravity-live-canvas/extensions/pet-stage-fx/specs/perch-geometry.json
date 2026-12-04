@@ -1,0 +1,154 @@
+{
+  "$schemaVersion": "1.0.0",
+  "id": "pet-stage-fx.perch-geometry",
+  "description": "Data-driven idle perch geometry, ambient drift, pointer-gaze policy, and zero-occlusion open-sky horizon rules for all 5 Art Classes, 22 variants, and legacy aliases.",
+  "defaults": {
+    "padRight": 54,
+    "padBottom": 52,
+    "maxRightRatio": 0.28,
+    "minX": 48,
+    "minRightEdgeGap": 40,
+    "minY": 96,
+    "minBottomEdgeGap": 38,
+    "skyMinClearance": 156,
+    "skyExtraMargin": 102,
+    "skyHorizonGap": 18,
+    "skyTopFloor": 108,
+    "pointerFreshSec": 3.2,
+    "grounded": false,
+    "drift": {
+      "ampX": 5,
+      "freqX": 0.85,
+      "ampY": 3.5,
+      "freqY": 1.25
+    },
+    "restLookOffset": {
+      "dx": -90,
+      "dy": -16
+    }
+  },
+  "profiles": [
+    {
+      "id": "sprite-hero:warrior",
+      "match": { "petId": "sprite-hero", "variantId": "warrior" },
+      "padRight": 62,
+      "padBottom": 56,
+      "maxRightRatio": 0.24,
+      "grounded": true
+    },
+    {
+      "id": "glyph-blueprint:whale",
+      "match": { "petId": "glyph-blueprint", "variantId": "whale" },
+      "padRight": 86,
+      "padBottom": 56,
+      "maxRightRatio": 0.24,
+      "grounded": false,
+      "drift": {
+        "ampX": 12,
+        "maxAmpXRatio": 0.03,
+        "freqX": 0.65,
+        "ampY": 5,
+        "freqY": 0.95
+      }
+    },
+    {
+      "id": "whale",
+      "match": { "petId": "whale" },
+      "padRight": 86,
+      "padBottom": 56,
+      "maxRightRatio": 0.24,
+      "grounded": false,
+      "drift": {
+        "ampX": 12,
+        "maxAmpXRatio": 0.03,
+        "freqX": 0.65,
+        "ampY": 5,
+        "freqY": 0.95
+      }
+    },
+    {
+      "id": "arthropod:limbo",
+      "match": { "petId": "arthropod", "variantId": "limbo" },
+      "padRight": 76,
+      "padBottom": 66,
+      "maxRightRatio": 0.22,
+      "grounded": true
+    },
+    {
+      "id": "arthropod:centipede",
+      "match": { "petId": "arthropod", "variantId": "centipede" },
+      "padRight": 78,
+      "padBottom": 64,
+      "maxRightRatio": 0.22,
+      "grounded": true,
+      "restLookOffset": {
+        "dx": 56,
+        "dy": 18
+      },
+      "note": "Face slightly down-right so the 10-segment trailing spine curls cleanly inside the lower-center viewport."
+    },
+    {
+      "id": "arthropod:default",
+      "match": { "petId": "arthropod" },
+      "padRight": 68,
+      "padBottom": 62,
+      "maxRightRatio": 0.2,
+      "grounded": true
+    },
+    {
+      "id": "spider:limbo",
+      "match": { "petId": "spider", "variantId": "limbo" },
+      "padRight": 76,
+      "padBottom": 66,
+      "maxRightRatio": 0.22,
+      "grounded": true
+    },
+    {
+      "id": "spider:centipede",
+      "match": { "petId": "spider", "variantId": "centipede" },
+      "padRight": 78,
+      "padBottom": 64,
+      "maxRightRatio": 0.22,
+      "grounded": true,
+      "restLookOffset": {
+        "dx": 56,
+        "dy": 18
+      },
+      "note": "Legacy alias profile matching spider:centipede."
+    },
+    {
+      "id": "spider:default",
+      "match": { "petId": "spider" },
+      "padRight": 68,
+      "padBottom": 62,
+      "maxRightRatio": 0.2,
+      "grounded": true
+    },
+    {
+      "id": "fantasy-actor:cat",
+      "match": { "petId": "fantasy-actor", "variantId": "cat" },
+      "padRight": 54,
+      "padBottom": 52,
+      "grounded": true
+    },
+    {
+      "id": "cat",
+      "match": { "petId": "cat" },
+      "padRight": 54,
+      "padBottom": 52,
+      "grounded": true
+    },
+    {
+      "id": "custom:atlas",
+      "match": { "isCustomAtlas": true },
+      "padRight": 54,
+      "padBottom": 52,
+      "grounded": true,
+      "restLookOffset": {
+        "dx": 0,
+        "dy": 0
+      },
+      "note": "When pointer rests, lookDist stays below 38px so Codex 1536x2288 sprites play their row-0 idle animation loop."
+    }
+  ]
+}

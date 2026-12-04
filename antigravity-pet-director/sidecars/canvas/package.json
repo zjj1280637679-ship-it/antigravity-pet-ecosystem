@@ -1,0 +1,6 @@
+{
+  "name": "pet-director-sidecar",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Pet Director native Antigravity UI sidecar"
+}

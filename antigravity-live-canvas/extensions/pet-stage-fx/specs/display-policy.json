@@ -1,0 +1,120 @@
+{
+  "$schemaVersion": "1.0.0",
+  "id": "pet-stage-fx.display-policy",
+  "description": "Single source of truth for cross-surface visibility modes, preference normalization, and explainable policy rules shared by Canvas and Desktop surfaces.",
+  "defaultPetId": "sprite-hero",
+  "modes": [
+    {
+      "id": "both",
+      "label": "同显",
+      "title": "画布与桌宠同时出现",
+      "patch": {
+        "canvasVisible": true,
+        "desktopVisible": true,
+        "hideDesktopWhenCanvasOpen": false
+      },
+      "summary": "画布端与桌面端独立同步显示同一角色"
+    },
+    {
+      "id": "canvas",
+      "label": "仅画布",
+      "title": "只在画布显示，隐藏桌宠",
+      "patch": {
+        "canvasVisible": true,
+        "desktopVisible": false,
+        "hideDesktopWhenCanvasOpen": false
+      },
+      "summary": "仅画布内渲染角色，桌面宠保持休眠零占用"
+    },
+    {
+      "id": "desktop",
+      "label": "仅桌宠",
+      "title": "只显示桌面宠，画布纯净",
+      "patch": {
+        "canvasVisible": false,
+        "desktopVisible": true,
+        "hideDesktopWhenCanvasOpen": false
+      },
+      "summary": "仅独立桌面宠窗口显示角色，画布保持纯净代码视图"
+    },
+    {
+      "id": "auto",
+      "label": "避让",
+      "title": "开画布时自动隐桌宠，关画布后恢复",
+      "patch": {
+        "canvasVisible": true,
+        "desktopVisible": true,
+        "hideDesktopWhenCanvasOpen": true
+      },
+      "summary": "画布可见时由画布接管角色且桌宠退让；画布关闭后桌宠自动现身"
+    },
+    {
+      "id": "none",
+      "label": "全关",
+      "title": "画布与桌宠都不出现（引擎待命）",
+      "patch": {
+        "canvasVisible": false,
+        "desktopVisible": false,
+        "hideDesktopWhenCanvasOpen": false
+      },
+      "summary": "双显示端均停帧隐藏，后台引擎仍保持连接与状态同步"
+    }
+  ],
+  "reasonCatalog": {
+    "PET_OFF": "角色已设为关闭（selectedId = off）",
+    "DOC_HIDDEN": "画布所在标签页/侧栏已不可见，暂停渲染以保持 0% CPU",
+    "CANVAS_DISABLED_BY_MODE": "当前显示模式关闭了画布角色渲染",
+    "CANVAS_ENABLED": "画布角色已启用，保持持久待机或跟随响应",
+    "MANUAL_HIDE": "用户通过托盘或右键菜单手动隐藏了桌宠",
+    "DESKTOP_DISABLED_BY_MODE": "当前显示模式关闭了桌宠渲染",
+    "AUTO_YIELD_TO_CANVAS": "避让模式生效：画布处于打开状态，桌宠自动隐身让位",
+    "DESKTOP_ENABLED": "桌宠已启用，独立运行并订阅后台引擎事件"
+  },
+  "legacyKeyAliases": {
+    "canvasVisible": "canvasPetEnabled",
+    "desktopVisible": "desktopPetEnabled",
+    "hideDesktopWhenCanvasOpen": "autoHideDesktopOnCanvas"
+  },
+  "petDockPolicy": {
+    "defaultMode": "bottom_dock",
+    "sideMarginMinWidthPx": 520,
+    "dockHeightPx": 58,
+    "modes": [
+      {
+        "id": "bottom_dock",
+        "label": "底部停靠",
+        "title": "默认零遮挡：宠物停靠在底部专属带中，0 像素覆盖代码行"
+      },
+      {
+        "id": "side_margin",
+        "label": "侧栏伴随",
+        "title": "宽屏（≥520px）时在代码右侧空白处轻伴随，窄屏自动回退底部停靠"
+      }
+    ]
+  },
+  "sharedSettings": {
+    "thoughtBubble": {
+      "id": "thought-bubble",
+      "group": "thought",
+      "label": "角色漫画气泡",
+      "description": "角色头顶浮现思考漫画气泡"
+    },
+    "displayMode": {
+      "id": "display-mode",
+      "group": "display",
+      "label": "画布与桌宠显示模式"
+    },
+    "petDockMode": {
+      "id": "pet-dock-mode",
+      "group": "display",
+      "label": "画布宠物停靠位置",
+      "description": "默认底部专属带零遮挡，宽屏 ≥520px 可切换侧栏伴随"
+    },
+    "patrolEnabled": {
+      "id": "desktop-patrol",
+      "group": "display",
+      "label": "桌宠底部巡游",
+      "description": "待机时在桌面底边轻缓踱步"
+    }
+  }
+}

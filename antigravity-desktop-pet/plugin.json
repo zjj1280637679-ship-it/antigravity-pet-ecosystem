@@ -1,0 +1,16 @@
+{
+  "name": "desktop-pet",
+  "displayName": "Desktop Pet (Standalone Companion)",
+  "description": "100% standalone, zero-glue, data-driven Windows Desktop Pet plugin with its own native layered-window engine, dedicated visual Settings & Character Picker UI (http://127.0.0.1:19530/settings), System Tray & right-click menu, self-contained Gemini Neon / Blackcat / Classic / Vector / Codex 1536x2288 Atlas characters, stage-bounded ambient FX, and independent Antigravity activity hooks.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "zjj1280637679-ship-it",
+    "url": "https://github.com/zjj1280637679-ship-it"
+  },
+  "suggestedPrompts": [
+    "启动独立桌宠并打开桌宠选角与设置页面",
+    "把独立桌宠切换为暗影星光黑猫 (gemini-blackcat) 或星环伴行特效风格",
+    "检查独立桌宠微核心探针并运行 BFS 边界验证与零胶水审计"
+  ]
+}

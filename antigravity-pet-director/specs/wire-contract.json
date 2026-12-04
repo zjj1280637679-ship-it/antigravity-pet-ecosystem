@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "1.0.0",
+  "plugin": "pet-director",
+  "port": 19540,
+  "shutdownEndpoint": "/api/shutdown",
+  "securityBaseline": {
+    "corsWildcard": false,
+    "originAllowlist": ["127.0.0.1", "localhost"],
+    "hostCheck": true,
+    "tokenRequiredOnAllMutating": true,
+    "tokenHeader": "X-DIR-Token",
+    "runtimeFile": "runtime.json"
+  },
+  "routes": [
+    { "method": "GET", "path": "/" },
+    { "method": "GET", "path": "/console" },
+    { "method": "GET", "path": "/health" },
+    { "method": "GET", "path": "/status" },
+    { "method": "GET", "path": "/probe" },
+    { "method": "GET", "path": "/api/events" },
+    { "method": "GET", "path": "/api/catalog" },
+    { "method": "GET", "path": "/api/presets" },
+    { "method": "GET", "path": "/api/config" },
+    { "method": "POST", "path": "/api/config" },
+    { "method": "POST", "path": "/api/apply-preset" },
+    { "method": "POST", "path": "/api/cast" },
+    { "method": "POST", "path": "/api/rehearse-relay" },
+    { "method": "POST", "path": "/api/release-leases" },
+    { "method": "POST", "path": "/api/launch-pillars" },
+    { "method": "POST", "path": "/api/quit" },
+    { "method": "POST", "path": "/api/shutdown" }
+  ],
+  "sidecarLocalRoutes": [
+    { "method": "POST", "path": "/api/sidecar-launch" },
+    { "method": "GET", "path": "/api/sidecar-prefs" },
+    { "method": "POST", "path": "/api/sidecar-prefs" }
+  ],
+  "allowedEnums": {
+    "rosterSyncPolicy": ["independent", "mirror_all", "desktop_stage_pair", "theme_only"],
+    "aiControlDesktopPolicy": ["auto_yield_hide", "gentle_dim", "coexist"],
+    "canvasOpenDesktopPolicy": ["keep_both", "auto_tuck_hide", "gentle_dim"],
+    "batonReturnCue": ["wave", "jump", "work", "none"],
+    "desktopAmbientStyle": ["aura_orbit", "prism_halo", "minimal"],
+    "desktopShadowMode": ["auto", "character_only", "stage_pedestal"],
+    "stageCursorMode": ["native", "fx_pointer", "hidden"],
+    "stageActorFxPolicy": ["auto", "character_only", "stage_enhanced"]
+  },
+  "taxonomy": {
+    "artClasses": [
+      {
+        "id": "sprite-hero",
+        "label": "Sprite Hero",
+        "objects": ["gemini-neon", "blackcat", "gemini-classic", "warrior"]
+      },
+      {
+        "id": "arthropod",
+        "label": "Arthropod",
+        "objects": ["prism", "carbon", "centipede", "walknet", "limbo"]
+      },
+      {
+        "id": "glyph-blueprint",
+        "label": "Glyph Blueprint",
+        "objects": ["whale", "braille-cat", "blueprint-line"]
+      },
+      {
+        "id": "fantasy-actor",
+        "label": "Fantasy Actor",
+        "objects": ["odm", "angel", "cat", "skeleton", "gemini-star"]
+      },
+      {
+        "id": "stylized-craft",
+        "label": "Stylized Craft",
+        "objects": ["ink", "pixel", "poly3d", "hologram", "origami"]
+      }
+    ],
+    "stageOnlyObjects": ["minimal-reticle"],
+    "legacyAliases": {
+      "gemini-neon": { "classId": "sprite-hero", "defaultVariant": "gemini-neon" },
+      "gemini-blackcat": { "classId": "sprite-hero", "defaultVariant": "blackcat" },
+      "gemini-classic": { "classId": "sprite-hero", "defaultVariant": "gemini-classic" },
+      "warrior": { "classId": "sprite-hero", "defaultVariant": "warrior" },
+      "ironclad-warrior": { "classId": "sprite-hero", "defaultVariant": "warrior" },
+      "spider": { "classId": "arthropod", "defaultVariant": "prism" },
+      "whale": { "classId": "glyph-blueprint", "defaultVariant": "whale" },
+      "odm": { "classId": "fantasy-actor", "defaultVariant": "odm" },
+      "angel": { "classId": "fantasy-actor", "defaultVariant": "angel" },
+      "prism-spirit": { "classId": "fantasy-actor", "defaultVariant": "angel" },
+      "cat": { "classId": "fantasy-actor", "defaultVariant": "cat" },
+      "cyber-cat": { "classId": "fantasy-actor", "defaultVariant": "cat" },
+      "skeleton": { "classId": "fantasy-actor", "defaultVariant": "skeleton" },
+      "gemini": { "classId": "fantasy-actor", "defaultVariant": "gemini-star" }
+    }
+  },
+  "expectedUpstreamFixtures": {
+    "stageStatusGolden": {
+      "ok": true,
+      "aiSessionActive": true,
+      "visible": true,
+      "config": {
+        "skin": "arthropod",
+        "variant": "prism",
+        "opacity": 1,
+        "cursorMode": "fx_pointer",
+        "actorFxPolicy": "stage_enhanced"
+      },
+      "actor": {
+        "chasing": true
+      },
+      "frame": {
+        "fsmState": "CHASING_TARGET",
+        "visible": true
+      }
+    },
+    "desktopStatusGolden": {
+      "ok": true,
+      "character": "sprite-hero",
+      "variant": "gemini-neon",
+      "visible": true,
+      "opacity": 1,
+      "durableVisible": true,
+      "durableOpacity": 1,
+      "effectiveVisible": true,
+      "effectiveOpacity": 1,
+      "activeLeases": []
+    }
+  }
+}

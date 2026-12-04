@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Live Canvas · Desktop Pet</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="stageRoot">
+    <canvas id="petCanvas"></canvas>
+    <div id="contextMenu" class="dp-menu" role="menu" aria-label="桌宠角色菜单"></div>
+    <div id="previewBar" class="dp-preview-bar" aria-label="调试预览控制条"></div>
+  </div>
+  <script>
+    (() => {
+      // Minimal native shell bootstrap: discovers companion module over Engine API and hands off.
+      // Hot bridge rotation is handled inside engine-client.js — never reloads the page!
+      let booted = false;
+
+      async function invoke(cmd, args = {}) {
+        const fn = window.__TAURI__?.core?.invoke || window.__TAURI_INTERNALS__?.invoke;
+        if (!fn) return null;
+        try {
+          return await fn(cmd, args);
+        } catch {
+          return null;
+        }
+      }
+
+      function loadCss(href) {
+        return new Promise((resolve) => {
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = href;
+          link.onload = resolve;
+          link.onerror = resolve;
+          document.head.appendChild(link);
+        });
+      }
+
+      function loadJs(src) {
+        return new Promise((resolve) => {
+          const sc = document.createElement('script');
+          sc.src = src;
+          sc.async = false;
+          sc.onload = resolve;
+          sc.onerror = resolve;
+          document.head.appendChild(sc);
+        });
+      }
+
+      async function bootstrapFromBridge(cfg) {
+        const base = String(cfg.url || '').replace(/\/+$/, '');
+        const token = String(cfg.token || '');
+        if (!base || !token) return false;
+
+        let extList = [];
+        try {
+          const r = await fetch(`${base}/api/extensions?token=${encodeURIComponent(token)}`, {
+            cache: 'no-store',
+          });
+          if (!r.ok) return false;
+          const data = await r.json();
+          extList = Array.isArray(data?.extensions) ? data.extensions : [];
+        } catch {
+          return false;
+        }
+
+        const companion = extList.find((e) => e && Array.isArray(e.companionScripts) && e.companionScripts.length > 0)
+          || extList.find((e) => e && e.companionPage);
+        if (!companion || !companion.id) return false;
+
+        booted = true;
+        window.__LC_DESKTOP_BOOT__ = {
+          url: base,
+          token,
+          extId: companion.id,
+          resolveBridgeConfig: () => invoke('get_bridge_config'),
+        };
+
+        const asset = (file) =>
+          `${base}/api/ext-asset?id=${encodeURIComponent(companion.id)}&file=${encodeURIComponent(file)}&token=${encodeURIComponent(token)}&v=${encodeURIComponent(companion.version || '1')}`;
+
+        const styles = Array.isArray(companion.companionStyles) && companion.companionStyles.length > 0
+          ? companion.companionStyles
+          : ['desktop.css'];
+        for (const css of styles) {
+          await loadCss(asset(css));
+        }
+
+        const scripts = Array.isArray(companion.companionScripts) && companion.companionScripts.length > 0
+          ? companion.companionScripts
+          : [];
+        for (const rel of scripts) {
+          await loadJs(asset(rel));
+        }
+        return true;
+      }
+
+      async function waitForEngineAndBoot() {
+        const cfg = await invoke('get_bridge_config');
+        if (!cfg || !cfg.url || !cfg.token) {
+          setTimeout(waitForEngineAndBoot, 1200);
+          return;
+        }
+        if (!booted) {
+          const ok = await bootstrapFromBridge(cfg);
+          if (!ok) {
+            setTimeout(waitForEngineAndBoot, 1200);
+          }
+        }
+      }
+
+      waitForEngineAndBoot();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+{
+  "packageVersion": "1.0.0",
+  "project": "Levity",
+  "archetypeId": "gemini",
+  "displayName": "双子星芒 · Gemini",
+  "attribution": {
+    "sourceTitle": "THE STAR / THE TWIN / THE CAT",
+    "creators": "ZipZipPipe 等",
+    "license": "CC BY-NC-SA 4.0",
+    "note": "非商用开源原型与社区二创皮肤参考"
+  },
+  "strictSeparationRule": {
+    "generatedArtwork": "仅生成纯角色本体于 #00FF00 绿幕上；禁止烘焙星星、光环、阴影、水洼、射线或背景特效。",
+    "mathFormulaVfx": "所有反重力浮空轨迹、倾角、呼吸、棱镜四芒星、三体轨道、贝塞尔织码光束、雨夜水洼涟漪与指针折射喷涌全部保留 Canvas 2D 纯数学公式实时渲染。"
+  },
+  "references": [
+    {
+      "file": "references/01_ref_blackcat_sideA.png",
+      "timestamp": "01:54.3",
+      "role": "桌面待命态黑猫坐姿与体型轮廓参考 (THE CAT · Side A)"
+    },
+    {
+      "file": "references/02_ref_blackcat_puddle_sideB.png",
+      "timestamp": "01:56.3",
+      "role": "黑猫左玫红右琥珀金异色猫瞳参考 (THE CAT · Side B)"
+    },
+    {
+      "file": "references/03_ref_star_hairpin_ear.png",
+      "timestamp": "01:57.1",
+      "role": "猫耳、紫蓝渐变丸子头与 3D 棱镜四芒星发饰特写 (THE STAR)"
+    },
+    {
+      "file": "references/04_ref_gemini_eyes_closeup.png",
+      "timestamp": "02:00.2",
+      "role": "刘海层次与玫红瞳孔画风特写"
+    },
+    {
+      "file": "references/05_ref_gemini_sideB_portrait.png",
+      "timestamp": "02:01.5",
+      "role": "Side B 里态委屈纠结表情与泛红脸颊参考 (THE TWIN · SIDE B)"
+    },
+    {
+      "file": "references/06_ref_gemini_sideA_portrait.png",
+      "timestamp": "02:02.3",
+      "role": "Side A 表态自信歪头食指点颊微笑参考 (THE TWIN · SIDE A)"
+    },
+    {
+      "file": "references/07_ref_gemini_fullbody_floating.png",
+      "timestamp": "02:08.0",
+      "role": "2.5 头身全套服装、过膝袜短靴、极光渐变长发与猫尾全身浮空参考"
+    }
+  ],
+  "states": [
+    {
+      "key": "sideA",
+      "rawSprite": "gemini_sideA_raw.png",
+      "outputPng": "src/assets/gemini/gemini_sideA_idle.png",
+      "outputGif": "src/assets/gemini/gemini_sideA_float.gif",
+      "hostUsage": "in-app (IDLE / CRAWLING / SCANNING / Side A)",
+      "mathMotion": "sinusoidal antigravity bob + gentle velocity bank + polar prism star orbit"
+    },
+    {
+      "key": "work",
+      "rawSprite": "gemini_work_raw.png",
+      "outputPng": "src/assets/gemini/gemini_work_cast.png",
+      "outputGif": "src/assets/gemini/gemini_work_cast.gif",
+      "hostUsage": "in-app (WEAVING active code/canvas patch)",
+      "mathMotion": "energetic casting hover + bezier prismatic starlight beam to target token"
+    },
+    {
+      "key": "sideB",
+      "rawSprite": "gemini_sideB_pensive.png",
+      "outputPng": "src/assets/gemini/gemini_sideB_pensive.png",
+      "outputGif": "src/assets/gemini/gemini_sideB_pensive.gif",
+      "hostUsage": "in-app (slow-deep / blocked-retry · Side B Reverse)",
+      "mathMotion": "damped pensive hover + micro-hesitation jitter + magenta-gold radial pulse"
+    },
+    {
+      "key": "blackcat",
+      "rawSprite": "gemini_blackcat_raw.png",
+      "outputPng": "src/assets/gemini/gemini_blackcat_idle.png",
+      "outputGif": "src/assets/gemini/gemini_blackcat_idle.gif",
+      "hostUsage": "desktop standby (hostRole === 'desktop' · THE CAT)",
+      "mathMotion": "feline breathing squash/stretch + sinusoidal rain-puddle ripple + orbiting star"
+    }
+  ],
+  "bonusShowcaseGif": "src/assets/gemini/gemini_showcase_cycle.gif",
+  "pipelineScript": "scripts/build_gemini_gifs.py"
+}

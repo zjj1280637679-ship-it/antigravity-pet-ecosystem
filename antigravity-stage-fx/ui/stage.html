@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stage FX · 全屏透明 AI 化身舞台</title>
+  <style>
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: transparent !important;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+    }
+
+    #stageCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      background: transparent !important;
+      pointer-events: none;
+    }
+
+    /* Floating Top-Center Yield Island (Only visible & interactive when frame.yield.active === true) */
+    .yield-island {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px) scale(0.97);
+      z-index: 30;
+      display: none;
+      align-items: center;
+      gap: 14px;
+      min-width: 420px;
+      max-width: min(640px, calc(100vw - 32px));
+      padding: 12px 16px 14px;
+      border-radius: 20px;
+      background:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(9, 14, 28, 0.96));
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      box-shadow:
+        0 18px 46px rgba(2, 6, 23, 0.65),
+        0 0 0 1px rgba(34, 211, 238, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      pointer-events: none;
+      opacity: 0;
+      overflow: hidden;
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .yield-island.visible {
+      display: flex;
+      pointer-events: auto;
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .yield-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 35% 35%, rgba(251, 191, 36, 0.28), rgba(245, 158, 11, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.26);
+      position: relative;
+    }
+
+    .yield-pulse {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 12px #fbbf24, 0 0 22px rgba(251, 191, 36, 0.7);
+      animation: yieldBeat 1.25s ease-in-out infinite;
+    }
+
+    @keyframes yieldBeat {
+      0%, 100% { transform: scale(0.92); opacity: 0.85; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+
+    .yield-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .yield-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fef3c7;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .yield-sub {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .yield-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .yield-btn {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .yield-btn:active {
+      transform: scale(0.95);
+    }
+
+    .yield-btn-continue {
+      background: linear-gradient(135deg, #06b6d4, #22d3ee 55%, #34d399);
+      color: #04131c;
+      box-shadow: 0 6px 18px rgba(34, 211, 238, 0.34);
+    }
+
+    .yield-btn-continue:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 8px 22px rgba(34, 211, 238, 0.48);
+    }
+
+    .yield-btn-cancel {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fecdd3;
+      border: 1px solid rgba(251, 113, 133, 0.48);
+    }
+
+    .yield-btn-cancel:hover {
+      background: rgba(244, 63, 94, 0.28);
+      color: #ffffff;
+    }
+
+    .yield-bar-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    .yield-bar-fill {
+      height: 100%;
+      width: 100%;
+      transform-origin: left center;
+      background: linear-gradient(90deg, #fbbf24, #22d3ee, #f472b6);
+      transition: width 0.08s linear;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stageCanvas"></canvas>
+
+  <!-- Floating Interactive Yield Island Overlay -->
+  <div id="yieldIsland" class="yield-island" role="dialog" aria-live="polite" aria-label="礼让暂停控制条">
+    <div class="yield-icon" aria-hidden="true"><div class="yield-pulse"></div></div>
+    <div class="yield-meta">
+      <div class="yield-title" id="yieldTitle">礼让暂停 · 检测到真人接管</div>
+      <div class="yield-sub" id="yieldSub">1/3 · 3.5s 后自动重试</div>
+    </div>
+    <div class="yield-actions">
+      <button type="button" class="yield-btn yield-btn-continue" id="btnYieldContinue">▶ 立即继续</button>
+      <button type="button" class="yield-btn yield-btn-cancel" id="btnYieldCancel">✕ 取消任务</button>
+    </div>
+    <div class="yield-bar-track">
+      <div class="yield-bar-fill" id="yieldBarFill"></div>
+    </div>
+  </div>
+
+  <!-- Standalone Stage FX Roster Runtime, 5 Art Classes (22 Live Objects) & Codex Atlas -->
+  <script src="/assets/roster/roster-runtime.js"></script>
+  <script src="/assets/roster/gemini-neon.js"></script>
+  <script src="/assets/roster/gemini-classic.js"></script>
+  <script src="/assets/roster/warrior.js"></script>
+  <script src="/assets/roster/gemini.js"></script>
+  <script src="/assets/roster/spider.js"></script>
+  <script src="/assets/roster/whale.js"></script>
+  <script src="/assets/roster/glyph-variants.js"></script>
+  <script src="/assets/roster/angel.js"></script>
+  <script src="/assets/roster/cat.js"></script>
+  <script src="/assets/roster/skeleton.js"></script>
+  <script src="/assets/roster/odm.js"></script>
+  <script src="/assets/roster/stylized-craft.js"></script>
+  <script src="/assets/roster/codex-atlas.js"></script>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
+
+    // Dedicated offscreen layer for Layer 4 (chasing actor) single-pass compositing
+    const petCanvas = document.createElement("canvas");
+    const petCtx = petCanvas.getContext("2d", { alpha: true });
+
+    const yieldEl = document.getElementById("yieldIsland");
+    const yieldTitleEl = document.getElementById("yieldTitle");
+    const yieldSubEl = document.getElementById("yieldSub");
+    const yieldBarFillEl = document.getElementById("yieldBarFill");
+    const btnYieldContinue = document.getElementById("btnYieldContinue");
+    const btnYieldCancel = document.getElementById("btnYieldCancel");
+
+    const reducedMotion = Boolean(
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    const LEGACY_ALIASES = {
+      "gemini-neon":      { skin: "sprite-hero",     variant: "gemini-neon" },
+      "gemini-blackcat":  { skin: "sprite-hero",     variant: "blackcat" },
+      "gemini-classic":   { skin: "sprite-hero",     variant: "gemini-classic" },
+      "warrior":          { skin: "sprite-hero",     variant: "warrior" },
+      "ironclad-warrior": { skin: "sprite-hero",     variant: "warrior" },
+      "spider":           { skin: "arthropod",       variant: "prism" },
+      "whale":            { skin: "glyph-blueprint", variant: "whale" },
+      "braille-cat":      { skin: "glyph-blueprint", variant: "braille-cat" },
+      "blueprint-line":   { skin: "glyph-blueprint", variant: "blueprint-line" },
+      "odm":              { skin: "fantasy-actor",   variant: "odm" },
+      "angel":            { skin: "fantasy-actor",   variant: "angel" },
+      "prism-spirit":     { skin: "fantasy-actor",   variant: "angel" },
+      "cat":              { skin: "fantasy-actor",   variant: "cat" },
+      "cyber-cat":        { skin: "fantasy-actor",   variant: "cat" },
+      "skeleton":         { skin: "fantasy-actor",   variant: "skeleton" },
+      "gemini":           { skin: "fantasy-actor",   variant: "gemini-star" },
+      "gemini-star":      { skin: "fantasy-actor",   variant: "gemini-star" },
+      "ink":              { skin: "stylized-craft",  variant: "ink" },
+      "pixel":            { skin: "stylized-craft",  variant: "pixel" },
+      "poly3d":           { skin: "stylized-craft",  variant: "poly3d" },
+      "hologram":         { skin: "stylized-craft",  variant: "hologram" },
+      "origami":          { skin: "stylized-craft",  variant: "origami" },
+    };
+
+    const LEGACY_VARIANT_ALIASES = {
+      "sprite-hero": { neon: "gemini-neon", "ironclad-warrior": "warrior" },
+      "fantasy-actor": { gemini: "gemini-star", "cyber-cat": "cat", "prism-spirit": "angel" },
+    };
+
+    const DEFAULT_CLASS_VARIANTS = {
+      "sprite-hero": "gemini-neon",
+      "arthropod": "prism",
+      "glyph-blueprint": "whale",
+      "fantasy-actor": "odm",
+      "stylized-craft": "ink",
+    };
+
+    const BUILTIN_CLASS_IDS = new Set([
+      "sprite-hero",
+      "arthropod",
+      "glyph-blueprint",
+      "fantasy-actor",
+      "stylized-craft",
+    ]);
+
+    const CLASS_VARIANT_ROSTER_MAP = {
+      "sprite-hero:gemini-neon":    { rosterId: "gemini-neon",    rosterVariant: "neon" },
+      "sprite-hero:blackcat":       { rosterId: "gemini-neon",    rosterVariant: "blackcat" },
+      "sprite-hero:gemini-classic": { rosterId: "gemini-classic", rosterVariant: "" },
+      "sprite-hero:warrior":        { rosterId: "warrior",        rosterVariant: "" },
+      "arthropod:prism":            { rosterId: "spider",         rosterVariant: "prism" },
+      "arthropod:carbon":           { rosterId: "spider",         rosterVariant: "carbon" },
+      "arthropod:centipede":        { rosterId: "spider",         rosterVariant: "centipede" },
+      "arthropod:walknet":          { rosterId: "spider",         rosterVariant: "walknet" },
+      "arthropod:limbo":            { rosterId: "spider",         rosterVariant: "limbo" },
+      "glyph-blueprint:whale":          { rosterId: "whale",          rosterVariant: "" },
+      "glyph-blueprint:braille-cat":    { rosterId: "braille-cat",    rosterVariant: "" },
+      "glyph-blueprint:blueprint-line": { rosterId: "blueprint-line", rosterVariant: "" },
+      "fantasy-actor:odm":          { rosterId: "odm",            rosterVariant: "" },
+      "fantasy-actor:angel":        { rosterId: "angel",          rosterVariant: "" },
+      "fantasy-actor:cat":          { rosterId: "cat",            rosterVariant: "" },
+      "fantasy-actor:skeleton":     { rosterId: "skeleton",       rosterVariant: "" },
+      "fantasy-actor:gemini-star":  { rosterId: "gemini",         rosterVariant: "" },
+      "stylized-craft:ink":         { rosterId: "ink",            rosterVariant: "" },
+      "stylized-craft:pixel":       { rosterId: "pixel",          rosterVariant: "" },
+      "stylized-craft:poly3d":      { rosterId: "poly3d",         rosterVariant: "" },
+      "stylized-craft:hologram":    { rosterId: "hologram",       rosterVariant: "" },
+      "stylized-craft:origami":     { rosterId: "origami",        rosterVariant: "" },
+    };
+
+    const STAGE_FRAMING = {
+      "gemini-neon":      { baseScale: 1.66, yOffset:  0, groundWalker: false },
+      "gemini-classic":   { baseScale: 1.66, yOffset:  0, groundWalker: false },
+      "warrior":          { baseScale: 1.68, yOffset:  2, groundWalker: true  },
+      "gemini":           { baseScale: 2.02, yOffset:  0, groundWalker: false },
+      "spider:prism":     { baseScale: 1.02, yOffset:  4, groundWalker: true  },
+      "spider:carbon":    { baseScale: 1.02, yOffset:  4, groundWalker: true  },
+      "spider:centipede": { baseScale: 0.90, yOffset:  3, groundWalker: true  },
+      "spider:walknet":   { baseScale: 1.12, yOffset:  4, groundWalker: true  },
+      "spider:limbo":     { baseScale: 0.86, yOffset:  8, groundWalker: true  },
+      "whale":            { baseScale: 0.96, yOffset: -2, groundWalker: false },
+      "braille-cat":      { baseScale: 1.85, yOffset:  2, groundWalker: false },
+      "blueprint-line":   { baseScale: 1.92, yOffset:  2, groundWalker: false },
+      "angel":            { baseScale: 2.02, yOffset:  2, groundWalker: false },
+      "cat":              { baseScale: 2.08, yOffset:  4, groundWalker: false },
+      "skeleton":         { baseScale: 1.96, yOffset:  4, groundWalker: false },
+      "odm":              { baseScale: 1.98, yOffset:  4, groundWalker: false },
+      "ink":              { baseScale: 1.95, yOffset:  2, groundWalker: false },
+      "pixel":            { baseScale: 1.95, yOffset:  2, groundWalker: true  },
+      "poly3d":           { baseScale: 1.85, yOffset:  0, groundWalker: false },
+      "hologram":         { baseScale: 1.92, yOffset:  0, groundWalker: false },
+      "origami":          { baseScale: 1.95, yOffset:  2, groundWalker: false },
+    };
+
+    const SKIN_LABELS = {
+      "sprite-hero": "精修精灵图",
+      "arthropod": "节肢机械虫群",
+      "glyph-blueprint": "字符与工程线",
+      "fantasy-actor": "幻想物理剧场",
+      "stylized-craft": "风格化工艺材质",
+      "minimal-reticle": "极简精密准星",
+      "custom": "自定义化身",
+    };
+
+    const VARIANT_LABELS = {
+      "gemini-neon": "霓虹猫耳娘",
+      "blackcat": "霓虹异瞳黑猫",
+      "gemini-classic": "双子星芒 · 经典",
+      "warrior": "铁壁狂战",
+      "prism": "棱镜玻璃蛛",
+      "carbon": "碳纤机甲蛛",
+      "centipede": "机械蜈蚣",
+      "walknet": "全息步态蛛",
+      "limbo": "暗影潜行蛛",
+      "whale": "字符画巨鲸",
+      "braille-cat": "盲文点阵星猫",
+      "blueprint-line": "建筑蓝图线灵",
+      "odm": "立体机动斥候",
+      "angel": "神圣天使",
+      "cat": "可爱橘猫",
+      "skeleton": "幽灵骷髅",
+      "gemini-star": "星浮双子矢量",
+      "ink": "水墨剪影浮雕",
+      "pixel": "8-bit 像素侠",
+      "poly3d": "实时真 3D 辅助机",
+      "hologram": "光学全息流体",
+      "origami": "12fps 折纸定格",
+    };
+
+    const DEFAULT_ROW_SPECS = {
+      idle:            { row: 0, frames: 6, fps: 6,  loop: true  },
+      "running-right": { row: 1, frames: 8, fps: 12, loop: true  },
+      "running-left":  { row: 2, frames: 8, fps: 12, loop: true  },
+      waving:          { row: 3, frames: 4, fps: 8,  loop: false },
+      jumping:         { row: 4, frames: 5, fps: 10, loop: false },
+      failed:          { row: 5, frames: 8, fps: 10, loop: true  },
+      waiting:         { row: 6, frames: 6, fps: 6,  loop: true  },
+      running:         { row: 7, frames: 6, fps: 9,  loop: true  },
+      review:          { row: 8, frames: 6, fps: 7,  loop: true  },
+    };
+
+    // Fallback mirror of specs/skins-catalog.json v5.0.0 renderCapabilities (hydrated from /api/catalog on boot)
+    const DEFAULT_RENDER_CAPABILITY = Object.freeze({
+      intrinsicShadow: false,
+      intrinsicAura: false,
+      intrinsicCastingFx: false,
+      intrinsicTrail: false,
+      stageHaloDefault: false,
+    });
+
+    const CODEX_ATLAS_RENDER_CAPABILITY = Object.freeze({
+      intrinsicShadow: true,
+      intrinsicAura: false,
+      intrinsicCastingFx: false,
+      intrinsicTrail: false,
+      stageHaloDefault: false,
+    });
+
+    const FALLBACK_RENDER_CAPABILITIES = {
+      "sprite-hero":     { intrinsicShadow: false, intrinsicAura: true,  intrinsicCastingFx: true,  intrinsicTrail: true,  stageHaloDefault: false },
+      "arthropod":       { intrinsicShadow: true,  intrinsicAura: false, intrinsicCastingFx: true,  intrinsicTrail: true,  stageHaloDefault: false },
+      "glyph-blueprint": { intrinsicShadow: false, intrinsicAura: true,  intrinsicCastingFx: true,  intrinsicTrail: true,  stageHaloDefault: false },
+      "fantasy-actor":   { intrinsicShadow: false, intrinsicAura: false, intrinsicCastingFx: true,  intrinsicTrail: true,  stageHaloDefault: false },
+      "stylized-craft":  { intrinsicShadow: false, intrinsicAura: false, intrinsicCastingFx: true,  intrinsicTrail: true,  stageHaloDefault: false },
+      "minimal-reticle": { intrinsicShadow: false, intrinsicAura: false, intrinsicCastingFx: false, intrinsicTrail: false, stageHaloDefault: false },
+    };
+
+    const FALLBACK_VARIANT_CAPABILITIES = {
+      "sprite-hero:warrior":            { intrinsicShadow: true,  intrinsicAura: false, intrinsicCastingFx: true, intrinsicTrail: true, stageHaloDefault: false },
+      "glyph-blueprint:blueprint-line": { intrinsicShadow: false, intrinsicAura: false, intrinsicCastingFx: true, intrinsicTrail: true, stageHaloDefault: false },
+      "fantasy-actor:angel":            { intrinsicShadow: false, intrinsicAura: true,  intrinsicCastingFx: true, intrinsicTrail: true, stageHaloDefault: false },
+      "fantasy-actor:cat":              { intrinsicShadow: true,  intrinsicAura: false, intrinsicCastingFx: true, intrinsicTrail: true, stageHaloDefault: false },
+      "fantasy-actor:gemini-star":      { intrinsicShadow: false, intrinsicAura: true,  intrinsicCastingFx: true, intrinsicTrail: true, stageHaloDefault: false },
+      "stylized-craft:pixel":           { intrinsicShadow: true,  intrinsicAura: true,  intrinsicCastingFx: true, intrinsicTrail: true, stageHaloDefault: false },
+      "stylized-craft:hologram":        { intrinsicShadow: false, intrinsicAura: true,  intrinsicCastingFx: true, intrinsicTrail: true, stageHaloDefault: false },
+    };
+
+    // ---------- Canonical Synchronized Frame State ----------
+    const frame = {
+      screenW: window.innerWidth || 1440,
+      screenH: window.innerHeight || 810,
+      dpiScale: Math.min(window.devicePixelRatio || 1, 2.0),
+      effectiveAlpha: 0,
+      windDown: 0,
+      systemLightTheme: false,
+      handoffActive: false,
+      aiSessionActive: false,
+      masked: false,
+      fsmState: "STANDBY",
+      mood: "idle",
+      spritePose: "idle",
+      actionPose: "standby",
+      held: false,
+      banner: "",
+      actor: { x: 720, y: 405, vx: 0, vy: 0, facing: 1, anchorX: 720, anchorY: 405 },
+      target: { x: 640, y: 405, kind: "move" },
+      pointer: { x: 640, y: 405, vx: 0, vy: 0, pressed: false, typingDimMul: 1.0, visible: false },
+      trail: [],
+      ripples: [],
+      sparks: [],
+      hud: { locks: [], grid: null, motionPlan: null, verdicts: [], safetyBanner: null },
+      yield: {
+        active: false,
+        reason: "真人已接管键鼠",
+        remainingMs: 0,
+        totalMs: 3500,
+        retryIndex: 1,
+        maxRetries: 3,
+      },
+      config: {
+        skin: "sprite-hero",
+        variant: "gemini-neon",
+        variants: {
+          "sprite-hero": "gemini-neon",
+          "arthropod": "prism",
+          "glyph-blueprint": "whale",
+          "fantasy-actor": "odm",
+          "stylized-craft": "ink",
+        },
+        followMode: "chase_target",
+        cursorMode: "native",
+        cursorSkin: "prism_blade",
+        actorScale: 1.0,
+        standoffDx: 74,
+        typingPointerPolicy: "auto_dim",
+        actorFxPolicy: "auto",
+        showActor: true,
+        showBeamToTarget: true,
+        showCursorTrail: true,
+        showClickRipples: true,
+        showEdgeAura: true,
+        showKeySparks: true,
+        showStatusPill: false,
+        opacity: 0.96,
+        customSpritePath: "",
+        customAtlasPath: "",
+      },
+    };
+
+    const rt = {
+      W: window.innerWidth || 1440,
+      H: window.innerHeight || 810,
+      dpr: Math.min(window.devicePixelRatio || 1, 2.0),
+      rafId: 0,
+      lastTs: performance.now(),
+      time: 0,
+      wasActive: false,
+      lastPushAt: 0,
+      pollInFlight: false,
+      demoMode: false,
+
+      // Active roster archetype runtime
+      activeSkin: "",
+      activeVariant: "",
+      activeRenderScale: 1.0,
+      petState: null,
+
+      // SSOT renderCapabilities hydrated from /api/catalog (specs/skins-catalog.json)
+      catalogLoaded: false,
+      catalogCapabilities: Object.assign({}, FALLBACK_RENDER_CAPABILITIES),
+      catalogVariantCapabilities: Object.assign({}, FALLBACK_VARIANT_CAPABILITIES),
+      lastActorFxLayers: {
+        stageBeam: false,
+        stageDashOrbs: false,
+        stageHalo: false,
+        stageDashRing: false,
+      },
+
+      // Custom Codex Atlas & Single Custom PNG caches
+      atlasKey: "",
+      atlasPetDef: null,
+      atlasPetState: null,
+      atlasFallbackImg: null,
+      atlasAnimState: "idle",
+      atlasAnimTime: 0,
+      customSpriteKey: "",
+      customSpriteImg: null,
+
+      // Velocity dash ghost trail & local pet-emitted particles
+      dashGhosts: [],
+      localParticles: [],
+      localRings: [],
+      prevTargetX: NaN,
+      prevTargetY: NaN,
+      prevActionPose: "standby",
+      charPulseAcc: 0,
+      charPulseIndex: 0,
+      hopPhase: 0,
+      yieldResolving: false,
+    };
+
+    // ---------- Canvas Sizing (Capped at DPR 2.0 for 4K 60fps Crispness) ----------
+    function syncCanvasSize(force = false) {
+      const targetW = Math.max(320, Math.round(window.innerWidth || frame.screenW || 1440));
+      const targetH = Math.max(200, Math.round(window.innerHeight || frame.screenH || 810));
+      const dpr = Math.min(window.devicePixelRatio || frame.dpiScale || 1, 2.0);
+      if (!force && rt.W === targetW && rt.H === targetH && Math.abs(rt.dpr - dpr) < 0.001) return;
+      rt.W = targetW;
+      rt.H = targetH;
+      rt.dpr = dpr;
+      const bw = Math.max(1, Math.round(targetW * dpr));
+      const bh = Math.max(1, Math.round(targetH * dpr));
+      canvas.width = bw;
+      canvas.height = bh;
+      petCanvas.width = bw;
+      petCanvas.height = bh;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      petCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    syncCanvasSize(true);
+    window.addEventListener("resize", () => syncCanvasSize(false));
+
+    // ---------- IPC Bridge (Stage -> Rust WebView2 Host) ----------
+    function postHostIpc(payload) {
+      const msg = typeof payload === "string" ? payload : JSON.stringify(payload);
+      try {
+        if (window.ipc && typeof window.ipc.postMessage === "function") {
+          window.ipc.postMessage(msg);
+          return true;
+        }
+        if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
+          window.chrome.webview.postMessage(msg);
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    function sendYieldDecision(action) {
+      if (rt.yieldResolving) return;
+      rt.yieldResolving = true;
+      setTimeout(() => { rt.yieldResolving = false; }, 350);
+
+      postHostIpc({ type: "yield_resolve", action });
+      fetch("/api/yield-resolve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      }).catch(() => {});
+
+      // Immediate responsive visual dismissal until next host frame
+      frame.yield.active = false;
+      syncYieldIslandDom();
+    }
+
+    btnYieldContinue.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sendYieldDecision("continue");
+    });
+    btnYieldCancel.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sendYieldDecision("cancel");
+    });
+
+    function syncYieldIslandDom() {
+      const y = frame.yield;
+      const active = Boolean(y && y.active && !frame.masked);
+      if (!active) {
+        yieldEl.classList.remove("visible");
+        return;
+      }
+      const reason = String(y.reason || "检测到真人接管").trim();
+      yieldTitleEl.textContent = reason.includes("礼让") ? reason : `礼让暂停 · ${reason}`;
+      const retryIdx = Math.max(1, Number(y.retryIndex) || 1);
+      const maxRet = Math.max(retryIdx, Number(y.maxRetries) || 3);
+      const remMs = Math.max(0, Number(y.remainingMs) || 0);
+      const totMs = Math.max(100, Number(y.totalMs) || 3500);
+      yieldSubEl.textContent = `${retryIdx}/${maxRet} · ${(remMs / 1000).toFixed(1)}s 后自动重试`;
+      const pct = clamp((remMs / totMs) * 100, 0, 100);
+      yieldBarFillEl.style.width = `${pct.toFixed(1)}%`;
+      yieldEl.classList.add("visible");
+    }
+
+    // ---------- Palette, Skin & Framing Helpers ----------
+    function hexToRgba(hex, alpha) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+      if (!m) return `rgba(34, 211, 238, ${alpha})`;
+      const n = parseInt(m[1], 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+    }
+
+    function normalizeVariantForClass(skinId, rawVar) {
+      const lower = String(rawVar || "").toLowerCase().trim();
+      if (!lower) return "";
+      const map = LEGACY_VARIANT_ALIASES[skinId];
+      return (map && map[lower]) ? map[lower] : lower;
+    }
+
+    function resolveSkinAndVariant(cfg) {
+      const rawInput = String(cfg?.skin || "sprite-hero").toLowerCase().trim();
+      let skinId = rawInput || "sprite-hero";
+      let aliasVariant = "";
+      if (LEGACY_ALIASES[skinId]) {
+        const mapped = LEGACY_ALIASES[skinId];
+        skinId = mapped.skin;
+        aliasVariant = mapped.variant || "";
+      }
+      const explicitVar = cfg?.variant ? normalizeVariantForClass(skinId, cfg.variant) : "";
+      const varMap = cfg?.variants && typeof cfg.variants === "object" ? cfg.variants : {};
+      let variant = "";
+      if (skinId === "minimal-reticle" || skinId === "custom") {
+        variant = "";
+      } else if (explicitVar && CLASS_VARIANT_ROSTER_MAP[`${skinId}:${explicitVar}`]) {
+        variant = explicitVar;
+      } else if (aliasVariant) {
+        variant = aliasVariant;
+      } else if (varMap[skinId]) {
+        const mv = normalizeVariantForClass(skinId, varMap[skinId]);
+        variant = CLASS_VARIANT_ROSTER_MAP[`${skinId}:${mv}`] ? mv : (DEFAULT_CLASS_VARIANTS[skinId] || "");
+      } else {
+        variant = DEFAULT_CLASS_VARIANTS[skinId] || "";
+      }
+      return { skinId, variant };
+    }
+
+    function resolveRosterTarget(skinId, variant) {
+      const v = variant || DEFAULT_CLASS_VARIANTS[skinId] || "";
+      const hit = CLASS_VARIANT_ROSTER_MAP[`${skinId}:${v}`];
+      if (hit) return hit;
+      const defV = DEFAULT_CLASS_VARIANTS[skinId] || "";
+      return CLASS_VARIANT_ROSTER_MAP[`${skinId}:${defV}`] || { rosterId: "gemini-neon", rosterVariant: "neon" };
+    }
+
+    function getFraming(rosterId, rosterVariant) {
+      const key = rosterVariant ? `${rosterId}:${rosterVariant}` : rosterId;
+      return STAGE_FRAMING[key] || STAGE_FRAMING[rosterId] || { baseScale: 1.5, yOffset: 0, groundWalker: false };
+    }
+
+    function resolveActorFxPolicy(cfg) {
+      const raw = String(cfg?.actorFxPolicy || "auto").toLowerCase().trim();
+      if (raw === "character_only" || raw === "stage_enhanced") return raw;
+      return "auto";
+    }
+
+    function getRenderCapabilities(skinId, variant = "", useCodexAtlas = false) {
+      if (useCodexAtlas) return CODEX_ATLAS_RENDER_CAPABILITY;
+      const sk = String(skinId || "").toLowerCase();
+      const v = String(variant || "").toLowerCase();
+      if (sk && v && rt.catalogVariantCapabilities[`${sk}:${v}`]) {
+        return rt.catalogVariantCapabilities[`${sk}:${v}`];
+      }
+      return rt.catalogCapabilities[sk] || DEFAULT_RENDER_CAPABILITY;
+    }
+
+    async function loadCatalogCapabilities() {
+      try {
+        const res = await fetch("/api/catalog", { cache: "no-store" });
+        if (!res.ok) return;
+        const cat = await res.json();
+        const skins = cat && cat.skins && typeof cat.skins === "object" ? cat.skins : null;
+        if (!skins) return;
+        for (const [id, meta] of Object.entries(skins)) {
+          const sk = id.toLowerCase();
+          const rc = meta && meta.renderCapabilities;
+          let classCaps = DEFAULT_RENDER_CAPABILITY;
+          if (rc && typeof rc === "object") {
+            classCaps = {
+              intrinsicShadow: Boolean(rc.intrinsicShadow),
+              intrinsicAura: Boolean(rc.intrinsicAura),
+              intrinsicCastingFx: Boolean(rc.intrinsicCastingFx),
+              intrinsicTrail: Boolean(rc.intrinsicTrail),
+              stageHaloDefault: Boolean(rc.stageHaloDefault),
+            };
+            rt.catalogCapabilities[sk] = classCaps;
+          }
+          if (Array.isArray(meta?.variants)) {
+            for (const v of meta.variants) {
+              if (v && v.id && v.renderCapabilities && typeof v.renderCapabilities === "object") {
+                const vrc = v.renderCapabilities;
+                rt.catalogVariantCapabilities[`${sk}:${String(v.id).toLowerCase()}`] = {
+                  intrinsicShadow: typeof vrc.intrinsicShadow === "boolean" ? vrc.intrinsicShadow : classCaps.intrinsicShadow,
+                  intrinsicAura: typeof vrc.intrinsicAura === "boolean" ? vrc.intrinsicAura : classCaps.intrinsicAura,
+                  intrinsicCastingFx: typeof vrc.intrinsicCastingFx === "boolean" ? vrc.intrinsicCastingFx : classCaps.intrinsicCastingFx,
+                  intrinsicTrail: typeof vrc.intrinsicTrail === "boolean" ? vrc.intrinsicTrail : classCaps.intrinsicTrail,
+                  stageHaloDefault: typeof vrc.stageHaloDefault === "boolean" ? vrc.stageHaloDefault : classCaps.stageHaloDefault,
+                };
+              }
+            }
+          }
+        }
+        rt.catalogLoaded = true;
+      } catch {
+        // Offline standalone preview keeps SSOT-aligned fallback capabilities
+      }
+    }
+
+    function resolveThemeColors(skinId, variant) {
+      let primary = "#22D3EE";
+      let accent = "#F472B6";
+      if (skinId === "sprite-hero") {
+        if (variant === "blackcat") { primary = "#F472B6"; accent = "#22D3EE"; }
+        else if (variant === "gemini-classic") { primary = "#818CF8"; accent = "#F472B6"; }
+        else if (variant === "warrior") { primary = "#F97316"; accent = "#E11D48"; }
+        else { primary = "#22D3EE"; accent = "#F472B6"; }
+      } else if (skinId === "arthropod") {
+        if (variant === "carbon") { primary = "#F59E0B"; accent = "#38BDF8"; }
+        else if (variant === "centipede") { primary = "#A855F7"; accent = "#34D399"; }
+        else if (variant === "walknet") { primary = "#34D399"; accent = "#38BDF8"; }
+        else if (variant === "limbo") { primary = "#E2E8F0"; accent = "#94A3B8"; }
+        else { primary = "#00E5FF"; accent = "#A855F7"; }
+      } else if (skinId === "glyph-blueprint") {
+        if (variant === "braille-cat") { primary = "#A78BFA"; accent = "#38BDF8"; }
+        else if (variant === "blueprint-line") { primary = "#38BDF8"; accent = "#0EA5E9"; }
+        else { primary = "#38BDF8"; accent = "#818CF8"; }
+      } else if (skinId === "fantasy-actor") {
+        if (variant === "angel") { primary = "#FBBF24"; accent = "#38BDF8"; }
+        else if (variant === "cat") { primary = "#FB923C"; accent = "#F472B6"; }
+        else if (variant === "skeleton") { primary = "#34D399"; accent = "#A78BFA"; }
+        else if (variant === "gemini-star") { primary = "#60A5FA"; accent = "#C084FC"; }
+        else { primary = "#38BDF8"; accent = "#34D399"; }
+      } else if (skinId === "stylized-craft") {
+        if (variant === "pixel") { primary = "#4ADE80"; accent = "#38BDF8"; }
+        else if (variant === "poly3d") { primary = "#F59E0B"; accent = "#38BDF8"; }
+        else if (variant === "hologram") { primary = "#22D3EE"; accent = "#F472B6"; }
+        else if (variant === "origami") { primary = "#FB923C"; accent = "#FDE047"; }
+        else { primary = "#818CF8"; accent = "#BAE6FD"; }
+      } else if (skinId === "minimal-reticle") {
+        primary = "#60A5FA"; accent = "#818CF8";
+      }
+
+      let auraPrimary = primary;
+      let auraAccent = accent;
+      const mood = String(frame.mood || "idle");
+      const fsm = String(frame.fsmState || "STANDBY");
+      const pose = String(frame.actionPose || "standby");
+
+      if (frame.held || mood === "holding" || pose === "tether_pull") {
+        // Decoupled from alert amber (#F59E0B is strictly reserved for human preempt/alert/Yield Island)
+        auraPrimary = primary; auraAccent = "#E0F2FE";
+      } else if (mood === "alert" || mood === "waiting" || fsm === "MANUAL_TAKEOVER_CUE" || pose === "yield_step") {
+        auraPrimary = "#FBBF24"; auraAccent = "#F59E0B";
+      } else if (mood === "happy" || pose === "celebrate_hop") {
+        auraPrimary = "#34D399"; auraAccent = "#22D3EE";
+      } else if (mood === "blush" || pose === "flustered_shake") {
+        auraPrimary = "#FB7185"; auraAccent = "#F43F5E";
+      }
+
+      return { primary, accent, auraPrimary, auraAccent };
+    }
+
+    // ---------- Drawing Primitives ----------
+    function drawFourPointStar(c, x, y, r, rotRad, fill) {
+      const inner = r * 0.27;
+      c.save();
+      c.translate(x, y);
+      c.rotate(rotRad);
+      c.fillStyle = fill;
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : inner;
+        const a = (i * Math.PI) / 4;
+        const px = Math.cos(a) * rad;
+        const py = Math.sin(a) * rad;
+        if (i === 0) c.moveTo(px, py);
+        else c.lineTo(px, py);
+      }
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+
+    function drawSparkTriPass(c, x, y, r, rotRad, color, alpha) {
+      if (alpha <= 0.01 || r <= 0.3) return;
+      drawFourPointStar(c, x, y, r + 1.5, rotRad, `rgba(7, 11, 24, ${(alpha * 0.56).toFixed(3)})`);
+      drawFourPointStar(c, x, y, r, rotRad, hexToRgba(color, alpha));
+      drawFourPointStar(c, x, y, r * 0.44, rotRad, `rgba(255, 255, 255, ${(alpha * 0.94).toFixed(3)})`);
+    }
+
+    function drawRoundedRectPath(c, x, y, w, h, r) {
+      const rr = Math.min(r, w * 0.5, h * 0.5);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.lineTo(x + w - rr, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + rr);
+      c.lineTo(x + w, y + h - rr);
+      c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      c.lineTo(x + rr, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - rr);
+      c.lineTo(x, y + rr);
+      c.quadraticCurveTo(x, y, x + rr, y);
+      c.closePath();
+    }
+
+    function evalQuad(x0, y0, mx, my, x1, y1, t) {
+      const inv = 1 - t;
+      return {
+        x: inv * inv * x0 + 2 * inv * t * mx + t * t * x1,
+        y: inv * inv * y0 + 2 * inv * t * my + t * t * y1,
+      };
+    }
+
+    // ---------- Pet-Space -> Screen-Space Local FX Adapter ----------
+    const petFxHelper = {
+      reducedMotion,
+      pushParticle(p) {
+        if (reducedMotion) return;
+        const cfg = frame.config || {};
+        if (!cfg.showClickRipples && !cfg.showKeySparks) return;
+        const s = rt.activeRenderScale || 1;
+        if (rt.localParticles.length >= 64) rt.localParticles.shift();
+        rt.localParticles.push({
+          kind: p.kind || "mote",
+          glyph: p.glyph || null,
+          x: (p.x || 0) * s,
+          y: (p.y || 0) * s,
+          vx: (p.vx || 0) * s,
+          vy: (p.vy || 0) * s,
+          gravity: (p.gravity ?? 24) * s,
+          drag: p.drag ?? 0.92,
+          size: clamp((p.size || 2.4) * Math.min(s, 1.45), 1.5, 6.5),
+          rot: p.rot || 0,
+          vrot: p.vrot || 0,
+          life: 0,
+          maxLife: clamp(p.maxLife || 0.42, 0.16, 0.75),
+          color: p.color || "#22D3EE",
+        });
+      },
+      emitBurst(x, y, count, colors, opts = null) {
+        if (reducedMotion || !frame.config?.showClickRipples) return;
+        const s = rt.activeRenderScale || 1;
+        const cols = Array.isArray(colors) && colors.length ? colors : ["#22D3EE", "#F472B6"];
+        const n = Math.min(count || 6, 10);
+        const spdMul = opts?.speed ?? 0.85;
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / Math.max(1, n) + (Math.random() - 0.5) * 0.45;
+          const spd = (26 + Math.random() * 44) * spdMul * s;
+          petFxHelper.pushParticle({
+            kind: opts?.kind && opts.kind !== "mix" ? opts.kind : (i % 2 === 0 ? "star" : "mote"),
+            glyph: opts?.glyph || null,
+            x,
+            y,
+            vx: (Math.cos(ang) * spd) / s,
+            vy: (Math.sin(ang) * spd) / s - 12,
+            gravity: opts?.gravity ?? 26,
+            drag: opts?.drag ?? 0.91,
+            size: i % 2 === 0 ? 3.2 : 2.0,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 4.5,
+            maxLife: 0.42 + Math.random() * 0.2,
+            color: cols[i % cols.length],
+          });
+        }
+      },
+      emitRing(x, y, color, maxR = 20) {
+        if (reducedMotion || !frame.config?.showClickRipples) return;
+        const s = rt.activeRenderScale || 1;
+        if (rt.localRings.length >= 12) rt.localRings.shift();
+        rt.localRings.push({
+          x: x * s,
+          y: y * s,
+          r: 4 * s,
+          maxR: clamp(maxR * s, 14, 72),
+          life: 0,
+          maxLife: 0.42,
+          color: color || "#22D3EE",
+        });
+      },
+      emitWave() {},
+    };
+
+    // ---------- Roster / Codex Atlas / Custom Single PNG Loaders ----------
+    function getRoster() {
+      return window.StageFxRoster || null;
+    }
+
+    function callPetStep(pet, st, env, fx) {
+      if (typeof pet.step === "function") pet.step(st, env, fx);
+      else if (typeof pet.update === "function") pet.update(st, env, fx);
+    }
+
+    function callPetRender(pet, c, st, env) {
+      if (typeof pet.render === "function") pet.render(c, st, env);
+      else if (typeof pet.draw === "function") pet.draw(c, st, env);
+    }
+
+    function ensurePetInstance(rosterId, rosterVariant, spawnLocal, virtualVp, forceReset = false) {
+      const roster = getRoster();
+      if (!roster) return null;
+      const pet = roster.get(rosterId);
+      if (!pet) return null;
+      if (forceReset || !rt.petState || rt.activeSkin !== rosterId || rt.activeVariant !== rosterVariant) {
+        rt.activeSkin = rosterId;
+        rt.activeVariant = rosterVariant;
+        rt.petState = typeof pet.createState === "function"
+          ? pet.createState({ x: spawnLocal.x, y: spawnLocal.y }, virtualVp, rosterVariant)
+          : { pos: { x: spawnLocal.x, y: spawnLocal.y }, vel: { x: 0, y: 0 }, facing: 1 };
+        if (rosterId === "spider" && rt.petState) {
+          rt.petState.angle = -0.35;
+          if (typeof rt.petState.abdomenAngle === "number") rt.petState.abdomenAngle = -0.35;
+        }
+      }
+      return pet;
+    }
+
+    function ensureCodexAtlas(atlasPath, cx, cy) {
+      const clean = String(atlasPath || "").trim();
+      if (!clean) return null;
+      if (rt.atlasKey !== clean) {
+        rt.atlasKey = clean;
+        rt.atlasPetDef = null;
+        rt.atlasPetState = null;
+        rt.atlasFallbackImg = null;
+        rt.atlasAnimState = "idle";
+        rt.atlasAnimTime = 0;
+        const tokSuffix = window.__SFX_TOKEN__ ? `&token=${encodeURIComponent(window.__SFX_TOKEN__)}` : "";
+        const url = `/api/custom-atlas?v=${encodeURIComponent(clean)}${tokSuffix}`;
+        const api = window.StageFxCodexAtlas;
+        const bundle = { id: "custom", slug: "custom", name: "Custom Atlas", cols: 8, rows: 11, cellWidth: 192, cellHeight: 208 };
+        if (api && typeof api.createSpritePetDefinition === "function") {
+          rt.atlasPetDef = api.createSpritePetDefinition(bundle, url);
+          rt.atlasPetState = rt.atlasPetDef.createState({ x: cx, y: cy });
+        } else {
+          const img = new Image();
+          img.decoding = "async";
+          img.src = url;
+          rt.atlasFallbackImg = img;
+        }
+      }
+      return true;
+    }
+
+    function drawCodexAtlasFallback(c, cx, cy, scale, codexState, lookDx, lookDy, dt) {
+      const img = rt.atlasFallbackImg;
+      if (!img || !img.complete || !img.naturalWidth) return false;
+      const cols = 8;
+      const rows = (img.naturalHeight / Math.max(1, img.naturalWidth)) < 1.35 ? 9 : 11;
+      if (rt.atlasAnimState !== codexState) {
+        rt.atlasAnimState = codexState;
+        rt.atlasAnimTime = 0;
+      } else {
+        rt.atlasAnimTime += dt;
+      }
+      let row = 0, col = 0;
+      if (!reducedMotion && rows >= 11 && codexState === "idle" && Math.hypot(lookDx, lookDy) >= 38) {
+        const deg = ((Math.atan2(lookDx, -lookDy) * 180) / Math.PI + 360) % 360;
+        const slot = Math.round(deg / 22.5) % 16;
+        row = 9 + Math.floor(slot / 8);
+        col = slot % 8;
+      } else {
+        const spec = DEFAULT_ROW_SPECS[codexState] || DEFAULT_ROW_SPECS.idle;
+        row = clamp(spec.row, 0, rows - 1);
+        const raw = Math.floor(rt.atlasAnimTime * spec.fps);
+        col = clamp(spec.loop ? (raw % spec.frames) : Math.min(spec.frames - 1, raw), 0, cols - 1);
+      }
+      const srcW = img.naturalWidth / cols;
+      const srcH = img.naturalHeight / rows;
+      const targetH = 126 * scale;
+      const targetW = targetH * (srcW / srcH);
+      c.save();
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = "high";
+      c.drawImage(img, col * srcW, row * srcH, srcW, srcH, cx - targetW * 0.5, cy - targetH * 0.52, targetW, targetH);
+      c.restore();
+      return true;
+    }
+
+    function ensureCustomSprite(spritePath) {
+      const clean = String(spritePath || "").trim();
+      if (!clean) return null;
+      if (rt.customSpriteKey !== clean) {
+        rt.customSpriteKey = clean;
+        const img = new Image();
+        img.decoding = "async";
+        const tokSuffix = window.__SFX_TOKEN__ ? `&token=${encodeURIComponent(window.__SFX_TOKEN__)}` : "";
+        img.src = `/api/custom-sprite?v=${encodeURIComponent(clean)}${tokSuffix}`;
+        rt.customSpriteImg = img;
+      }
+      const img = rt.customSpriteImg;
+      return img && img.complete && img.naturalWidth > 0 ? img : null;
+    }
+
+    function mapStageToCodexState() {
+      const pose = String(frame.actionPose || "standby");
+      const speed = Math.hypot(frame.actor?.vx || 0, frame.actor?.vy || 0);
+      if (pose === "celebrate_hop") return "jumping";
+      if (pose === "flustered_shake") return "failed";
+      if (pose === "standby_watch" || pose === "yield_step") return "waiting";
+      if (pose === "click_strike" || pose === "tether_pull" || pose === "caret_knead" || frame.held) return "running";
+      if (speed > 95) return (frame.actor?.vx || 0) < 0 ? "running-left" : "running-right";
+      return "idle";
+    }
+
+    // ---------- Layer 1: Bipolar Self-Contrast Edge Aura (WCAG >= 3:1 on BOTH bright & dark desktops, zero GetPixel) ----------
+    function renderEdgeAura(c, W, H, colA, colB, time, isLightTheme) {
+      const pulse = reducedMotion ? 1 : 0.84 + 0.16 * Math.sin(time * 2.6);
+      const depth = isLightTheme ? 18 : 28;
+      const a0 = (isLightTheme ? 0.22 : 0.24) * pulse;
+      const a1 = (isLightTheme ? 0.06 : 0.08) * pulse;
+
+      c.save();
+      // Top edge
+      let g = c.createLinearGradient(0, 0, 0, depth);
+      g.addColorStop(0, hexToRgba(colA, a0));
+      g.addColorStop(0.55, hexToRgba(colB, a1));
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, depth);
+
+      // Bottom edge
+      g = c.createLinearGradient(0, H, 0, H - depth);
+      g.addColorStop(0, hexToRgba(colB, a0));
+      g.addColorStop(0.55, hexToRgba(colA, a1));
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = g;
+      c.fillRect(0, H - depth, W, depth);
+
+      // Left edge
+      g = c.createLinearGradient(0, 0, depth, 0);
+      g.addColorStop(0, hexToRgba(colA, a0 * 0.9));
+      g.addColorStop(0.55, hexToRgba(colB, a1 * 0.9));
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = g;
+      c.fillRect(0, 0, depth, H);
+
+      // Right edge
+      g = c.createLinearGradient(W, 0, W - depth, 0);
+      g.addColorStop(0, hexToRgba(colB, a0 * 0.9));
+      g.addColorStop(0.55, hexToRgba(colA, a1 * 0.9));
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = g;
+      c.fillRect(W - depth, 0, depth, H);
+
+      // Bipolar outer dark backing stroke (crisp on white Word/Excel/Browser)
+      c.strokeStyle = `rgba(7, 11, 24, ${(0.52 * pulse).toFixed(3)})`;
+      c.lineWidth = 3.8;
+      c.strokeRect(1.5, 1.5, W - 3, H - 3);
+
+      // Bipolar inner luminous neon rim (crisp on dark IDE)
+      const rimGrad = c.createLinearGradient(0, 0, W, H);
+      rimGrad.addColorStop(0, hexToRgba(colA, 0.82 * pulse));
+      rimGrad.addColorStop(0.5, hexToRgba(colB, 0.78 * pulse));
+      rimGrad.addColorStop(1, hexToRgba(colA, 0.82 * pulse));
+      c.strokeStyle = rimGrad;
+      c.lineWidth = 1.8;
+      c.strokeRect(1.5, 1.5, W - 3, H - 3);
+
+      // Crisp 4-corner L-brackets (bipolar dark+neon) for instant AI-control readability on cluttered screens
+      const arm = 20;
+      const m = 6;
+      const corners = [
+        [m, m, 1, 1],
+        [W - m, m, -1, 1],
+        [m, H - m, 1, -1],
+        [W - m, H - m, -1, -1],
+      ];
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      for (const [cx, cy, dx, dy] of corners) {
+        c.beginPath();
+        c.moveTo(cx + dx * arm, cy);
+        c.lineTo(cx, cy);
+        c.lineTo(cx, cy + dy * arm);
+        c.strokeStyle = `rgba(7, 11, 24, ${(0.68 * pulse).toFixed(3)})`;
+        c.lineWidth = 4.2;
+        c.stroke();
+        c.strokeStyle = hexToRgba(colA, 0.95 * pulse);
+        c.lineWidth = 2.0;
+        c.stroke();
+      }
+      c.restore();
+    }
+
+    // ---------- Layer 2.5: Read-Only Semantic CUA HUD (Tier 0 UIA Locks, Compound-Eye Grid, Motion Plan, Verdicts, Safety) ----------
+    function renderSemanticHud(c, W, hud, colA, colB, time, isLightTheme) {
+      if (!hud || typeof hud !== "object") return;
+      c.save();
+
+      // 2.5a. Compound-Eye 1:1 Target-Avoiding Tile Grid (450ms transient flash)
+      if (hud.grid && Array.isArray(hud.grid.tiles) && hud.grid.tiles.length > 0) {
+        const g = hud.grid;
+        const p = clamp((Number(g.age) || 0) / Math.max(0.1, Number(g.maxAge) || 0.45), 0, 1);
+        const a = p < 0.2 ? (p / 0.2) : (1 - (p - 0.2) / 0.8);
+        if (a > 0.02) {
+          c.save();
+          c.setLineDash([6, 5]);
+          for (const t of g.tiles) {
+            c.strokeStyle = `rgba(7, 11, 24, ${(a * 0.42).toFixed(3)})`;
+            c.lineWidth = 2.8;
+            c.strokeRect(t.x, t.y, t.w, t.h);
+            c.strokeStyle = hexToRgba(colA, a * 0.72);
+            c.lineWidth = 1.25;
+            c.strokeRect(t.x, t.y, t.w, t.h);
+          }
+          c.setLineDash([]);
+          if (Array.isArray(g.avoidRects)) {
+            for (const ar of g.avoidRects) {
+              c.strokeStyle = `rgba(7, 11, 24, ${(a * 0.55).toFixed(3)})`;
+              c.lineWidth = 3.2;
+              c.strokeRect(ar.x - 2, ar.y - 2, ar.w + 4, ar.h + 4);
+              c.strokeStyle = `rgba(52, 211, 153, ${(a * 0.92).toFixed(3)})`;
+              c.lineWidth = 1.6;
+              c.strokeRect(ar.x - 2, ar.y - 2, ar.w + 4, ar.h + 4);
+            }
+          }
+          c.restore();
+        }
+      }
+
+      // 2.5b. Anticipatory Motion Plan Preview Path (<= 12 waypoints)
+      if (hud.motionPlan && Array.isArray(hud.motionPlan.waypoints) && hud.motionPlan.waypoints.length >= 2) {
+        const mp = hud.motionPlan;
+        const p = clamp((Number(mp.age) || 0) / Math.max(0.1, Number(mp.maxAge) || 0.6), 0, 1);
+        const a = (1 - p) * 0.55;
+        if (a > 0.02) {
+          const pts = mp.waypoints;
+          c.save();
+          c.lineCap = "round";
+          c.lineJoin = "round";
+          c.setLineDash([5, 6]);
+          c.lineDashOffset = reducedMotion ? 0 : -time * 28;
+          c.beginPath();
+          c.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+          c.strokeStyle = `rgba(7, 11, 24, ${(a * 0.55).toFixed(3)})`;
+          c.lineWidth = 3.4;
+          c.stroke();
+          c.strokeStyle = hexToRgba(colA, a);
+          c.lineWidth = 1.6;
+          c.stroke();
+          c.setLineDash([]);
+          const endPt = pts[pts.length - 1];
+          c.strokeStyle = hexToRgba(colB, a * 1.2);
+          c.lineWidth = 1.6;
+          c.beginPath();
+          c.arc(endPt[0], endPt[1], 7, 0, Math.PI * 2);
+          c.stroke();
+          c.restore();
+        }
+      }
+
+      // 2.5c. Tier 0 UIA Semantic Focus Lock Boxes + Micro Verb Label (600..900ms, never fakes OS mouse)
+      if (Array.isArray(hud.locks)) {
+        for (const lk of hud.locks) {
+          const p = clamp((Number(lk.age) || 0) / Math.max(0.1, Number(lk.maxAge) || 0.85), 0, 1);
+          const a = p < 0.14 ? (p / 0.14) : (1 - (p - 0.14) / 0.86);
+          if (a <= 0.02) continue;
+          const pad = 3;
+          const bx = lk.x - pad;
+          const by = lk.y - pad;
+          const bw = lk.w + pad * 2;
+          const bh = lk.h + pad * 2;
+          const arm = Math.min(14, bw * 0.25, bh * 0.35);
+
+          c.save();
+          c.globalAlpha *= a;
+          // Bipolar bracket corners + subtle tint rim
+          c.strokeStyle = "rgba(7, 11, 24, 0.58)";
+          c.lineWidth = 3.6;
+          c.strokeRect(bx, by, bw, bh);
+          c.strokeStyle = hexToRgba("#2DD4BF", 0.88);
+          c.lineWidth = 1.6;
+          c.strokeRect(bx, by, bw, bh);
+
+          // Corner highlights
+          const cs = [
+            [bx, by, 1, 1],
+            [bx + bw, by, -1, 1],
+            [bx, by + bh, 1, -1],
+            [bx + bw, by + bh, -1, -1],
+          ];
+          c.strokeStyle = "#F8FAFC";
+          c.lineWidth = 2.0;
+          for (const [cx, cy, dx, dy] of cs) {
+            c.beginPath();
+            c.moveTo(cx + dx * arm, cy);
+            c.lineTo(cx, cy);
+            c.lineTo(cx, cy + dy * arm);
+            c.stroke();
+          }
+
+          // Compact verb pill above (or below if near top edge)
+          const label = `UIA · ${lk.verbLabel || lk.controlType || "操作"}`;
+          c.font = '700 10.5px "Segoe UI", "Microsoft YaHei UI", sans-serif';
+          const tw = c.measureText(label).width;
+          const pw = tw + 14;
+          const ph = 18;
+          const px = clamp(bx, 6, Math.max(6, W - pw - 6));
+          const py = by >= ph + 6 ? by - ph - 4 : by + bh + 4;
+          drawRoundedRectPath(c, px, py, pw, ph, 6);
+          c.fillStyle = isLightTheme ? "rgba(15, 23, 42, 0.92)" : "rgba(9, 14, 28, 0.92)";
+          c.fill();
+          c.strokeStyle = "#2DD4BF";
+          c.lineWidth = 1.1;
+          c.stroke();
+          c.fillStyle = "#F0FDFA";
+          c.textAlign = "left";
+          c.textBaseline = "middle";
+          c.fillText(label, px + 7, py + ph * 0.5 + 0.5);
+          c.restore();
+        }
+      }
+
+      // 2.5d. Verification Verdict Stamps (green check / red warning)
+      if (Array.isArray(hud.verdicts)) {
+        for (const vd of hud.verdicts) {
+          const p = clamp((Number(vd.age) || 0) / Math.max(0.1, Number(vd.maxAge) || 0.85), 0, 1);
+          const a = p < 0.15 ? (p / 0.15) : (1 - (p - 0.15) / 0.85);
+          if (a <= 0.02 || !vd.rect) continue;
+          const isOk = vd.verdict === "matched";
+          const col = isOk ? "#34D399" : "#FB7185";
+          const badge = isOk ? "✓ 已核验" : "! 核验不符";
+          c.save();
+          c.globalAlpha *= a;
+          c.font = '700 10.5px "Segoe UI", "Microsoft YaHei UI", sans-serif';
+          const tw = c.measureText(badge).width;
+          const pw = tw + 14;
+          const ph = 19;
+          const px = clamp(vd.rect.x + vd.rect.w - pw, 6, Math.max(6, W - pw - 6));
+          const py = Math.max(6, vd.rect.y - ph - 4);
+          drawRoundedRectPath(c, px, py, pw, ph, 9);
+          c.fillStyle = "rgba(9, 14, 28, 0.94)";
+          c.fill();
+          c.strokeStyle = col;
+          c.lineWidth = 1.4;
+          c.stroke();
+          c.fillStyle = col;
+          c.textAlign = "left";
+          c.textBaseline = "middle";
+          c.fillText(badge, px + 7, py + ph * 0.5 + 0.5);
+          c.restore();
+        }
+      }
+
+      // 2.5e. Safety Kill-Switch / Preempt Receipt Pill
+      if (hud.safetyBanner && hud.safetyBanner.text) {
+        const sb = hud.safetyBanner;
+        const p = clamp((Number(sb.age) || 0) / Math.max(0.1, Number(sb.maxAge) || 1.4), 0, 1);
+        const a = p < 0.12 ? (p / 0.12) : (p > 0.78 ? (1 - (p - 0.78) / 0.22) : 1);
+        if (a > 0.02) {
+          const isKill = sb.level === "kill_switch";
+          const col = isKill ? "#FB7185" : "#F59E0B";
+          c.save();
+          c.globalAlpha *= a;
+          c.font = '700 12px "Segoe UI", "Microsoft YaHei UI", sans-serif';
+          const tw = c.measureText(sb.text).width;
+          const pw = Math.min(W - 32, tw + 34);
+          const ph = 30;
+          const px = (W - pw) * 0.5;
+          const py = 14;
+          drawRoundedRectPath(c, px, py, pw, ph, 15);
+          c.fillStyle = "rgba(15, 23, 42, 0.94)";
+          c.fill();
+          c.strokeStyle = col;
+          c.lineWidth = 1.6;
+          c.stroke();
+          c.fillStyle = col;
+          c.beginPath();
+          c.arc(px + 14, py + ph * 0.5, 4, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#F8FAFC";
+          c.textAlign = "left";
+          c.textBaseline = "middle";
+          c.fillText(sb.text, px + 24, py + ph * 0.5 + 0.5, pw - 32);
+          c.restore();
+        }
+      }
+
+      c.restore();
+    }
+
+    // ---------- Layer 2: Tapered High-Contrast Cursor Trail ----------
+    function renderCursorTrail(c, trail, colA, colB) {
+      if (!Array.isArray(trail) || trail.length < 2) return;
+      const n = trail.length;
+      c.save();
+      c.lineCap = "round";
+      c.lineJoin = "round";
+
+      for (let i = 1; i < n; i++) {
+        const p0 = trail[i - 1];
+        const p1 = trail[i];
+        if (!p0 || !p1) continue;
+        const segLen = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        if (segLen < 0.4 || segLen > 420) continue;
+
+        const maxAge = Math.max(0.05, Number(p1.maxAge) || 0.42);
+        const life = clamp(1 - (Number(p1.age) || 0) / maxAge, 0, 1);
+        const u = i / (n - 1);
+        const w = life * u;
+        if (w <= 0.02) continue;
+
+        // Pass 1: Dark contrast backing (razor crisp on pure white apps)
+        c.strokeStyle = `rgba(7, 11, 24, ${(w * 0.44).toFixed(3)})`;
+        c.lineWidth = 3.0 + w * 8.2;
+        c.beginPath();
+        c.moveTo(p0.x, p0.y);
+        c.lineTo(p1.x, p1.y);
+        c.stroke();
+
+        // Pass 2: Vivid gradient neon ribbon
+        const grad = c.createLinearGradient(p0.x, p0.y, p1.x, p1.y);
+        grad.addColorStop(0, hexToRgba(colA, w * 0.85));
+        grad.addColorStop(1, hexToRgba(colB, w * 0.90));
+        c.strokeStyle = grad;
+        c.lineWidth = 1.6 + w * 5.2;
+        c.beginPath();
+        c.moveTo(p0.x, p0.y);
+        c.lineTo(p1.x, p1.y);
+        c.stroke();
+
+        // Pass 3: Luminous white inner filament on fresher half
+        if (w > 0.35) {
+          c.strokeStyle = `rgba(255, 255, 255, ${((w - 0.35) * 1.15).toFixed(3)})`;
+          c.lineWidth = 0.9 + w * 1.4;
+          c.beginPath();
+          c.moveTo(p0.x, p0.y);
+          c.lineTo(p1.x, p1.y);
+          c.stroke();
+        }
+      }
+      c.restore();
+    }
+
+    // ---------- Layer 3: Curved Casting Beam with Traveling Star Pulses ----------
+    function renderCastingBeam(c, ax, ay, tx, ty, colA, colB, time, strength = 1.0) {
+      const d = Math.hypot(tx - ax, ty - ay);
+      if (d < 16 || d > 1800) return;
+
+      const mx = (ax + tx) * 0.5;
+      const arch = clamp(d * 0.16, 14, 58);
+      const my = Math.min(ay, ty) - arch;
+
+      const grad = c.createLinearGradient(ax, ay, tx, ty);
+      grad.addColorStop(0, colA);
+      grad.addColorStop(1, colB);
+
+      c.save();
+      c.lineCap = "round";
+
+      // Pass 1: Dark contrast backing
+      c.strokeStyle = `rgba(7, 11, 24, ${(0.34 * strength).toFixed(3)})`;
+      c.lineWidth = 7.2 * strength;
+      c.beginPath();
+      c.moveTo(ax, ay);
+      c.quadraticCurveTo(mx, my, tx, ty);
+      c.stroke();
+
+      // Pass 2: Soft neon aura
+      c.strokeStyle = grad;
+      c.globalAlpha = 0.32 * strength;
+      c.lineWidth = 6.2 * strength;
+      c.beginPath();
+      c.moveTo(ax, ay);
+      c.quadraticCurveTo(mx, my, tx, ty);
+      c.stroke();
+
+      // Pass 3: Crisp vivid beam core
+      c.globalAlpha = 0.92 * strength;
+      c.lineWidth = 2.0 * strength;
+      c.beginPath();
+      c.moveTo(ax, ay);
+      c.quadraticCurveTo(mx, my, tx, ty);
+      c.stroke();
+
+      // Pass 4: Inner white plasma core
+      c.strokeStyle = "#ffffff";
+      c.globalAlpha = 0.78 * strength;
+      c.lineWidth = 0.85 * strength;
+      c.beginPath();
+      c.moveTo(ax, ay);
+      c.quadraticCurveTo(mx, my, tx, ty);
+      c.stroke();
+
+      c.globalAlpha = 1;
+      // Pass 5: Traveling star pulses
+      if (!reducedMotion) {
+        const count = d > 120 ? 3 : 2;
+        for (let i = 0; i < count; i++) {
+          const u = (time * 2.6 + i / count) % 1;
+          const pt = evalQuad(ax, ay, mx, my, tx, ty, u);
+          const envA = Math.sin(u * Math.PI) * strength;
+          drawSparkTriPass(c, pt.x, pt.y, 4.4 + envA * 2.2, time * 5.2 + i, i % 2 === 0 ? colA : colB, envA * 0.95);
+        }
+      }
+      // Target lock convergence sparkle
+      drawSparkTriPass(c, tx, ty, 6.2 + Math.sin(time * 12) * 1.1, time * 4.0, colB, 0.9 * strength);
+      c.restore();
+    }
+
+    // ---------- Layer 5: Ripples, Active Hold Latch Ring & 3-Pass Star Sparks ----------
+    function renderRippleItem(c, rp, time) {
+      const maxAge = Math.max(0.08, Number(rp.maxAge) || 0.55);
+      const p = clamp((Number(rp.age) || 0) / maxAge, 0, 1);
+      if (p >= 1) return;
+      const easeOut = 1 - Math.pow(1 - p, 3);
+      const a = (1 - p) * 0.92;
+      const x = rp.x;
+      const y = rp.y;
+      const style = String(rp.style || "click_burst");
+      const col = rp.color || (
+        style === "preempt_ring" ? "#F59E0B"
+        : style === "lock_in" ? "#38BDF8"
+        : style === "success_ring" ? "#34D399"
+        : style === "error_ring" ? "#FB7185"
+        : style === "key_wave" ? "#38BDF8"
+        : "#22D3EE"
+      );
+
+      c.save();
+      if (style === "key_wave") {
+        // Vertical caret pulse waves expanding left/right of text caret
+        const spread = 4 + easeOut * 22;
+        const barH = 14 + (1 - p) * 10;
+        for (const side of [-1, 1]) {
+          const bx = x + side * spread;
+          c.strokeStyle = `rgba(7, 11, 24, ${(a * 0.48).toFixed(3)})`;
+          c.lineWidth = 4.2;
+          c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(bx, y - barH * 0.5);
+          c.lineTo(bx, y + barH * 0.5);
+          c.stroke();
+
+          c.strokeStyle = hexToRgba(col, a);
+          c.lineWidth = 2.0;
+          c.beginPath();
+          c.moveTo(bx, y - barH * 0.5);
+          c.lineTo(bx, y + barH * 0.5);
+          c.stroke();
+        }
+      } else if (style === "wheel_chevron") {
+        // Stacked glowing scroll chevrons
+        const drift = easeOut * 20;
+        for (let k = 0; k < 2; k++) {
+          const cy = y - 8 + k * 11 + drift * 0.45;
+          const w = 9 + k * 2;
+          c.strokeStyle = `rgba(7, 11, 24, ${(a * 0.45).toFixed(3)})`;
+          c.lineWidth = 4.2;
+          c.lineCap = "round";
+          c.lineJoin = "round";
+          c.beginPath();
+          c.moveTo(x - w, cy - 4);
+          c.lineTo(x, cy + 4);
+          c.lineTo(x + w, cy - 4);
+          c.stroke();
+
+          c.strokeStyle = hexToRgba(col, a);
+          c.lineWidth = 2.0;
+          c.stroke();
+        }
+      } else if (style === "lock_in") {
+        // Rotating amber MouseLatch segmented lock ring
+        const r = 10 + easeOut * 24;
+        c.translate(x, y);
+        c.rotate(time * 3.2 + p * 1.4);
+        c.strokeStyle = `rgba(7, 11, 24, ${(a * 0.52).toFixed(3)})`;
+        c.lineWidth = 4.6;
+        c.setLineDash([10, 6]);
+        c.beginPath();
+        c.arc(0, 0, r, 0, Math.PI * 2);
+        c.stroke();
+
+        c.strokeStyle = hexToRgba(col, a);
+        c.lineWidth = 2.4;
+        c.stroke();
+        c.setLineDash([]);
+      } else {
+        // click_burst / success_ring / error_ring / preempt_ring
+        const maxR = style === "preempt_ring" ? 56 : style === "success_ring" ? 46 : 42;
+        const r = 7 + easeOut * maxR;
+
+        // Outer dark halo + vivid neon ring
+        c.strokeStyle = `rgba(7, 11, 24, ${(a * 0.48).toFixed(3)})`;
+        c.lineWidth = 4.4 * (1 - p * 0.35);
+        c.beginPath();
+        c.arc(x, y, r, 0, Math.PI * 2);
+        c.stroke();
+
+        c.strokeStyle = hexToRgba(col, a);
+        c.lineWidth = 2.2 * (1 - p * 0.35);
+        c.beginPath();
+        c.arc(x, y, r, 0, Math.PI * 2);
+        c.stroke();
+
+        // Secondary inner fast shock ring
+        if (p < 0.72) {
+          const r2 = 4 + easeOut * (maxR * 0.58);
+          const a2 = (1 - p / 0.72) * 0.75;
+          c.strokeStyle = `rgba(255, 255, 255, ${a2.toFixed(3)})`;
+          c.lineWidth = 1.25;
+          c.beginPath();
+          c.arc(x, y, r2, 0, Math.PI * 2);
+          c.stroke();
+        }
+
+        // Extra 4 diagonal burst ticks for click_burst
+        if (style === "click_burst" && p < 0.68) {
+          const ta = (1 - p / 0.68) * 0.88;
+          c.strokeStyle = hexToRgba(col, ta);
+          c.lineWidth = 1.8;
+          c.lineCap = "round";
+          for (let k = 0; k < 4; k++) {
+            const ang = Math.PI * 0.25 + (k * Math.PI) / 2;
+            const rIn = r + 3;
+            const rOut = r + 9 * (1 - p);
+            c.beginPath();
+            c.moveTo(x + Math.cos(ang) * rIn, y + Math.sin(ang) * rIn);
+            c.lineTo(x + Math.cos(ang) * rOut, y + Math.sin(ang) * rOut);
+            c.stroke();
+          }
+        }
+      }
+      c.restore();
+    }
+
+    function renderActiveHoldRing(c, x, y, time, colA = "#38BDF8") {
+      const pulse = reducedMotion ? 1 : 0.94 + 0.06 * Math.sin(time * 7.5);
+      const r = 18 * pulse;
+      c.save();
+      c.translate(x, y);
+      c.rotate(time * 2.4);
+
+      // Bipolar dark backing
+      c.strokeStyle = "rgba(7, 11, 24, 0.62)";
+      c.lineWidth = 4.6;
+      c.setLineDash([8, 6]);
+      c.beginPath();
+      c.arc(0, 0, r, 0, Math.PI * 2);
+      c.stroke();
+
+      // Decoupled active hold ring (uses brightened character color; amber #F59E0B is reserved strictly for human-preempt/alert)
+      c.strokeStyle = hexToRgba(colA, 0.94);
+      c.lineWidth = 2.3;
+      c.stroke();
+      c.setLineDash([]);
+
+      // 4 inward lock ticks
+      c.strokeStyle = "#E0F2FE";
+      c.lineWidth = 1.8;
+      c.lineCap = "round";
+      for (let k = 0; k < 4; k++) {
+        const a = (k * Math.PI) / 2;
+        c.beginPath();
+        c.moveTo(Math.cos(a) * (r - 5), Math.sin(a) * (r - 5));
+        c.lineTo(Math.cos(a) * (r + 3), Math.sin(a) * (r + 3));
+        c.stroke();
+      }
+      c.restore();
+    }
+
+    function renderHostSparks(c, sparks, time) {
+      if (!Array.isArray(sparks) || sparks.length === 0) return;
+      for (let i = 0; i < sparks.length; i++) {
+        const sp = sparks[i];
+        if (!sp) continue;
+        const maxAge = Math.max(0.06, Number(sp.maxAge) || 0.45);
+        const p = clamp((Number(sp.age) || 0) / maxAge, 0, 1);
+        if (p >= 1) continue;
+        const a = clamp(p < 0.14 ? p / 0.14 : 1 - (p - 0.14) / 0.86, 0, 1);
+        const sz = clamp((Number(sp.size) || 5) * (1 - p * 0.35), 1.6, 11);
+        drawSparkTriPass(c, sp.x, sp.y, sz, time * 4.5 + i * 1.1, sp.color || "#F472B6", a);
+      }
+    }
+
+    function stepAndRenderLocalFx(c, dt) {
+      for (let i = rt.localRings.length - 1; i >= 0; i--) {
+        const rg = rt.localRings[i];
+        rg.life += dt;
+        if (rg.life >= rg.maxLife) { rt.localRings.splice(i, 1); continue; }
+        const p = rg.life / rg.maxLife;
+        const rad = rg.r + (rg.maxR - rg.r) * (1 - Math.pow(1 - p, 3));
+        const a = (1 - p) * 0.8;
+        c.save();
+        c.strokeStyle = `rgba(7, 11, 24, ${(a * 0.45).toFixed(3)})`;
+        c.lineWidth = 3.2;
+        c.beginPath();
+        c.arc(rg.x, rg.y, rad, 0, Math.PI * 2);
+        c.stroke();
+        c.strokeStyle = hexToRgba(rg.color, a);
+        c.lineWidth = 1.7;
+        c.stroke();
+        c.restore();
+      }
+
+      for (let i = rt.localParticles.length - 1; i >= 0; i--) {
+        const pt = rt.localParticles[i];
+        pt.life += dt;
+        if (pt.life >= pt.maxLife) { rt.localParticles.splice(i, 1); continue; }
+        const damp = Math.pow(pt.drag, dt * 60);
+        pt.vx *= damp;
+        pt.vy = pt.vy * damp + pt.gravity * dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.rot += pt.vrot * dt;
+
+        const p = pt.life / pt.maxLife;
+        const a = clamp(p < 0.15 ? p / 0.15 : 1 - (p - 0.15) / 0.85, 0, 1);
+        const sz = pt.size * (1 - p * 0.28);
+
+        c.save();
+        if (pt.kind === "star" || pt.kind === "ember") {
+          drawSparkTriPass(c, pt.x, pt.y, sz, pt.rot, pt.color, a);
+        } else if (pt.kind === "feather") {
+          c.translate(pt.x, pt.y);
+          c.rotate(pt.rot);
+          c.globalAlpha = a * 0.92;
+          c.fillStyle = pt.color;
+          c.beginPath();
+          c.ellipse(0, 0, sz, sz * 0.36, 0, 0, Math.PI * 2);
+          c.fill();
+        } else if (pt.kind === "glyph" && pt.glyph) {
+          c.globalAlpha = a * 0.95;
+          c.font = "700 11px Consolas, monospace";
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillStyle = "rgba(7, 11, 24, 0.72)";
+          c.fillText(pt.glyph, pt.x + 0.9, pt.y + 0.9);
+          c.fillStyle = pt.color;
+          c.fillText(pt.glyph, pt.x, pt.y);
+        } else if (pt.kind === "slash") {
+          c.translate(pt.x, pt.y);
+          c.rotate(pt.rot);
+          c.globalAlpha = a * 0.92;
+          c.strokeStyle = pt.color;
+          c.lineWidth = 2.0;
+          c.lineCap = "round";
+          c.beginPath();
+          c.arc(0, 0, sz * 2.1, -0.7, 0.7);
+          c.stroke();
+        } else {
+          c.globalAlpha = a * 0.9;
+          c.fillStyle = "rgba(7, 11, 24, 0.45)";
+          c.beginPath();
+          c.arc(pt.x, pt.y, sz + 0.9, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = pt.color;
+          c.beginPath();
+          c.arc(pt.x, pt.y, sz, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+      }
+    }
+
+    // ---------- Layer 6: Custom Vector FX Pointer (4 Skins, Dual-Backdrop Crisp!) ----------
+    function renderFxPointer(c, ptr, skin, time, alphaMul) {
+      if (!ptr || !ptr.visible || alphaMul <= 0.01) return;
+      const tilt = clamp((ptr.vx || 0) * 0.00024, -0.24, 0.24);
+      const pressScale = ptr.pressed ? 0.85 : 1.0;
+
+      c.save();
+      c.globalAlpha *= clamp(alphaMul, 0, 1);
+      c.translate(ptr.x, ptr.y);
+      c.scale(pressScale, pressScale);
+
+      // Subtle outer drop shadow so pointer pops on pure white AND dark windows
+      c.shadowColor = "rgba(7, 11, 24, 0.52)";
+      c.shadowBlur = 5;
+      c.shadowOffsetX = 0;
+      c.shadowOffsetY = 1.5;
+
+      if (skin === "star_wand") {
+        c.rotate(tilt * 0.6);
+        // Wand shaft
+        c.strokeStyle = "#0f172a";
+        c.lineWidth = 5.4;
+        c.lineCap = "round";
+        c.beginPath();
+        c.moveTo(4, 4);
+        c.lineTo(22, 22);
+        c.stroke();
+
+        const shaftGrad = c.createLinearGradient(4, 4, 22, 22);
+        shaftGrad.addColorStop(0, "#22d3ee");
+        shaftGrad.addColorStop(1, "#f472b6");
+        c.strokeStyle = shaftGrad;
+        c.lineWidth = 3.0;
+        c.stroke();
+
+        // Orbiting mini halo ring
+        c.shadowBlur = 0;
+        c.strokeStyle = "rgba(34, 211, 238, 0.72)";
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.ellipse(0, 0, 11.5, 5.2, time * 1.8, 0, Math.PI * 2);
+        c.stroke();
+
+        // Faceted Gemini 4-point star head at hotspot (0,0)
+        const drawPrism = getRoster()?.draw?.drawPrismStar;
+        if (typeof drawPrism === "function") {
+          drawPrism(c, 0, 0, 10.5, time * 1.4, false);
+        } else {
+          drawSparkTriPass(c, 0, 0, 10.5, time * 1.4, "#22d3ee", 1);
+        }
+      } else if (skin === "neon_paw") {
+        c.rotate(tilt * 0.5);
+        // Press ripple halo
+        if (ptr.pressed) {
+          c.strokeStyle = "rgba(244, 114, 182, 0.78)";
+          c.lineWidth = 1.8;
+          c.beginPath();
+          c.arc(2, 10, 16, 0, Math.PI * 2);
+          c.stroke();
+        }
+        // Dark body + cyan neon outline
+        c.fillStyle = "#0b1224";
+        c.strokeStyle = "#22d3ee";
+        c.lineWidth = 2.0;
+        const toes = [[0, 0, 4.8], [9, 2.5, 4.3], [-7.5, 7.2, 4.3], [14.5, 10.5, 3.8]];
+        for (const [tx, ty, tr] of toes) {
+          c.beginPath();
+          c.arc(tx, ty, tr, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        }
+        c.beginPath();
+        c.ellipse(3.5, 14.5, 9.2, 7.4, -0.1, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        // Radiant pink inner pads
+        c.shadowBlur = 0;
+        c.fillStyle = "#f472b6";
+        for (const [tx, ty, tr] of toes) {
+          c.beginPath();
+          c.arc(tx, ty, tr * 0.52, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.beginPath();
+        c.ellipse(3.5, 14.8, 5.4, 4.2, -0.1, 0, Math.PI * 2);
+        c.fill();
+        // Hotspot highlight dot
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.arc(0, 0, 1.5, 0, Math.PI * 2);
+        c.fill();
+      } else if (skin === "reticle_dot") {
+        // Outer rotating dashed ring
+        c.save();
+        c.rotate(time * 1.9);
+        c.strokeStyle = "rgba(7, 11, 24, 0.55)";
+        c.lineWidth = 3.8;
+        c.setLineDash([7, 5]);
+        c.beginPath();
+        c.arc(0, 0, 11, 0, Math.PI * 2);
+        c.stroke();
+        c.strokeStyle = "#22d3ee";
+        c.lineWidth = 1.9;
+        c.stroke();
+        c.setLineDash([]);
+        c.restore();
+
+        // 4 crisp crosshair ticks with dark backing
+        c.lineCap = "round";
+        const drawTicks = (stroke, lw) => {
+          c.strokeStyle = stroke;
+          c.lineWidth = lw;
+          c.beginPath();
+          c.moveTo(-16, 0); c.lineTo(-5.5, 0);
+          c.moveTo(5.5, 0); c.lineTo(16, 0);
+          c.moveTo(0, -16); c.lineTo(0, -5.5);
+          c.moveTo(0, 5.5); c.lineTo(0, 16);
+          c.stroke();
+        };
+        drawTicks("rgba(7, 11, 24, 0.65)", 3.6);
+        drawTicks("#f8fafc", 1.7);
+
+        // Laser center dot
+        c.shadowBlur = 0;
+        c.fillStyle = "#f472b6";
+        c.beginPath();
+        c.arc(0, 0, ptr.pressed ? 3.8 : 2.8, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.arc(0, 0, 1.2, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        // Default: prism_blade (obsidian dagger + cyan/magenta rim + sparkling tip)
+        c.rotate(tilt);
+        const bladeGrad = c.createLinearGradient(0, 0, 18, 24);
+        bladeGrad.addColorStop(0, "#0f172a");
+        bladeGrad.addColorStop(0.55, "#1e293b");
+        bladeGrad.addColorStop(1, "#090d1a");
+
+        const rimGrad = c.createLinearGradient(0, 0, 18, 24);
+        rimGrad.addColorStop(0, "#22d3ee");
+        rimGrad.addColorStop(0.6, "#a78bfa");
+        rimGrad.addColorStop(1, "#f472b6");
+
+        c.fillStyle = bladeGrad;
+        c.strokeStyle = rimGrad;
+        c.lineWidth = 2.1;
+        c.lineJoin = "round";
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(0, 22);
+        c.lineTo(6.2, 16.6);
+        c.lineTo(11.2, 25.5);
+        c.lineTo(14.8, 23.6);
+        c.lineTo(10.0, 15.0);
+        c.lineTo(17.6, 15.0);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        // Faceted inner sheen
+        c.shadowBlur = 0;
+        c.strokeStyle = "rgba(255, 255, 255, 0.32)";
+        c.lineWidth = 1.0;
+        c.beginPath();
+        c.moveTo(1.8, 3.6);
+        c.lineTo(1.8, 17.5);
+        c.stroke();
+
+        // Sparkling 4-point star at tip hotspot (0, 0)
+        drawSparkTriPass(c, 0, 0, 5.4, time * 3.8, "#22d3ee", 1.0);
+      }
+
+      c.restore();
+    }
+
+    // ---------- Layer 7: Optional Top Status Pill ----------
+    function renderStatusPill(c, W, skinId, variant, banner, colA, colB, time) {
+      const head = variant && VARIANT_LABELS[variant] ? VARIANT_LABELS[variant] : (SKIN_LABELS[skinId] || skinId);
+      const label = `${head} · ${banner}`;
+      c.save();
+      c.font = '600 12.5px "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif';
+      const tw = c.measureText(label).width;
+      const padX = 16;
+      const dotR = 4.2;
+      const boxW = Math.min(W - 40, tw + padX * 2 + 18);
+      const boxH = 34;
+      const bx = (W - boxW) * 0.5;
+      const by = 16;
+
+      c.shadowColor = "rgba(2, 6, 23, 0.55)";
+      c.shadowBlur = 16;
+      c.shadowOffsetY = 4;
+      drawRoundedRectPath(c, bx, by, boxW, boxH, 17);
+      c.fillStyle = "rgba(11, 17, 32, 0.90)";
+      c.fill();
+
+      c.shadowColor = "transparent";
+      c.shadowBlur = 0;
+      c.shadowOffsetY = 0;
+
+      const rim = c.createLinearGradient(bx, by, bx + boxW, by);
+      rim.addColorStop(0, hexToRgba(colA, 0.78));
+      rim.addColorStop(1, hexToRgba(colB, 0.78));
+      c.strokeStyle = rim;
+      c.lineWidth = 1.35;
+      c.stroke();
+
+      // Pulsing status dot
+      const pulse = 0.75 + 0.25 * Math.sin(time * 5.2);
+      c.fillStyle = hexToRgba(colA, pulse);
+      c.beginPath();
+      c.arc(bx + padX + 2, by + boxH * 0.5, dotR, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = "#f1f5f9";
+      c.textAlign = "left";
+      c.textBaseline = "middle";
+      c.fillText(label, bx + padX + 14, by + boxH * 0.5 + 0.5, boxW - padX * 2 - 14);
+      c.restore();
+    }
+
+    // ---------- Main 60fps 7-Layer Atomic Render Pipeline ----------
+    function shouldStayAwake() {
+      if (rt.demoMode) return true;
+      if (frame.masked) return false;
+      if (frame.effectiveAlpha > 0.002) return true;
+      if (frame.yield && frame.yield.active) return true;
+      if (frame.hud && (
+        (Array.isArray(frame.hud.locks) && frame.hud.locks.length > 0) ||
+        frame.hud.grid ||
+        frame.hud.motionPlan ||
+        (Array.isArray(frame.hud.verdicts) && frame.hud.verdicts.length > 0) ||
+        frame.hud.safetyBanner
+      )) return true;
+      return false;
+    }
+
+    function ensureRaf() {
+      if (shouldStayAwake()) {
+        if (!rt.rafId) {
+          rt.lastTs = performance.now();
+          rt.rafId = requestAnimationFrame(renderFrame);
+        }
+      } else {
+        // Guarantee 0% GPU & completely transparent empty canvas when hidden or capture-masked!
+        if (rt.rafId) {
+          cancelAnimationFrame(rt.rafId);
+          rt.rafId = 0;
+        }
+        ctx.clearRect(0, 0, rt.W, rt.H);
+        petCtx.clearRect(0, 0, rt.W, rt.H);
+        rt.wasActive = false;
+        rt.dashGhosts.length = 0;
+        rt.localParticles.length = 0;
+        rt.localRings.length = 0;
+      }
+    }
+
+    function renderFrame(now) {
+      rt.rafId = 0;
+      if (!shouldStayAwake()) {
+        ctx.clearRect(0, 0, rt.W, rt.H);
+        petCtx.clearRect(0, 0, rt.W, rt.H);
+        rt.wasActive = false;
+        return;
+      }
+
+      const dt = clamp((now - rt.lastTs) / 1000, 0.004, 0.05);
+      rt.lastTs = now;
+      rt.time += dt;
+
+      // Optional standalone browser demo choreography (?demo=1)
+      if (rt.demoMode) {
+        stepStandaloneDemo(dt);
+      }
+
+      syncCanvasSize(false);
+      const W = rt.W;
+      const H = rt.H;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const effAlpha = frame.masked ? 0 : clamp(Number(frame.effectiveAlpha) || 0, 0, 1);
+      if (effAlpha <= 0.002) {
+        // Yield island alone may be active while stage alpha is 0
+        rt.wasActive = false;
+        if (frame.yield && frame.yield.active) {
+          rt.rafId = requestAnimationFrame(renderFrame);
+        }
+        return;
+      }
+
+      const coldWake = !rt.wasActive;
+      rt.wasActive = true;
+
+      const cfg = frame.config || {};
+      const { skinId, variant } = resolveSkinAndVariant(cfg);
+      const { rosterId, rosterVariant } = resolveRosterTarget(skinId, variant);
+      const framing = getFraming(rosterId, rosterVariant);
+      const colors = resolveThemeColors(skinId, variant);
+      const isLightTheme = Boolean(frame.systemLightTheme);
+      const windDown = clamp(Number(frame.windDown) || 0, 0, 1);
+      const baseActorScale = clamp(Number(cfg.actorScale ?? 1.0), 0.65, 1.50);
+      // B3: Typing compact stance (0.78x) prevents occluding typed text; gentle 450ms wind-down settles scale smoothly
+      const isTypingStance = String(frame.mood || "") === "typing" || String(frame.actionPose || "") === "caret_knead";
+      const actorScale = baseActorScale * (isTypingStance ? 0.78 : 1.0) * (1.0 - windDown * 0.08);
+      // Smooth 240ms hold-tint blend (decoupled from alert amber #F59E0B)
+      rt.holdColorMix = lerp(rt.holdColorMix || 0, frame.held ? 1 : 0, clamp(dt * 8.5, 0, 1));
+
+      const actor = frame.actor || { x: W * 0.5, y: H * 0.5, vx: 0, vy: 0, facing: 1 };
+      const target = frame.target || { x: actor.x, y: actor.y, kind: "move" };
+      const pointer = frame.pointer || { x: target.x, y: target.y, vx: 0, vy: 0, pressed: false, typingDimMul: 1, visible: false };
+      const pose = String(frame.actionPose || "standby");
+      const mood = String(frame.mood || "idle");
+      const isCastingPose = pose === "click_strike" || pose === "tether_pull" || pose === "caret_knead" || Boolean(frame.held);
+      const isCelebrate = pose === "celebrate_hop";
+      const isFlustered = pose === "flustered_shake";
+      const isWheelSurf = pose === "wheel_surf";
+      const isYieldStep = pose === "yield_step";
+
+      if (isCelebrate) rt.hopPhase += dt * 5.2;
+      else rt.hopPhase = 0;
+
+      const hopOffsetY = isCelebrate && !reducedMotion ? -Math.abs(Math.sin(rt.hopPhase * Math.PI)) * 18 : 0;
+      const shakeOffsetX = isFlustered && !reducedMotion ? Math.sin(rt.time * 46) * 4.2 : 0;
+      const actorDrawX = (Number.isFinite(actor.x) ? actor.x : W * 0.5) + shakeOffsetX;
+      const actorDrawY = (Number.isFinite(actor.y) ? actor.y : H * 0.5) + hopOffsetY;
+      const actorSpeed = Math.hypot(actor.vx || 0, actor.vy || 0);
+
+      const actorShown = Boolean(
+        cfg.showActor !== false &&
+        cfg.followMode !== "reticle_only" &&
+        skinId !== "minimal-reticle"
+      );
+
+      const hasCustomAtlas = Boolean(String(cfg.customAtlasPath || "").trim());
+      const hasCustomSprite = Boolean(String(cfg.customSpritePath || "").trim());
+      const useCodexAtlas = (skinId === "custom" || skinId === "custom-atlas") && hasCustomAtlas;
+      const useCustomSingle = !useCodexAtlas && hasCustomSprite && (skinId === "custom" || skinId === "custom-sprite" || !BUILTIN_CLASS_IDS.has(skinId));
+      const cap = getRenderCapabilities(skinId, variant, useCodexAtlas);
+      const actorFxPolicy = resolveActorFxPolicy(cfg);
+
+      ctx.save();
+      ctx.globalAlpha = effAlpha;
+
+      // =====================================================================
+      // LAYER 1: EDGE AURA (Bipolar self-contrast border vignette + L-brackets)
+      // =====================================================================
+      if (cfg.showEdgeAura !== false) {
+        renderEdgeAura(ctx, W, H, colors.auraPrimary, colors.auraAccent, rt.time, isLightTheme);
+      }
+
+      // =====================================================================
+      // LAYER 2: CURSOR TRAIL (High-contrast tapered gradient ribbon)
+      // =====================================================================
+      if (cfg.showCursorTrail !== false && Array.isArray(frame.trail) && frame.trail.length >= 2) {
+        renderCursorTrail(ctx, frame.trail, colors.primary, colors.accent);
+      }
+
+      // =====================================================================
+      // LAYER 2.5: READ-ONLY SEMANTIC CUA HUD (Tier 0 UIA Locks, Grid, Plan, Verdict, Safety)
+      // =====================================================================
+      if (frame.hud) {
+        renderSemanticHud(ctx, W, frame.hud, colors.primary, colors.accent, rt.time, isLightTheme);
+      }
+
+      // =====================================================================
+      // LAYER 3: CURVED CASTING BEAM (SSOT-gated: zero double-beam stacking!)
+      // =====================================================================
+      const wantStageBeam = Boolean(
+        cfg.showBeamToTarget !== false &&
+        actorShown &&
+        isCastingPose &&
+        (actorFxPolicy === "stage_enhanced" || (actorFxPolicy === "auto" && !cap.intrinsicCastingFx))
+      );
+      if (wantStageBeam) {
+        // Holding state uses brightened character tint (decoupled from #F59E0B alert amber)
+        const beamA = colors.primary;
+        const beamB = frame.held ? "#E0F2FE" : colors.accent;
+        const beamStrength = frame.held ? 1.0 : (cap.intrinsicCastingFx ? 0.68 : 0.96);
+        renderCastingBeam(ctx, actorDrawX, actorDrawY, target.x, target.y, beamA, beamB, rt.time, beamStrength);
+      }
+
+      // =====================================================================
+      // LAYER 4: REAL 60fps CHASING CODE PET / HYBRID SPRITE / CODEX ATLAS
+      // =====================================================================
+      const wantStageDashOrbs = Boolean(
+        actorShown &&
+        !reducedMotion &&
+        (actorFxPolicy === "stage_enhanced" || (actorFxPolicy === "auto" && !cap.intrinsicTrail && !cap.intrinsicShadow))
+      );
+      const wantStageHalo = Boolean(
+        actorShown &&
+        (actorFxPolicy === "stage_enhanced" || (actorFxPolicy === "auto" && cap.stageHaloDefault && !cap.intrinsicAura && !cap.intrinsicShadow))
+      );
+      const wantStageDashRing = Boolean(
+        actorShown &&
+        !reducedMotion &&
+        (actorFxPolicy === "stage_enhanced" || (actorFxPolicy === "auto" && !cap.intrinsicShadow && !cap.intrinsicAura && !cap.intrinsicTrail && (actorSpeed > 220 || Boolean(frame.held))))
+      );
+      rt.lastActorFxLayers = {
+        stageBeam: wantStageBeam,
+        stageDashOrbs: wantStageDashOrbs,
+        stageHalo: wantStageHalo,
+        stageDashRing: wantStageDashRing,
+      };
+
+      if (actorShown) {
+        // 4a. Velocity dash ghost orbs (SSOT-gated: never clashes with native wakes, blink echoes, feathers, or ground shadows)
+        if (wantStageDashOrbs) {
+          for (let i = rt.dashGhosts.length - 1; i >= 0; i--) {
+            rt.dashGhosts[i].age += dt;
+            if (rt.dashGhosts[i].age >= rt.dashGhosts[i].maxAge) rt.dashGhosts.splice(i, 1);
+          }
+          if (actorSpeed > 220) {
+            const last = rt.dashGhosts[rt.dashGhosts.length - 1];
+            if (!last || Math.hypot(actorDrawX - last.x, actorDrawY - last.y) > 22) {
+              rt.dashGhosts.push({ x: actorDrawX, y: actorDrawY, age: 0, maxAge: 0.24 });
+              if (rt.dashGhosts.length > 7) rt.dashGhosts.shift();
+            }
+          }
+          for (const gh of rt.dashGhosts) {
+            const gf = 1 - gh.age / gh.maxAge;
+            const gr = (16 + gf * 22) * actorScale;
+            const gGrad = ctx.createRadialGradient(gh.x, gh.y, 2, gh.x, gh.y, gr);
+            gGrad.addColorStop(0, hexToRgba(colors.primary, gf * 0.28));
+            gGrad.addColorStop(0.6, hexToRgba(colors.accent, gf * 0.14));
+            gGrad.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = gGrad;
+            ctx.beginPath();
+            ctx.arc(gh.x, gh.y, gr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (rt.dashGhosts.length > 0) {
+          rt.dashGhosts.length = 0;
+        }
+
+        // 4b. SSOT-gated actor halo & rotating dashed ring (zero stacking over intrinsic aura/shadow/trail)
+        const haloR = 44 * actorScale * (reducedMotion ? 1 : 0.95 + 0.05 * Math.sin(rt.time * 3.8));
+        if (wantStageHalo) {
+          const haloGrad = ctx.createRadialGradient(actorDrawX, actorDrawY, 4, actorDrawX, actorDrawY, haloR);
+          haloGrad.addColorStop(0, hexToRgba(colors.auraPrimary, isCastingPose ? 0.24 : 0.16));
+          haloGrad.addColorStop(0.6, hexToRgba(colors.auraAccent, isCastingPose ? 0.10 : 0.06));
+          haloGrad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = haloGrad;
+          ctx.beginPath();
+          ctx.arc(actorDrawX, actorDrawY, haloR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (wantStageDashRing) {
+          const isHoldLock = Boolean(frame.held);
+          ctx.save();
+          ctx.translate(actorDrawX, actorDrawY);
+          ctx.rotate(rt.time * (isHoldLock ? 2.4 : 1.3));
+          ctx.strokeStyle = hexToRgba(colors.auraPrimary, isHoldLock ? 0.42 : 0.24);
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([8, 10]);
+          ctx.beginPath();
+          ctx.arc(0, 0, haloR * 0.88, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4c. Render real archetype / Codex Atlas / custom single PNG onto petCanvas
+        petCtx.clearRect(0, 0, W, H);
+
+        if (useCodexAtlas) {
+          ensureCodexAtlas(cfg.customAtlasPath, actorDrawX, actorDrawY);
+          const codexState = mapStageToCodexState();
+          const lookDx = target.x - actorDrawX;
+          const lookDy = target.y - actorDrawY;
+          if (rt.atlasPetDef && rt.atlasPetState) {
+            const env = {
+              dt,
+              time: rt.time,
+              mode: isFlustered ? "del" : isCastingPose ? "gen" : isCelebrate ? "done" : "idle",
+              casting: isCastingPose,
+              activityPhase: isFlustered ? "error" : isYieldStep ? "waiting" : isCastingPose ? "running" : "",
+              anchor: { x: actorDrawX, y: actorDrawY, lookX: target.x, lookY: target.y },
+              target: { x: target.x, y: target.y },
+              viewport: { el: null, width: W, height: H },
+              isLight: false,
+              reducedMotion,
+              alpha: 1,
+              desktopMode: true,
+              desktopScale: actorScale,
+              desktopState: codexState,
+              codexState,
+              drawShadow: true,
+              desktopVx: actor.vx || 0,
+              desktopVy: actor.vy || 0,
+            };
+            callPetStep(rt.atlasPetDef, rt.atlasPetState, env, petFxHelper);
+            callPetRender(rt.atlasPetDef, petCtx, rt.atlasPetState, env);
+          } else {
+            drawCodexAtlasFallback(petCtx, actorDrawX, actorDrawY, actorScale, codexState, lookDx, lookDy, dt);
+          }
+        } else if (useCustomSingle) {
+          const img = ensureCustomSprite(cfg.customSpritePath);
+          const drawSz = 112 * actorScale;
+          const breath = reducedMotion ? 1 : 1 + Math.sin(rt.time * 3.6) * 0.025;
+          const bank = clamp((actor.vx || 0) * 0.00035, -0.22, 0.22) + (isWheelSurf ? 0.14 : 0);
+          petCtx.save();
+          petCtx.translate(actorDrawX, actorDrawY);
+          petCtx.rotate(bank);
+          petCtx.scale(breath, 1 / breath);
+          if (img) {
+            petCtx.imageSmoothingEnabled = true;
+            petCtx.imageSmoothingQuality = "high";
+            petCtx.drawImage(img, -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz);
+          } else {
+            drawSparkTriPass(petCtx, 0, 0, 22 * actorScale, rt.time * 2.2, colors.primary, 1);
+          }
+          petCtx.restore();
+        } else {
+          // Real 60fps StageFxRoster Archetype (5 Art Classes × 22 Live Objects!)
+          const renderScale = clamp(framing.baseScale * actorScale, 0.45, 3.6);
+          rt.activeRenderScale = renderScale;
+          const vpW = W / renderScale;
+          const vpH = H / renderScale;
+          const virtualVp = { el: null, width: vpW, height: vpH, rowHeight: 28 };
+
+          const ax = actorDrawX / renderScale;
+          const ay = (actorDrawY + framing.yOffset * actorScale) / renderScale;
+          const tx = (Number.isFinite(target.x) ? target.x : actorDrawX) / renderScale;
+          const ty = (Number.isFinite(target.y) ? target.y : actorDrawY) / renderScale;
+
+          const pet = ensurePetInstance(rosterId, rosterVariant, { x: ax, y: ay }, virtualVp, coldWake);
+
+          if (pet && rt.petState) {
+            // Re-anchor cleanly if spider teleports an extreme distance (> 460 pet-px) so legs stay crisp
+            const posDist = rt.petState.pos ? Math.hypot(ax - rt.petState.pos.x, ay - rt.petState.pos.y) : 0;
+            if (rosterId === "spider" && posDist > 460) {
+              ensurePetInstance(rosterId, rosterVariant, { x: ax, y: ay }, virtualVp, true);
+            }
+
+            // Fire seek event on large target jumps so Gemini leaps/warps, Warrior climbs/leaps, Whale dives wormholes, Skeleton phase-blinks!
+            if (Number.isFinite(rt.prevTargetX) && typeof pet.onEvent === "function") {
+              const jumpD = Math.hypot(tx - rt.prevTargetX, ty - rt.prevTargetY);
+              if (jumpD > 130 && !coldWake) {
+                try {
+                  pet.onEvent(rt.petState, "seek", {
+                    target: { x: tx, y: ty, rowY: ty, rowLeft: Math.max(8, tx - 140), rowRight: Math.min(vpW - 8, tx + 140) },
+                    travelDist: jumpD,
+                  }, petFxHelper);
+                } catch {}
+              }
+            }
+            rt.prevTargetX = tx;
+            rt.prevTargetY = ty;
+
+            // Fire celebratory / typing / click micro-events into pet engine
+            if (pose !== rt.prevActionPose && typeof pet.onEvent === "function") {
+              if (pose === "celebrate_hop") {
+                try { pet.onEvent(rt.petState, "done", { target: { x: tx, y: ty } }, petFxHelper); } catch {}
+              } else if (pose === "click_strike") {
+                try {
+                  pet.onEvent(rt.petState, "char", {
+                    target: { x: tx, y: ty, rowY: ty, rowLeft: Math.max(8, tx - 120), rowRight: Math.min(vpW - 8, tx + 120) },
+                    ch: "✦",
+                    mode: "gen",
+                    index: ++rt.charPulseIndex,
+                  }, petFxHelper);
+                } catch {}
+              }
+              rt.prevActionPose = pose;
+            }
+            if (isCastingPose && !reducedMotion && typeof pet.onEvent === "function") {
+              rt.charPulseAcc += dt;
+              if (rt.charPulseAcc >= 0.22) {
+                rt.charPulseAcc = 0;
+                try {
+                  pet.onEvent(rt.petState, "char", {
+                    target: { x: tx, y: ty, rowY: ty, rowLeft: Math.max(8, tx - 120), rowRight: Math.min(vpW - 8, tx + 120) },
+                    ch: pose === "caret_knead" ? "·" : "✦",
+                    mode: isFlustered ? "del" : "gen",
+                    index: ++rt.charPulseIndex,
+                  }, petFxHelper);
+                } catch {}
+              }
+            }
+
+            const petMode = isFlustered ? "del" : isCastingPose ? "gen" : isCelebrate ? "done" : "idle";
+            const activityPhase = isFlustered
+              ? "error"
+              : (mood === "waiting" || mood === "alert" || pose === "standby_watch")
+                ? "thinking"
+                : isCastingPose
+                  ? "running"
+                  : actorSpeed > 120
+                    ? "searching"
+                    : "";
+            const activityLevel = isCastingPose ? 1.0 : actorSpeed > 120 ? 0.85 : isCelebrate ? 0.95 : 0.45;
+
+            const env = {
+              dt,
+              time: rt.time,
+              mode: petMode,
+              casting: isCastingPose,
+              activityPhase,
+              activity: activityLevel,
+              codingIntensity: activityLevel,
+              variant: rosterVariant,
+              anchor: { x: ax, y: ay, lookX: tx, lookY: ty },
+              pos: { x: ax, y: ay },
+              target: {
+                x: tx,
+                y: ty,
+                rowY: ty,
+                rowLeft: Math.max(8, tx - 160),
+                rowRight: Math.min(vpW - 8, tx + 160),
+                text: "",
+              },
+              viewport: virtualVp,
+              vp: virtualVp,
+              isLight: false,
+              reducedMotion,
+              scale: actorScale,
+              alpha: 1,
+            };
+
+            callPetStep(pet, rt.petState, env, petFxHelper);
+
+            // Prevent ODM grappling cables from stretching awkwardly across the whole 4K screen
+            if (rosterId === "odm" && Array.isArray(rt.petState.hooks)) {
+              for (const hk of rt.petState.hooks) {
+                hk.x = clamp(hk.x, Math.max(12, ax - 160), Math.min(vpW - 12, ax + 160));
+                hk.y = clamp(hk.y, Math.max(4, ay - 150), Math.max(6, ay - 22));
+              }
+            }
+            // Keep spider DOM token lists empty on desktop stage
+            if (rosterId === "spider") {
+              if (Array.isArray(rt.petState.tokens)) rt.petState.tokens.length = 0;
+              if (Array.isArray(rt.petState.fadingBoxes)) rt.petState.fadingBoxes.length = 0;
+              if (Array.isArray(rt.petState.harvestPops)) rt.petState.harvestPops.length = 0;
+            }
+
+            petCtx.save();
+            if (!framing.groundWalker) {
+              if (isWheelSurf && !reducedMotion) {
+                petCtx.translate(actorDrawX, actorDrawY);
+                petCtx.rotate(Math.sin(rt.time * 8) * 0.12);
+                petCtx.translate(-actorDrawX, -actorDrawY);
+              } else if (isCelebrate && !reducedMotion) {
+                const sq = 1 + Math.sin(rt.hopPhase * Math.PI * 2) * 0.08;
+                petCtx.translate(actorDrawX, actorDrawY);
+                petCtx.scale(1 / sq, sq);
+                petCtx.translate(-actorDrawX, -actorDrawY);
+              }
+            }
+            petCtx.scale(renderScale, renderScale);
+            callPetRender(pet, petCtx, rt.petState, env);
+            petCtx.restore();
+          } else {
+            drawSparkTriPass(petCtx, actorDrawX, actorDrawY, 20 * actorScale, rt.time * 2.0, colors.primary, 1.0);
+          }
+        }
+
+        // Bipolar self-contrast composite of petCanvas onto main stage (crisp on both bright & dark desktops, zero GetPixel)
+        ctx.save();
+        ctx.filter = isLightTheme
+          ? "drop-shadow(0 0 1.6px rgba(7, 11, 24, 0.92)) drop-shadow(0 2px 5px rgba(7, 11, 24, 0.44))"
+          : "drop-shadow(0 0 1.2px rgba(7, 11, 24, 0.72)) drop-shadow(0 0 2.4px rgba(248, 250, 252, 0.24))";
+        ctx.drawImage(petCanvas, 0, 0, W, H);
+        ctx.filter = "none";
+        ctx.restore();
+
+        // Optional lightweight AI Duty holographic ring + 14px AI micro-badge (B3 visual distinction from ambient desktop pet)
+        if (cfg.showAiBadge !== false) {
+          const badgeR = 30 * actorScale;
+          const bx = actorDrawX + badgeR * 0.74;
+          const by = actorDrawY - badgeR * 0.78;
+          ctx.save();
+          if (!reducedMotion) {
+            ctx.save();
+            ctx.translate(actorDrawX, actorDrawY);
+            ctx.rotate(rt.time * 1.45);
+            ctx.strokeStyle = "rgba(7, 11, 24, 0.45)";
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([5, 11]);
+            ctx.beginPath();
+            ctx.arc(0, 0, badgeR + 6, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = hexToRgba(colors.auraPrimary, 0.68);
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+            ctx.restore();
+          }
+          // Compact 14px AI pill badge
+          const bw = 22;
+          const bh = 14;
+          drawRoundedRectPath(ctx, bx - bw * 0.5, by - bh * 0.5, bw, bh, 7);
+          ctx.fillStyle = "rgba(7, 11, 24, 0.90)";
+          ctx.fill();
+          ctx.strokeStyle = hexToRgba(colors.auraPrimary, 0.95);
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          ctx.fillStyle = "#F8FAFC";
+          ctx.font = '800 8.5px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("AI", bx, by + 0.4);
+          ctx.restore();
+        }
+      }
+
+      // =====================================================================
+      // LAYER 5: CLICK RIPPLES, HOLD LATCH RING & KEY SPARKS
+      // =====================================================================
+      if (Array.isArray(frame.ripples)) {
+        for (let i = 0; i < frame.ripples.length; i++) {
+          const rp = frame.ripples[i];
+          if (!rp) continue;
+          const isKey = rp.style === "key_wave";
+          if (isKey && cfg.showKeySparks === false) continue;
+          if (!isKey && cfg.showClickRipples === false) continue;
+          renderRippleItem(ctx, rp, rt.time);
+        }
+      }
+
+      if (frame.held && cfg.showClickRipples !== false) {
+        renderActiveHoldRing(ctx, target.x, target.y, rt.time, colors.primary);
+      }
+
+      if (cfg.showKeySparks !== false || cfg.showClickRipples !== false) {
+        renderHostSparks(ctx, frame.sparks, rt.time);
+        stepAndRenderLocalFx(ctx, dt);
+      }
+
+      // =====================================================================
+      // LAYER 6: CUSTOM FX POINTER (cursorMode === "fx_pointer")
+      // =====================================================================
+      const dimMul = Number.isFinite(pointer.typingDimMul) ? pointer.typingDimMul : 1.0;
+      if (cfg.cursorMode === "fx_pointer" && pointer.visible && dimMul > 0.01) {
+        renderFxPointer(ctx, pointer, cfg.cursorSkin || "prism_blade", rt.time, dimMul);
+      }
+
+      // =====================================================================
+      // LAYER 7: OPTIONAL TOP STATUS PILL (Hidden while Yield Island is active)
+      // =====================================================================
+      const yieldActive = Boolean(frame.yield && frame.yield.active);
+      if (cfg.showStatusPill === true && String(frame.banner || "").trim() && !yieldActive) {
+        renderStatusPill(ctx, W, skinId, variant, frame.banner, colors.auraPrimary, colors.auraAccent, rt.time);
+      }
+
+      ctx.restore();
+
+      if (shouldStayAwake()) {
+        rt.rafId = requestAnimationFrame(renderFrame);
+      }
+    }
+
+    // ---------- Host-to-Stage Frame Ingestion (`window.__STAGE_FX_SYNC__`) ----------
+    function applyFrame(data, fromPush) {
+      if (!data || typeof data !== "object") return;
+      if (fromPush) rt.lastPushAt = performance.now();
+
+      if (typeof data.screenW === "number" && data.screenW > 0) frame.screenW = data.screenW;
+      if (typeof data.screenH === "number" && data.screenH > 0) frame.screenH = data.screenH;
+      if (typeof data.dpiScale === "number" && data.dpiScale > 0) frame.dpiScale = data.dpiScale;
+      if (typeof data.effectiveAlpha === "number") frame.effectiveAlpha = data.effectiveAlpha;
+      if (typeof data.aiSessionActive === "boolean") frame.aiSessionActive = data.aiSessionActive;
+      if (typeof data.masked === "boolean") frame.masked = data.masked;
+      if (typeof data.fsmState === "string") frame.fsmState = data.fsmState;
+      if (typeof data.mood === "string") frame.mood = data.mood;
+      if (typeof data.spritePose === "string") frame.spritePose = data.spritePose;
+      if (typeof data.actionPose === "string") frame.actionPose = data.actionPose;
+      if (typeof data.held === "boolean") frame.held = data.held;
+      if (typeof data.banner === "string") frame.banner = data.banner;
+      if (typeof data.windDown === "number") frame.windDown = data.windDown;
+      if (typeof data.systemLightTheme === "boolean") frame.systemLightTheme = data.systemLightTheme;
+      if (typeof data.handoffActive === "boolean") frame.handoffActive = data.handoffActive;
+
+      if (data.actor && typeof data.actor === "object") {
+        Object.assign(frame.actor, data.actor);
+      }
+      if (data.target && typeof data.target === "object") {
+        Object.assign(frame.target, data.target);
+      }
+      if (data.pointer && typeof data.pointer === "object") {
+        Object.assign(frame.pointer, data.pointer);
+      }
+      if (Array.isArray(data.trail)) frame.trail = data.trail;
+      if (Array.isArray(data.ripples)) frame.ripples = data.ripples;
+      if (Array.isArray(data.sparks)) frame.sparks = data.sparks;
+      if (data.hud && typeof data.hud === "object") {
+        frame.hud = {
+          locks: Array.isArray(data.hud.locks) ? data.hud.locks : [],
+          grid: data.hud.grid || null,
+          motionPlan: data.hud.motionPlan || null,
+          verdicts: Array.isArray(data.hud.verdicts) ? data.hud.verdicts : [],
+          safetyBanner: data.hud.safetyBanner || null,
+        };
+      }
+
+      if (data.yield && typeof data.yield === "object") {
+        Object.assign(frame.yield, data.yield);
+      }
+      if (data.config && typeof data.config === "object") {
+        Object.assign(frame.config, data.config);
+        if (data.config.variants && typeof data.config.variants === "object") {
+          frame.config.variants = Object.assign({}, frame.config.variants || {}, data.config.variants);
+        }
+      }
+
+      syncYieldIslandDom();
+      ensureRaf();
+    }
+
+    window.__STAGE_FX_SYNC__ = function (nextFrame) {
+      applyFrame(nextFrame, true);
+    };
+
+    // ---------- Fallback /status Poll (For Standalone Browser Testing Only) ----------
+    async function pollStatusOnce() {
+      if (rt.pollInFlight || rt.demoMode) return;
+      rt.pollInFlight = true;
+      try {
+        const res = await fetch("/status", { cache: "no-store" });
+        if (res.ok) {
+          const st = await res.json();
+          if (st && st.ok !== false && performance.now() - rt.lastPushAt > 500) {
+            if (st.frame && typeof st.frame === "object") {
+              applyFrame(st.frame, false);
+            } else {
+              // Lightweight status-only sync
+              const cfgPatch = {};
+              if (typeof st.skin === "string") cfgPatch.skin = st.skin;
+              if (typeof st.variant === "string") cfgPatch.variant = st.variant;
+              if (st.config && typeof st.config === "object") Object.assign(cfgPatch, st.config);
+              applyFrame({
+                aiSessionActive: Boolean(st.aiSessionActive),
+                effectiveAlpha: typeof st.effectiveAlpha === "number" ? st.effectiveAlpha : (st.aiSessionActive ? (cfgPatch.opacity ?? 0.96) : 0),
+                config: cfgPatch,
+              }, false);
+            }
+          }
+        }
+      } catch {
+        // Offline standalone file preview: stay silent unless ?demo=1
+      } finally {
+        rt.pollInFlight = false;
+      }
+    }
+
+    // Optional standalone browser preview query params (?demo=1&skin=spider&variant=limbo&actorFxPolicy=auto&cursorMode=fx_pointer&yield=1)
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get("skin")) frame.config.skin = qs.get("skin");
+    if (qs.get("variant")) {
+      const { skinId: normSkin } = resolveSkinAndVariant({ skin: frame.config.skin });
+      frame.config.variant = qs.get("variant");
+      frame.config.variants[normSkin] = qs.get("variant");
+    }
+    if (qs.get("actorFxPolicy")) frame.config.actorFxPolicy = qs.get("actorFxPolicy");
+    if (qs.get("cursorMode")) frame.config.cursorMode = qs.get("cursorMode");
+    if (qs.get("cursorSkin")) frame.config.cursorSkin = qs.get("cursorSkin");
+    if (qs.get("yield") === "1") {
+      frame.yield.active = true;
+      frame.yield.remainingMs = 3200;
+      frame.yield.totalMs = 3500;
+      syncYieldIslandDom();
+    }
+
+    function stepStandaloneDemo(dt) {
+      const t = rt.time;
+      const cx = rt.W * 0.5;
+      const cy = rt.H * 0.5;
+      const tx = cx + Math.cos(t * 0.9) * Math.min(280, rt.W * 0.25);
+      const ty = cy + Math.sin(t * 1.4) * Math.min(160, rt.H * 0.22);
+      const ax = tx + 86;
+      const ay = ty - 14;
+      frame.effectiveAlpha = frame.config.opacity ?? 0.96;
+      frame.aiSessionActive = true;
+      frame.actionPose = (t % 3.2) < 1.3 ? "click_strike" : "chase_glide";
+      frame.banner = "本地预览模式 · 60fps Canvas2D 演出";
+      frame.actor.vx = (ax - frame.actor.x) / Math.max(0.01, dt);
+      frame.actor.vy = (ay - frame.actor.y) / Math.max(0.01, dt);
+      frame.actor.x = lerp(frame.actor.x, ax, clamp(dt * 8, 0, 1));
+      frame.actor.y = lerp(frame.actor.y, ay, clamp(dt * 8, 0, 1));
+      frame.target.x = tx;
+      frame.target.y = ty;
+      frame.pointer.x = tx;
+      frame.pointer.y = ty;
+      frame.pointer.visible = true;
+      frame.pointer.typingDimMul = 1;
+      frame.trail.push({ x: tx, y: ty, age: 0, maxAge: 0.42 });
+      for (let i = frame.trail.length - 1; i >= 0; i--) {
+        frame.trail[i].age += dt;
+        if (frame.trail[i].age >= frame.trail[i].maxAge) frame.trail.splice(i, 1);
+      }
+      if (frame.yield.active) {
+        frame.yield.remainingMs = Math.max(0, frame.yield.remainingMs - dt * 1000);
+        if (frame.yield.remainingMs <= 0) frame.yield.remainingMs = frame.yield.totalMs;
+        syncYieldIslandDom();
+      }
+    }
+
+    loadCatalogCapabilities();
+
+    // C5: True zero-idle inside native WebView2 host — Rust pushes frames directly via window.__STAGE_FX_SYNC__
+    // with zero JS polling timers! Keep /status fallback polling strictly for standalone browser previews.
+    const isNativeHost = Boolean(window.ipc || (window.chrome && window.chrome.webview));
+    if (qs.get("demo") === "1") {
+      rt.demoMode = true;
+      frame.effectiveAlpha = 0.96;
+      frame.config.showStatusPill = true;
+      ensureRaf();
+    } else if (!isNativeHost) {
+      pollStatusOnce();
+      setInterval(() => {
+        if (performance.now() - rt.lastPushAt > 800) {
+          pollStatusOnce();
+        }
+      }, 600);
+    }
+
+    // Read-only diagnostic probe for automated verification
+    window.__STAGE_FX_STAGE_DEBUG__ = () => {
+      const { skinId, variant } = resolveSkinAndVariant(frame.config);
+      const { rosterId, rosterVariant } = resolveRosterTarget(skinId, variant);
+      const useCodexAtlas = (skinId === "custom" || skinId === "custom-atlas") && Boolean(String(frame.config?.customAtlasPath || "").trim());
+      const actorFxPolicy = resolveActorFxPolicy(frame.config);
+      const cap = getRenderCapabilities(skinId, variant, useCodexAtlas);
+      return {
+        fsmState: frame.fsmState,
+        skin: skinId,
+        variant,
+        rosterId,
+        rosterVariant,
+        actorFxPolicy,
+        cursorMode: frame.config.cursorMode,
+        cursorSkin: frame.config.cursorSkin,
+        effectiveAlpha: Number(frame.effectiveAlpha || 0),
+        masked: Boolean(frame.masked),
+        yieldActive: Boolean(frame.yield?.active),
+        rafRunning: Boolean(rt.rafId),
+        stageW: rt.W,
+        stageH: rt.H,
+        dpr: rt.dpr,
+        catalogLoaded: Boolean(rt.catalogLoaded),
+        renderCapabilities: cap,
+        activeActorFxLayers: Object.assign({}, rt.lastActorFxLayers),
+        rosterLoaded: getRoster() ? getRoster().list().map((p) => p.id) : [],
+      };
+    };
+  })();
+  </script>
+</body>
+</html>

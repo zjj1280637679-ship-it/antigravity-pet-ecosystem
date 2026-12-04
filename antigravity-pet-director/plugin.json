@@ -1,0 +1,16 @@
+{
+  "name": "pet-director",
+  "displayName": "Pet Director",
+  "description": "Standalone 4th choreography and director plugin orchestrating live-canvas, desktop-pet, and stage-fx via one-way loopback morphisms and reversible ephemeral leases.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Antigravity Pet Ecosystem",
+    "url": "https://github.com/zjj1280637679-ship-it"
+  },
+  "suggestedPrompts": [
+    "Launch Pet Director and open the Choreography Console at http://127.0.0.1:19540/console",
+    "Apply the Prism Orchestra scene preset across Live Canvas, Desktop Pet, and Stage FX",
+    "Rehearse a baton relay between Desktop Pet and Stage FX and inspect active ephemeral leases"
+  ]
+}

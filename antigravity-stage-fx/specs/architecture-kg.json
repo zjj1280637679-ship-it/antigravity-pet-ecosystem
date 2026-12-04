@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "2.1.0",
+  "name": "antigravity-stage-fx-kg",
+  "nodes": [
+    { "id": "spec.ssot",         "layer": "data",      "glob": "specs/*.json" },
+    { "id": "kernel.specs",      "layer": "kernel",    "path": "kernel/spec-loader.mjs" },
+    { "id": "kernel.chasing",    "layer": "kernel",    "path": "kernel/chasing-solver.mjs" },
+    { "id": "kernel.fsm",        "layer": "kernel",    "path": "kernel/stage-fsm.mjs" },
+    { "id": "server.overlay",    "layer": "transport", "path": "server/overlay-client.mjs" },
+    { "id": "server.api",        "layer": "transport", "path": "server/control-api.mjs" },
+    { "id": "server.mcp",        "layer": "transport", "path": "server/mcp-server.mjs" },
+    { "id": "sidecar.canvas",    "layer": "transport", "path": "sidecars/canvas/main.mjs" },
+    { "id": "native.host.main",  "layer": "native",    "path": "native-host/src/main.rs" },
+    { "id": "native.host.cfg",   "layer": "native",    "path": "native-host/src/config.rs" },
+    { "id": "native.host.http",  "layer": "native",    "path": "native-host/src/http_server.rs" },
+    { "id": "native.host.hooks", "layer": "native",    "path": "native-host/src/hooks.rs" },
+    { "id": "native.host.win32", "layer": "native",    "path": "native-host/src/win32_ops.rs" },
+    { "id": "native.host.tray",  "layer": "native",    "path": "native-host/src/tray_menu.rs" },
+    { "id": "native.host.uia_caret", "layer": "native", "path": "native-host/src/uia_caret.rs" },
+    { "id": "native.host.telemetry_sub", "layer": "native", "path": "native-host/src/telemetry_sub.rs" }
+  ],
+  "allowedLayerEdges": {
+    "kernel": ["data", "kernel"],
+    "transport": ["data", "kernel", "transport", "native"],
+    "native": ["data"]
+  },
+  "scanRoots": [
+    "native-host/src",
+    "sidecars",
+    "ui",
+    "server",
+    "kernel",
+    "specs"
+  ],
+  "excludedDirs": [
+    "target",
+    "node_modules",
+    ".git",
+    "bin"
+  ],
+  "excludedFiles": [],
+  "failClosedThresholds": {
+    "minScannedFiles": 20,
+    "minRustFiles": 5,
+    "minSidecarFiles": 1
+  },
+  "forbiddenImportPatterns": [
+    {
+      "id": "REDLINE-01-ZERO_GLUE_OTHER_PLUGINS",
+      "appliesToDirs": ["kernel", "server", "native-host/src", "sidecars", "ui", "specs"],
+      "pattern": "antigravity-live-canvas|live-canvas-pet|LiveCanvasHost|pet-stage-fx|antigravity-computer-control|cua-engine|levity-screen-island|antigravity-desktop-pet|antigravity-pet-director",
+      "reason": "严格独立原则：stage-fx 严禁导入、引用或耦合任何其他插件的角色系统或执行引擎；仅允许通过标准 OS 标志位与可选 HTTP/SSE URL 协议互通。"
+    },
+    {
+      "id": "REDLINE-02-ZERO_OS_INPUT_INJECTION",
+      "appliesToDirs": ["kernel", "server", "native-host/src", "sidecars", "ui"],
+      "pattern": "\\bSendInput\\b|\\bSetCursorPos\\b|\\bmouse_event\\b|\\bkeybd_event\\b",
+      "reason": "SFX-INV-02：表现层严格只读，禁止包含任何 OS 键鼠注入 API，确保特效层永远不可能劫持或干扰真实键鼠。"
+    },
+    {
+      "id": "REDLINE-03-KERNEL_PURE",
+      "appliesToDirs": ["kernel"],
+      "pattern": "node:child_process|node:http|node:net",
+      "reason": "微核心层保持纯状态机与追逐运动学逻辑，确保离线 BFS/数学模型检验与运行时 100% 同构。"
+    },
+    {
+      "id": "REDLINE-04-PRIVACY_NO_KEYLOG",
+      "appliesToDirs": ["native-host/src"],
+      "pattern": "\\bToUnicode\\b|\\bToAscii\\b|\\bGetKeyboardState\\b|\\bMapVirtualKey\\b|\\bvkCode\\b|\\bscanCode\\b",
+      "reason": "SFX-INV-05 隐私红线：低层键盘观察钩子禁止解码、记录或传输用户按键字符及键码，仅允许检查 LLKHF_INJECTED 标志与匿名节拍及纯几何光标坐标。"
+    }
+  ]
+}

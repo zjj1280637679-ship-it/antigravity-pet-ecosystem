@@ -1,0 +1,16 @@
+{
+  "name": "computer-control",
+  "displayName": "Computer Control (Prototype)",
+  "description": "Standalone data-driven Windows desktop control module featuring Rust STA UIA, occluded-safe window capture, dsh-compound-eye 1:1 facet slicing, MouseLatch orthogonal input, 4-frame temporal stability diffing, and formally verified safety invariants.",
+  "version": "0.1.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "zjj1280637679-ship-it",
+    "url": "https://github.com/zjj1280637679-ship-it"
+  },
+  "suggestedPrompts": [
+    "列出当前可见的 Windows 桌面窗口并检查电脑控制引擎探针状态",
+    "对指定桌面窗口做一次 UIA 语义树快照并用 Compound-Eye 1:1 复眼切块观察细节",
+    "运行电脑控制模块的离线 BFS 模型检验与故障注入仿真"
+  ]
+}

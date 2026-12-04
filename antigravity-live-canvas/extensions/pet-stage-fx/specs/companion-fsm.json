@@ -1,0 +1,459 @@
+{
+  "$schemaVersion": "1.0.0",
+  "id": "pet-stage-fx.companion-fsm",
+  "description": "Declarative, explainable Finite State Machine governing both Canvas and Desktop companion surfaces with strict invariants and bounded timers.",
+  "states": {
+    "hidden": {
+      "label": "休眠隐藏",
+      "shouldRender": false,
+      "rafActive": false,
+      "codexState": "idle",
+      "procMode": "idle",
+      "casting": false,
+      "allowPointerGaze": false,
+      "transient": false
+    },
+    "idle": {
+      "label": "持久待机",
+      "shouldRender": true,
+      "rafActive": true,
+      "codexState": "idle",
+      "procMode": "idle",
+      "casting": false,
+      "allowPointerGaze": true,
+      "transient": false
+    },
+    "waving": {
+      "label": "现身招手",
+      "shouldRender": true,
+      "rafActive": true,
+      "codexState": "waving",
+      "procMode": "done",
+      "casting": false,
+      "allowPointerGaze": false,
+      "transient": true
+    },
+    "patrol_right": {
+      "label": "右向巡游",
+      "shouldRender": true,
+      "rafActive": true,
+      "codexState": "running-right",
+      "procMode": "seek",
+      "casting": false,
+      "allowPointerGaze": false,
+      "transient": true
+    },
+    "patrol_left": {
+      "label": "左向巡游",
+      "shouldRender": true,
+      "rafActive": true,
+      "codexState": "running-left",
+      "procMode": "seek",
+      "casting": false,
+      "allowPointerGaze": false,
+      "transient": true
+    },
+    "showcase": {
+      "label": "本地试演",
+      "shouldRender": true,
+      "rafActive": true,
+      "codexState": "running",
+      "procMode": "seek",
+      "casting": false,
+      "allowPointerGaze": false,
+      "transient": true
+    },
+    "thinking": {
+      "label": "思考巡检",
+      "shouldRender": true,
+      "rafActive": true,
+      "codexState": "running",
+      "procMode": "seek",
+      "casting": false,
+      "allowPointerGaze": false,
+      "transient": true
+    },
+    "scanning": {
+      "label": "光学扫读",
+      "shouldRender": true,
+      "rafActive": true,
+      "codexState": "review",
+      "procMode": "seek",
+      "casting": false,
+      "allowPointerGaze": false,
+      "transient": true
+    },
+    "editing": {
+      "label": "施法改写",
+      "shouldRender": true,
+      "rafActive": true,
+      "codexState": "running",
+      "procMode": "gen",
+      "casting": true,
+      "allowPointerGaze": false,
+      "transient": false
+    },
+    "waiting": {
+      "label": "等待确认",
+      "shouldRender": true,
+      "rafActive": true,
+      "codexState": "waiting",
+      "procMode": "seek",
+      "casting": false,
+      "allowPointerGaze": true,
+      "transient": false
+    },
+    "failed": {
+      "label": "异常告警",
+      "shouldRender": true,
+      "rafActive": true,
+      "codexState": "failed",
+      "procMode": "del",
+      "casting": false,
+      "allowPointerGaze": false,
+      "transient": true
+    },
+    "celebrating": {
+      "label": "完工致意",
+      "shouldRender": true,
+      "rafActive": true,
+      "codexState": "jumping",
+      "procMode": "done",
+      "casting": false,
+      "allowPointerGaze": false,
+      "transient": true
+    }
+  },
+  "timers": {
+    "scanSettleMs": 1800,
+    "doneCelebrateMs": 1400,
+    "showcaseSettleMs": 1150,
+    "showcaseWatchdogMs": 8000,
+    "editWatchdogMs": 4500,
+    "thinkingIdleMs": 10000,
+    "thinkingInFlightMs": 18000,
+    "desktopWaveMs": 1200,
+    "desktopCelebrateMs": 1200,
+    "desktopReviewMs": 4500,
+    "desktopFailedMs": 4800
+  },
+  "transitions": [
+    {
+      "id": "T_FORCE_HIDE_NOT_VISIBLE",
+      "surfaces": ["canvas", "desktop"],
+      "from": ["*"],
+      "event": "*",
+      "guard": "surfaceMustHide",
+      "to": "hidden",
+      "timer": "clear",
+      "reasonCode": "POLICY_HIDE",
+      "explain": "可见性策略裁定当前显示端应隐藏，立即停帧归零"
+    },
+    {
+      "id": "T_CANVAS_WAKE_ON_HYDRATE",
+      "surfaces": ["canvas"],
+      "from": ["hidden"],
+      "event": "HYDRATE",
+      "guard": "surfaceMustShow",
+      "to": "idle",
+      "timer": "clear",
+      "reasonCode": "HYDRATE_IDLE_WAKE",
+      "explain": "配置水合完成且策略允许画布显示，立即进入持久待机栖息"
+    },
+    {
+      "id": "T_DESKTOP_WAKE_ON_HYDRATE",
+      "surfaces": ["desktop"],
+      "from": ["hidden"],
+      "event": "HYDRATE",
+      "guard": "surfaceMustShow",
+      "to": "waving",
+      "timer": "desktopWaveMs",
+      "reasonCode": "DESKTOP_WAKE_WAVE",
+      "explain": "桌宠水合后现身招手致意，随后自动进入待机"
+    },
+    {
+      "id": "T_CANVAS_WAKE_FROM_HIDDEN",
+      "surfaces": ["canvas"],
+      "from": ["hidden"],
+      "event": ["PREFS_UPDATE", "PRESENCE_UPDATE", "PAGE_VISIBILITY", "MANUAL_HIDE_SET", "RECONCILE"],
+      "guard": "surfaceMustShow",
+      "to": "idle",
+      "timer": "clear",
+      "reasonCode": "POLICY_WAKE_IDLE",
+      "explain": "策略/可见性恢复允许画布显示，立即唤醒至持久待机态"
+    },
+    {
+      "id": "T_DESKTOP_WAKE_FROM_HIDDEN",
+      "surfaces": ["desktop"],
+      "from": ["hidden"],
+      "event": ["PREFS_UPDATE", "PRESENCE_UPDATE", "PAGE_VISIBILITY", "MANUAL_HIDE_SET", "RECONCILE"],
+      "guard": "surfaceMustShow",
+      "to": "waving",
+      "timer": "desktopWaveMs",
+      "reasonCode": "DESKTOP_REAPPEAR_WAVE",
+      "explain": "避让解除或模式开启桌宠，招手现身后转入待机"
+    },
+    {
+      "id": "T_SHOWCASE_START",
+      "surfaces": ["canvas"],
+      "from": ["hidden", "idle", "thinking", "scanning", "celebrating", "waiting", "failed", "showcase"],
+      "event": "SHOWCASE_START",
+      "guard": "surfaceMustShow",
+      "to": "showcase",
+      "timer": "showcaseWatchdogMs",
+      "reasonCode": "USER_SHOWCASE",
+      "explain": "用户触发角色试演或切换预览（带超时回落看门狗）"
+    },
+    {
+      "id": "T_SHOWCASE_DONE",
+      "surfaces": ["canvas"],
+      "from": ["showcase"],
+      "event": "SHOWCASE_DONE",
+      "guard": "surfaceMustShow",
+      "to": "celebrating",
+      "timer": "showcaseSettleMs",
+      "reasonCode": "SHOWCASE_BOW",
+      "explain": "试演结束致意，倒计时后平稳落回待机栖息（不淡出）"
+    },
+    {
+      "id": "T_EDIT_CHAR_OR_INSERT",
+      "surfaces": ["canvas"],
+      "from": ["hidden", "idle", "showcase", "thinking", "scanning", "editing", "celebrating", "waiting", "failed"],
+      "event": ["EDIT_CHAR", "LINE_INSERT"],
+      "guard": "surfaceMustShow",
+      "to": "editing",
+      "timer": "editWatchdogMs",
+      "reasonCode": "LIVE_EDIT_CAST",
+      "explain": "Agent 正在逐字改写或插入代码行，进入实时施法状态（带断流看门狗）"
+    },
+    {
+      "id": "T_EDIT_SCAN",
+      "surfaces": ["canvas"],
+      "from": ["hidden", "idle", "showcase", "thinking", "scanning", "editing", "celebrating", "waiting", "failed"],
+      "event": "EDIT_SCAN",
+      "guard": "surfaceMustShow",
+      "to": "scanning",
+      "timer": "scanSettleMs",
+      "reasonCode": "OPTICAL_SCAN",
+      "explain": "Agent 正在阅读/检查行内容，开启光学扫读并设置静默回落定时"
+    },
+    {
+      "id": "T_SCENE_START",
+      "surfaces": ["canvas"],
+      "from": ["hidden", "idle", "showcase", "thinking", "scanning", "celebrating", "waiting", "failed"],
+      "event": "SCENE_START",
+      "guard": "surfaceMustShow",
+      "to": "thinking",
+      "timer": "thinkingIdleMs",
+      "reasonCode": "SCENE_ENTRY",
+      "explain": "新场景进入视口，角色就位准备伴随"
+    },
+    {
+      "id": "T_SCENE_DONE",
+      "surfaces": ["canvas"],
+      "from": ["editing", "thinking", "scanning", "showcase", "waiting"],
+      "event": "SCENE_DONE",
+      "guard": "surfaceMustShow",
+      "to": "celebrating",
+      "timer": "doneCelebrateMs",
+      "reasonCode": "SCENE_COMPLETE_BOW",
+      "explain": "当前编辑场景完成，致意后自动回归持久待机"
+    },
+    {
+      "id": "T_SCENE_FINALE",
+      "surfaces": ["canvas"],
+      "from": ["*"],
+      "event": "SCENE_FINALE",
+      "guard": "surfaceMustShow",
+      "to": "idle",
+      "timer": "clear",
+      "reasonCode": "FINALE_IDLE_PERCH",
+      "explain": "画面切换至静态终态，角色退至零遮挡待机栖息位（永不消失）"
+    },
+    {
+      "id": "T_CONVERSATION_RESET",
+      "surfaces": ["canvas"],
+      "from": ["*"],
+      "event": "CONVERSATION_RESET",
+      "guard": "surfaceMustShow",
+      "to": "idle",
+      "timer": "clear",
+      "reasonCode": "CONV_RESET_IDLE",
+      "explain": "切换对话后重置特效并保持角色在待机栖息位待命"
+    },
+    {
+      "id": "T_AGENT_ERROR",
+      "surfaces": ["canvas", "desktop"],
+      "from": ["hidden", "idle", "waving", "patrol_right", "patrol_left", "thinking", "scanning", "editing", "waiting", "celebrating", "failed"],
+      "event": "AGENT_ACTIVITY",
+      "guard": "isErrorPhaseAndShow",
+      "to": "failed",
+      "timer": "desktopFailedMs",
+      "reasonCode": "AGENT_ERROR_ALERT",
+      "explain": "检测到 Agent 执行错误，切换异常告警姿态"
+    },
+    {
+      "id": "T_AGENT_WAITING",
+      "surfaces": ["canvas", "desktop"],
+      "from": ["hidden", "idle", "waving", "patrol_right", "patrol_left", "thinking", "scanning", "celebrating", "waiting", "failed"],
+      "event": "AGENT_ACTIVITY",
+      "guard": "isWaitingPhaseAndShow",
+      "to": "waiting",
+      "timer": "clear",
+      "reasonCode": "AGENT_AWAIT_USER",
+      "explain": "Agent 正在等待用户确认或提问回复"
+    },
+    {
+      "id": "T_AGENT_REVIEW",
+      "surfaces": ["canvas", "desktop"],
+      "from": ["hidden", "idle", "waving", "patrol_right", "patrol_left", "thinking", "scanning", "celebrating", "waiting", "failed"],
+      "event": "AGENT_ACTIVITY",
+      "guard": "isReviewPhaseAndShow",
+      "to": "scanning",
+      "timer": "thinkingActiveOrInFlight",
+      "reasonCode": "AGENT_REVIEW_SCAN",
+      "explain": "Agent 正在检索或阅读文件，进入核对扫读态"
+    },
+    {
+      "id": "T_AGENT_ACTIVE_THINK",
+      "surfaces": ["canvas", "desktop"],
+      "from": ["hidden", "idle", "waving", "patrol_right", "patrol_left", "thinking", "scanning", "celebrating", "waiting", "failed"],
+      "event": "AGENT_ACTIVITY",
+      "guard": "isActiveNonEditAndShow",
+      "to": "thinking",
+      "timer": "thinkingActiveOrInFlight",
+      "reasonCode": "AGENT_ACTIVE_WORK",
+      "explain": "Agent 正在思考或执行工具，角色保持活跃巡检态"
+    },
+    {
+      "id": "T_DESKTOP_AGENT_FINISHED_OK",
+      "surfaces": ["desktop"],
+      "from": ["thinking", "scanning", "editing", "waiting"],
+      "event": "AGENT_IDLE",
+      "guard": "surfaceMustShow",
+      "to": "celebrating",
+      "timer": "desktopCelebrateMs",
+      "reasonCode": "DESKTOP_TURN_DONE_JUMP",
+      "explain": "Agent 回合顺利结束，桌宠跳跃庆祝后回归待机"
+    },
+    {
+      "id": "T_CANVAS_AGENT_IDLE_SETTLE",
+      "surfaces": ["canvas"],
+      "from": ["thinking", "scanning", "waiting", "failed"],
+      "event": "AGENT_IDLE",
+      "guard": "surfaceMustShow",
+      "to": "idle",
+      "timer": "clear",
+      "reasonCode": "AGENT_STOPPED_IDLE",
+      "explain": "Agent 已停止活动，画布角色平稳落回待机栖息位"
+    },
+    {
+      "id": "T_DESKTOP_PATROL_RIGHT",
+      "surfaces": ["desktop"],
+      "from": ["idle"],
+      "event": "PATROL_START",
+      "guard": "canPatrolRight",
+      "to": "patrol_right",
+      "timer": "clear",
+      "reasonCode": "PATROL_RIGHT",
+      "explain": "待机巡游开启，桌宠向右轻缓踱步"
+    },
+    {
+      "id": "T_DESKTOP_PATROL_LEFT",
+      "surfaces": ["desktop"],
+      "from": ["idle"],
+      "event": "PATROL_START",
+      "guard": "canPatrolLeft",
+      "to": "patrol_left",
+      "timer": "clear",
+      "reasonCode": "PATROL_LEFT",
+      "explain": "待机巡游开启，桌宠向左轻缓踱步"
+    },
+    {
+      "id": "T_DESKTOP_PATROL_ARRIVE",
+      "surfaces": ["desktop"],
+      "from": ["patrol_right", "patrol_left"],
+      "event": "PATROL_ARRIVE",
+      "guard": "surfaceMustShow",
+      "to": "idle",
+      "timer": "clear",
+      "reasonCode": "PATROL_SETTLE",
+      "explain": "到达巡游目标点，停步回到待机态"
+    },
+    {
+      "id": "T_ONE_SHOT_WAVE",
+      "surfaces": ["desktop"],
+      "from": ["idle", "patrol_right", "patrol_left", "celebrating", "waving"],
+      "event": "ONE_SHOT_WAVE",
+      "guard": "surfaceMustShow",
+      "to": "waving",
+      "timer": "desktopWaveMs",
+      "reasonCode": "USER_WAVE_INTERACTION",
+      "explain": "切换角色或互动触发招手致意"
+    },
+    {
+      "id": "T_ONE_SHOT_JUMP",
+      "surfaces": ["desktop"],
+      "from": ["idle", "patrol_right", "patrol_left", "waving"],
+      "event": "ONE_SHOT_JUMP",
+      "guard": "surfaceMustShow",
+      "to": "celebrating",
+      "timer": "desktopCelebrateMs",
+      "reasonCode": "USER_JUMP_INTERACTION",
+      "explain": "双击互动触发开心跳跃"
+    },
+    {
+      "id": "T_TIMER_SETTLE_TO_IDLE",
+      "surfaces": ["canvas", "desktop"],
+      "from": ["waving", "celebrating", "scanning", "thinking", "failed", "showcase", "editing"],
+      "event": "TIMER_EXPIRE",
+      "guard": "surfaceMustShow",
+      "to": "idle",
+      "timer": "clear",
+      "reasonCode": "TIMER_SETTLE_IDLE",
+      "explain": "短暂动作、冷却或看门狗计时到期，自动平滑回归持久待机态（严禁隐身）"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-01",
+      "name": "PersistentIdlePresence",
+      "description": "Whenever surface visibility policy allows rendering (and hydrated & not hidden), FSM MUST NOT stay in hidden state."
+    },
+    {
+      "id": "INV-02",
+      "name": "ZeroCpuSilence",
+      "description": "Whenever surface visibility policy forbids rendering (or docHidden / manualHidden), FSM MUST be hidden with rafActive=false and no pending timer."
+    },
+    {
+      "id": "INV-03",
+      "name": "AutoModeMutualExclusion",
+      "description": "In auto (避让) mode with active pet & open canvas, Canvas renders while Desktop hides; when Canvas closes, Desktop renders (if not manually hidden)."
+    },
+    {
+      "id": "INV-04",
+      "name": "DualShowConsistency",
+      "description": "In both (同显) mode with active pet, open visible Canvas, and no manual hide, BOTH Canvas and Desktop render simultaneously."
+    },
+    {
+      "id": "INV-05",
+      "name": "SingleSurfaceAndOffIsolation",
+      "description": "Mode canvas forbids Desktop; mode desktop forbids Canvas; mode none or selectedId=off forbids both."
+    },
+    {
+      "id": "INV-06",
+      "name": "BoundedTransientLiveness",
+      "description": "Every timed transient state (waving, celebrating, scanning, failed, thinking) settles back to idle via TIMER_EXPIRE rather than hidden when enabled."
+    },
+    {
+      "id": "INV-07",
+      "name": "FullTransitionExplainability",
+      "description": "Every state snapshot and trace entry carries non-empty ruleId, reasonCode, and human-readable explanation."
+    },
+    {
+      "id": "INV-08",
+      "name": "PerchBoundsAndZeroOcclusion",
+      "description": "Every pet/variant idle perch remains strictly inside viewport bounds and perches above code horizon whenever open sky exceeds clearance."
+    }
+  ]
+}

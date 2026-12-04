@@ -1,0 +1,18 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "电脑化身画布 (Stage FX)",
+  "description": "独立 AI 电脑控制化身的 Antigravity 侧边栏设置画布：实时切换 5 大美术类别 × 22+1 角色、三种指针模式、特效解耦策略、避让礼让与一键预览。",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "电脑化身画布",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "电脑化身画布"
+      }
+    ]
+  }
+}

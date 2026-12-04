@@ -1,0 +1,17 @@
+{
+  "name": "antigravity-pet-director",
+  "version": "1.0.0",
+  "description": "Standalone 4th choreography and director plugin orchestrating live-canvas, desktop-pet, and stage-fx via one-way loopback morphisms and reversible ephemeral leases.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check:fsm": "node tools/model-checker.mjs",
+    "check:kg": "node tools/kg-audit.mjs",
+    "daemon": "node server/director-daemon.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

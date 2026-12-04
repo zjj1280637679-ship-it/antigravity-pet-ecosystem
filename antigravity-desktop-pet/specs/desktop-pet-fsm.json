@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "desktop-pet-fsm",
+  "philosophy": "Pure, standalone, Codex 9-state compatible Desktop Pet lifecycle FSM. Zero coupling with Canvas Pet or Computer-Control Avatar.",
+  "initialState": "HIDDEN",
+  "states": [
+    "HIDDEN",
+    "IDLE",
+    "PATROL_LEFT",
+    "PATROL_RIGHT",
+    "WORKING",
+    "REVIEW",
+    "WAITING",
+    "WAVING",
+    "CELEBRATING",
+    "FAILED"
+  ],
+  "visibleStates": [
+    "IDLE",
+    "PATROL_LEFT",
+    "PATROL_RIGHT",
+    "WORKING",
+    "REVIEW",
+    "WAITING",
+    "WAVING",
+    "CELEBRATING",
+    "FAILED"
+  ],
+  "codexStateMap": {
+    "HIDDEN": "idle",
+    "IDLE": "idle",
+    "PATROL_LEFT": "running-left",
+    "PATROL_RIGHT": "running-right",
+    "WORKING": "running",
+    "REVIEW": "review",
+    "WAITING": "waiting",
+    "WAVING": "waving",
+    "CELEBRATING": "jumping",
+    "FAILED": "failed"
+  },
+  "timersMs": {
+    "waving": 1150,
+    "celebrating": 1250,
+    "failed": 3800
+  },
+  "transitions": [
+    { "from": "HIDDEN",       "event": "SHOW",            "to": "WAVING",       "id": "D01" },
+    { "from": "*",            "event": "HIDE",            "to": "HIDDEN",       "id": "D02" },
+    { "from": "IDLE",         "event": "PATROL_LEFT",     "to": "PATROL_LEFT",  "id": "D03" },
+    { "from": "IDLE",         "event": "PATROL_RIGHT",    "to": "PATROL_RIGHT", "id": "D04" },
+    { "from": "PATROL_LEFT",  "event": "PATROL_ARRIVE",   "to": "IDLE",         "id": "D05" },
+    { "from": "PATROL_RIGHT", "event": "PATROL_ARRIVE",   "to": "IDLE",         "id": "D06" },
+    { "from": "*",            "event": "ACTIVITY_WORK",   "to": "WORKING",      "id": "D07", "requiresVisible": true },
+    { "from": "*",            "event": "ACTIVITY_REVIEW", "to": "REVIEW",       "id": "D08", "requiresVisible": true },
+    { "from": "*",            "event": "ACTIVITY_WAIT",   "to": "WAITING",      "id": "D09", "requiresVisible": true },
+    { "from": "*",            "event": "ACTIVITY_ERROR",  "to": "FAILED",       "id": "D10", "requiresVisible": true },
+    { "from": "WORKING",      "event": "ACTIVITY_DONE",   "to": "CELEBRATING",  "id": "D11" },
+    { "from": "REVIEW",       "event": "ACTIVITY_DONE",   "to": "IDLE",         "id": "D12" },
+    { "from": "WAITING",      "event": "ACTIVITY_DONE",   "to": "IDLE",         "id": "D13" },
+    { "from": "FAILED",       "event": "ACTIVITY_DONE",   "to": "IDLE",         "id": "D14" },
+    { "from": "*",            "event": "CLICK_WAVE",      "to": "WAVING",       "id": "D15", "requiresVisible": true },
+    { "from": "*",            "event": "DBLCLICK_JUMP",   "to": "CELEBRATING",  "id": "D16", "requiresVisible": true },
+    { "from": "WAVING",       "event": "TIMER_EXPIRE",    "to": "IDLE",         "id": "D17" },
+    { "from": "CELEBRATING",  "event": "TIMER_EXPIRE",    "to": "IDLE",         "id": "D18" },
+    { "from": "FAILED",       "event": "TIMER_EXPIRE",    "to": "IDLE",         "id": "D19" }
+  ],
+  "invariants": [
+    "DPET-INV-01-STAGE_BOUNDED_FX",
+    "DPET-INV-02-ZERO_OTHER_PLUGIN_GLUE",
+    "DPET-INV-03-HIDDEN_ALPHA_ZERO",
+    "DPET-INV-04-VISIBLE_STATES_REACHABLE",
+    "DPET-INV-05-PATROL_RESPECTS_TOGGLE",
+    "DPET-INV-06-ONE_SHOT_TIMERS_CONVERGE",
+    "DPET-INV-07-ZERO_OS_INPUT_INJECTION",
+    "DPET-INV-08-NEGATIVE_LIBERTY_OPEN_CATALOG"
+  ]
+}

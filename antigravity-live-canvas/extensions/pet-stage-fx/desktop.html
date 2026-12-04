@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Live Canvas · Desktop Pet</title>
+</head>
+<body>
+  <div id="stageRoot">
+    <canvas id="petCanvas"></canvas>
+    <div id="contextMenu" class="dp-menu" role="menu" aria-label="桌宠角色菜单"></div>
+    <div id="previewBar" class="dp-preview-bar" aria-label="调试预览控制条"></div>
+  </div>
+  <script>
+    (() => {
+      const qs = new URLSearchParams(window.location.search);
+      const token = qs.get('token') || '';
+      const bridge = (qs.get('bridge') || '').replace(/\/+$/, '');
+      const isExtAsset = window.location.pathname.includes('/api/ext-asset');
+      const assetUrl = (rel, extId = 'pet-stage-fx') => {
+        if (isExtAsset || bridge) {
+          const p = new URLSearchParams({ id: extId, file: rel });
+          if (token) p.set('token', token);
+          return `${bridge}/api/ext-asset?${p.toString()}`;
+        }
+        return `./${rel}`;
+      };
+
+      window.__LC_DESKTOP_BOOT__ = {
+        url: bridge || window.location.origin,
+        token,
+        extId: 'pet-stage-fx',
+      };
+
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = assetUrl('desktop.css');
+      document.head.appendChild(link);
+
+      const scripts = [
+        'core/specs-bundle.js',
+        'core/display-policy.js',
+        'core/companion-fsm.js',
+        'core/kernel-probe.js',
+        'core/asset-resolver.js',
+        'core/engine-client.js',
+        'desktop-fx-engine.js',
+        'desktop-stage.js',
+      ];
+      let chain = Promise.resolve();
+      for (const rel of scripts) {
+        chain = chain.then(() => new Promise((resolve) => {
+          const sc = document.createElement('script');
+          sc.src = assetUrl(rel);
+          sc.async = false;
+          sc.onload = resolve;
+          sc.onerror = resolve;
+          document.head.appendChild(sc);
+        }));
+      }
+    })();
+  </script>
+</body>
+</html>

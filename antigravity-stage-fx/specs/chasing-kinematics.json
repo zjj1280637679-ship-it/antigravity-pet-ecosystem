@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "stage-fx-chasing-kinematics",
+  "philosophy": "Full-body mobile desktop character physically chases mouse click/drag points and real keyboard text-caret positions across the entire screen, landing beside the exact action spot without occluding it.",
+  "standoff": {
+    "dxLogicalPx": 74,
+    "dyLogicalPx": -14,
+    "flipRightMarginLogicalPx": 150,
+    "flipTopMarginLogicalPx": 130,
+    "flipBottomMarginLogicalPx": 110,
+    "minClearanceLogicalPx": 48,
+    "maxClearanceLogicalPx": 145
+  },
+  "placement": {
+    "defaultSidePolicy": "auto_window_fit",
+    "sidePolicies": [
+      {
+        "id": "auto_window_fit",
+        "label": "智能贴窗",
+        "description": "只读感知当前操作窗口边界，靠窗右缘时平滑翻至目标左侧，避免悬出窗外"
+      },
+      {
+        "id": "prefer_right",
+        "label": "偏好右侧",
+        "description": "始终优先停在目标右侧，仅在靠近屏幕右缘时翻左"
+      },
+      {
+        "id": "prefer_left",
+        "label": "偏好左侧",
+        "description": "始终优先停在目标左侧，仅在靠近屏幕左缘时翻右"
+      },
+      {
+        "id": "auto_screen_fit",
+        "label": "仅看屏幕",
+        "description": "忽略窗口边界，仅按显示器四边自动避让"
+      }
+    ],
+    "windowEdgeMarginLogicalPx": 24,
+    "actorHalfWidthLogicalPx": 46,
+    "hysteresisLogicalPx": 20,
+    "minWindowWidthLogicalPx": 220,
+    "targetInsideToleranceLogicalPx": 24
+  },
+  "locomotion": {
+    "hopTriggerDistLogicalPx": 52,
+    "hopDurationSec": 0.26,
+    "hopMinArcLogicalPx": 24,
+    "hopMaxArcLogicalPx": 110,
+    "hopArcRatio": 0.25,
+    "closeFollowRate": 15.0,
+    "dragFollowRate": 18.0,
+    "squashTakeoff": { "sx": 0.84, "sy": 1.22 },
+    "squashLand": { "sx": 1.24, "sy": 0.78 },
+    "idleSettleSec": 2.4
+  },
+  "caretTracking": {
+    "tiers": [
+      "win32_gui_thread_info",
+      "uia_text_selection_rect",
+      "uia_focused_control_rect",
+      "last_click_or_cursor"
+    ],
+    "debounceMs": 40,
+    "maxStaleMs": 2500
+  },
+  "kpiTargets": {
+    "chaseArrivalErrorMaxPx": 12,
+    "chaseArrivalDeadlineMs": 450,
+    "targetClearanceMinLogicalPx": 40,
+    "targetClearanceMaxLogicalPx": 145,
+    "chaseStartLatencyMaxMs": 25,
+    "caretResolutionMaxErrorPx": 48,
+    "dragFollowMaxLagLogicalPx": 145,
+    "dwmMaskAckMaxMs": 35
+  }
+}

@@ -1,0 +1,515 @@
+{
+  "generatedAt": "2026-12-03T07:49:13.278Z",
+  "runner": "prod-e2e-runner (with coordinator Session 1 CUA execution for SCN-02/SCN-03)",
+  "overallVerdict": "PASS",
+  "step0_preTestBaseline": {
+    "ts": 1796283355485,
+    "iso": "2026-12-03T07:35:55.485Z",
+    "httpStatus": {
+      "desktopPet": 200,
+      "stageFx": 200,
+      "petDirector": 200
+    },
+    "runtimes": {
+      "desktopPet": {
+        "pid": 16844,
+        "port": 19530,
+        "hasToken": true,
+        "startedAt": 1796282332064
+      },
+      "stageFx": {
+        "pid": 23564,
+        "port": 19520,
+        "hasToken": true,
+        "startedAt": 1796282334037
+      },
+      "petDirector": {
+        "pid": 25540,
+        "port": 19540,
+        "hasToken": true,
+        "startedAt": 1796282336707
+      }
+    },
+    "onlineMask": 7,
+    "fsmState": "IDLE_MONITORING",
+    "surfaces": {
+      "canvas": {
+        "online": true,
+        "error": null
+      },
+      "desktop": {
+        "online": true,
+        "error": null
+      },
+      "stage": {
+        "online": true,
+        "error": null
+      }
+    },
+    "settingsSha256": {
+      "desktopPet": {
+        "path": "<USER_HOME>\\AppData\\Roaming\\antigravity-desktop-pet\\settings.json",
+        "exists": true,
+        "sha256": "b3a54283971d5201185ce50e4689c9f6d59d788c48255895b163d5108b90821f"
+      },
+      "stageFx": {
+        "path": "<USER_HOME>\\AppData\\Roaming\\antigravity-stage-fx\\settings.json",
+        "exists": true,
+        "sha256": "82fbd910f7ce1f5cfb532eda8cfc059d2c33f5b6c3d2abbe4bac7e0b9c4c32f4"
+      },
+      "petDirector": {
+        "path": "<USER_HOME>\\AppData\\Roaming\\antigravity-pet-director\\settings.json",
+        "exists": false,
+        "sha256": null
+      }
+    },
+    "pass": true
+  },
+  "scn01_codingTurnHook": {
+    "verdict": "PASS",
+    "hookPath": "<USER_HOME>\\.gemini\\config\\plugins\\desktop-pet\\hooks\\activity-hook.mjs",
+    "allHooksZeroExit": true,
+    "allLabelsMatched": true,
+    "minReflectLatencyMs": 199,
+    "maxReflectLatencyMs": 284,
+    "steps": [
+      {
+        "step": 1,
+        "name": "PreInvocation",
+        "hookExitCode": 0,
+        "hookDurationMs": 49,
+        "daemonReflectLatencyMs": 284,
+        "totalStepLatencyMs": 333,
+        "activityPhase": "working",
+        "activityStatus": "running",
+        "activityLabel": "思考与规划中…",
+        "dpFsmState": "WORKING",
+        "dpCodexState": "running",
+        "dpBubbleText": "思考与规划中…",
+        "dpBubbleBadge": "working",
+        "labelMatched": true
+      },
+      {
+        "step": 2,
+        "name": "PostToolUse:read_file",
+        "hookExitCode": 0,
+        "hookDurationMs": 49,
+        "daemonReflectLatencyMs": 211,
+        "totalStepLatencyMs": 260,
+        "activityPhase": "review",
+        "activityStatus": "running",
+        "activityLabel": "查阅 · read_file",
+        "dpFsmState": "REVIEW",
+        "dpCodexState": "review",
+        "dpBubbleText": "查阅 · read_file",
+        "dpBubbleBadge": "review",
+        "labelMatched": true
+      },
+      {
+        "step": 3,
+        "name": "PostToolUse:edit_file",
+        "hookExitCode": 0,
+        "hookDurationMs": 48,
+        "daemonReflectLatencyMs": 249,
+        "totalStepLatencyMs": 297,
+        "activityPhase": "working",
+        "activityStatus": "running",
+        "activityLabel": "编写 · edit_file",
+        "dpFsmState": "WORKING",
+        "dpCodexState": "running",
+        "dpBubbleText": "编写 · edit_file",
+        "dpBubbleBadge": "working",
+        "labelMatched": true
+      },
+      {
+        "step": 4,
+        "name": "PostToolUse:run_command",
+        "hookExitCode": 0,
+        "hookDurationMs": 46,
+        "daemonReflectLatencyMs": 227,
+        "totalStepLatencyMs": 273,
+        "activityPhase": "working",
+        "activityStatus": "running",
+        "activityLabel": "执行 · run_command",
+        "dpFsmState": "WORKING",
+        "dpCodexState": "running",
+        "dpBubbleText": "执行 · run_command",
+        "dpBubbleBadge": "working",
+        "labelMatched": true
+      },
+      {
+        "step": 5,
+        "name": "Stop",
+        "hookExitCode": 0,
+        "hookDurationMs": 49,
+        "daemonReflectLatencyMs": 199,
+        "totalStepLatencyMs": 248,
+        "activityPhase": "done",
+        "activityStatus": "idle",
+        "activityLabel": "当前步骤已完成",
+        "dpFsmState": "CELEBRATING",
+        "dpCodexState": "jumping",
+        "dpBubbleText": "当前步骤已完成",
+        "dpBubbleBadge": "done",
+        "labelMatched": true
+      }
+    ]
+  },
+  "scn02_notepadBatonRelay": {
+    "verdict": "PASS",
+    "timelineFile": "<WORKSPACE>\\ecosystem-governance\\scn02-timeline.json",
+    "desktopContext": {
+      "desktopIsolated": false,
+      "desktopName": "Default",
+      "targetApp": "Notepad.exe",
+      "hwnd": 3608402,
+      "pid": 7264,
+      "executor": "coordinator (Session 1 computer-control MCP) + prod-e2e-runner (daemon verification)"
+    },
+    "runs": [
+      {
+        "runId": "run-1",
+        "traceId": "tr_00026",
+        "action": "desktop_input(timeline)",
+        "choreography": [
+          "move_path (minimum_jerk, catmull_rom)",
+          "mouse_click(520, 620)",
+          "key_text('Antigravity Production E2E Relay OK', human cadence)",
+          "move_path"
+        ],
+        "metrics": {
+          "actualDurationMs": 3209,
+          "executedFrames": 196,
+          "maxScheduleLagMs": 0.03,
+          "unclosedButtons": [],
+          "unclosedModifiers": []
+        },
+        "timestamps": {
+          "tInputStartIso": "2026-12-03T07:45:12.982Z",
+          "tInputStartMs": 1796283912982,
+          "tDirectorRelayIso": "2026-12-03T07:45:13.201Z",
+          "tDirectorRelayMs": 1796283913201,
+          "tInputEndIso": "2026-12-03T07:45:16.195Z",
+          "tInputEndMs": 1796283916195,
+          "tLastLeaseRenewIso": "2026-12-03T07:45:17.449Z",
+          "tLastLeaseRenewMs": 1796283917449,
+          "tCelebrationIso": "2026-12-03T07:45:18.068Z",
+          "tCelebrationMs": 1796283918068,
+          "tIdleReturnIso": "2026-12-03T07:45:19.249Z",
+          "tIdleReturnMs": 1796283919249
+        },
+        "latenciesMs": {
+          "inputStartToDirectorRelayMs": 219,
+          "inputEndToCelebrationMs": 1873,
+          "celebrationDurationMs": 1181,
+          "totalEndToEndRelayCycleMs": 6267
+        },
+        "leaseRenewalIntervalMs": "~600ms (surface_patch desktop ai_control_relay until 07:45:17.449Z)",
+        "celebrationEffects": [
+          "baton_return_restore",
+          "wave"
+        ]
+      },
+      {
+        "runId": "run-2",
+        "traceId": "tr_00030",
+        "action": "desktop_input(timeline)",
+        "choreography": [
+          "move_path",
+          "mouse_click",
+          "Enter",
+          "key_text('[100ms Live Relay OK]')",
+          "move_path"
+        ],
+        "metrics": {
+          "actualDurationMs": 2491,
+          "executedFrames": 160,
+          "maxScheduleLagMs": 0.62,
+          "unclosedButtons": [],
+          "unclosedModifiers": []
+        },
+        "timestamps": {
+          "tInputStartIso": "2026-12-03T07:46:56.228Z",
+          "tInputStartMs": 1796284016228,
+          "tDirectorRelayIso": "2026-12-03T07:46:56.683Z",
+          "tDirectorRelayMs": 1796284016683,
+          "tInputEndIso": "2026-12-03T07:46:58.723Z",
+          "tInputEndMs": 1796284018723,
+          "tCelebrationIso": "2026-12-03T07:47:00.930Z",
+          "tCelebrationMs": 1796284020930,
+          "tIdleReturnIso": "2026-12-03T07:47:02.114Z",
+          "tIdleReturnMs": 1796284022114
+        },
+        "latenciesMs": {
+          "inputStartToDirectorRelayMs": 455,
+          "inputEndToCelebrationMs": 2207,
+          "celebrationDurationMs": 1184,
+          "totalEndToEndRelayCycleMs": 5886
+        },
+        "celebrationEffects": [
+          "baton_return_restore",
+          "wave"
+        ]
+      }
+    ],
+    "observedLiveDirectorRelayTraceCount": 32,
+    "verifiedStateSequence": [
+      "IDLE_MONITORING",
+      "STAGE_CHASING_RELAY",
+      "RELAY_CELEBRATION",
+      "IDLE_MONITORING"
+    ],
+    "postRelayState": {
+      "ts": 1796284153277,
+      "iso": "2026-12-03T07:49:13.277Z",
+      "stageFx": {
+        "httpStatus": 200,
+        "aiSessionActive": false,
+        "actionPose": "standby",
+        "fsmState": "STANDBY",
+        "alpha": 0,
+        "cursorMode": "native",
+        "osCursorHidden": false,
+        "aiIdleHideMs": 1800
+      },
+      "desktopPet": {
+        "httpStatus": 200,
+        "fsmState": "IDLE",
+        "codexState": "idle",
+        "effectiveVisible": true,
+        "durableVisible": true,
+        "effectiveOpacity": 0.98,
+        "durableOpacity": 0.98,
+        "captureMasked": false,
+        "durableExcludeFromCapture": false,
+        "effectiveExcludeFromCapture": false,
+        "activeLeasesCount": 0,
+        "activeLeases": []
+      },
+      "petDirector": {
+        "httpStatus": 200,
+        "fsmState": "IDLE_MONITORING",
+        "onlineMask": 7,
+        "leases": {
+          "desktop": {
+            "active": false,
+            "releasePending": false,
+            "surface": "desktop"
+          },
+          "stage": {
+            "active": false,
+            "releasePending": false,
+            "surface": "stage"
+          },
+          "canvas": {
+            "active": false,
+            "releasePending": false,
+            "surface": "canvas"
+          }
+        },
+        "totalTraceCount": 42,
+        "relayTraceCount": 32
+      }
+    }
+  },
+  "scn03_visionPurity": {
+    "verdict": "PASS",
+    "captureWindow": {
+      "traceId": "tr_00027",
+      "screenshotId": "shot_4c287ccf4f",
+      "method": "print_window_dwm",
+      "sourceSize": {
+        "w": 2140,
+        "h": 1096
+      },
+      "imageSize": {
+        "w": 1440,
+        "h": 737
+      },
+      "latencyMs": 81,
+      "screenshotPath": "<USER_HOME>\\.gemini\\antigravity\\brain\\b3ae9728-d267-4110-883a-20a4e2c3d5d6\\prod_01_cua_notepad_clean.png",
+      "fileBytes": 107935,
+      "sha256": "11bb65609cc68b2a4df81e7c9201b0f73977569a089094cf54d7ca334cab1a6f",
+      "visualInspection": {
+        "textCrispReadable": true,
+        "observedText": "Antigravity Production E2E Relay OK",
+        "zeroStageFxContamination": true,
+        "zeroDesktopPetContamination": true
+      }
+    },
+    "compoundEye": {
+      "traceId": "tr_00028",
+      "screenshotId": "ce_439a9ca935",
+      "depth": 2,
+      "tileCount": 4,
+      "tileSize": {
+        "w": 1070,
+        "h": 548
+      },
+      "allTargetsPreservedIntact": true,
+      "latencyMs": 37
+    },
+    "desktopPetCaptureMaskPostCheck": {
+      "durableExcludeFromCapture": false,
+      "effectiveExcludeFromCapture": false,
+      "captureMasked": false,
+      "durableExcludeFromCaptureUntouched": true
+    },
+    "notepadCleanup": {
+      "pid": 7264,
+      "closedCleanly": true,
+      "unsavedDialogs": 0
+    }
+  },
+  "scn05_sovereigntyAndSecurity": {
+    "verdict": "PASS",
+    "scn05a_humanSilence": {
+      "httpStatus": 200,
+      "aiSessionActive": false,
+      "actionPose": "standby",
+      "fsmState": "STANDBY",
+      "alpha": 0,
+      "cursorMode": "native",
+      "osCursorHidden": false,
+      "pass": true
+    },
+    "scn05b_sigkillTtlSelfHeal": {
+      "tApplyMs": 1796283629286,
+      "tAfterMs": 1796283632120,
+      "elapsedMs": 2834,
+      "applyHttpStatus": 200,
+      "applyOk": true,
+      "duringLease": {
+        "effectiveVisible": false,
+        "durableVisible": true,
+        "effectiveOpacity": 0.35,
+        "activeLeasesCount": 1,
+        "activeLeases": [
+          {
+            "leaseId": "prod-sigkill",
+            "owner": "prod-qa",
+            "visible": false,
+            "opacity": 0.35,
+            "expiresAtMs": 1796283631294
+          }
+        ]
+      },
+      "afterTtlExpiry": {
+        "effectiveVisible": true,
+        "durableVisible": true,
+        "effectiveOpacity": 0.98,
+        "activeLeasesCount": 0,
+        "activeLeases": []
+      },
+      "pass": true
+    },
+    "scn05c_crossSite403": {
+      "checks": [
+        {
+          "service": "desktop-pet",
+          "url": "http://127.0.0.1:19530/api/config",
+          "httpStatus": 403,
+          "acao": null,
+          "body": "{\"error\":\"forbidden_origin\",\"ok\":false}",
+          "pass": true
+        },
+        {
+          "service": "stage-fx",
+          "url": "http://127.0.0.1:19520/api/config",
+          "httpStatus": 403,
+          "acao": null,
+          "body": "{\"error\":\"forbidden_origin\",\"ok\":false}",
+          "pass": true
+        },
+        {
+          "service": "pet-director",
+          "url": "http://127.0.0.1:19540/api/config",
+          "httpStatus": 403,
+          "acao": null,
+          "body": "{\"ok\":false,\"error\":\"forbidden_origin\"}",
+          "pass": true
+        }
+      ],
+      "passCount": 3,
+      "totalCount": 3,
+      "pass": true
+    },
+    "scn05d_stageOnlyAndInvalidPair": {
+      "invalidPair": {
+        "httpStatus": 400,
+        "body": {
+          "ok": false,
+          "error": "invalid_variant_for_class",
+          "classId": "arthropod",
+          "variant": "gemini-neon"
+        },
+        "pass": true
+      },
+      "stageOnly": {
+        "httpStatus": 200,
+        "canvasSkipped": true,
+        "desktopSkipped": true,
+        "canvasResult": {
+          "ok": true,
+          "skipped": true,
+          "reason": "stage_only_object"
+        },
+        "desktopResult": {
+          "ok": true,
+          "skipped": true,
+          "reason": "stage_only_object"
+        },
+        "volatileStageRestored": {
+          "skin": "arthropod",
+          "variant": "centipede",
+          "persist": false
+        },
+        "pass": true
+      },
+      "pass": true
+    }
+  },
+  "step5_postTestIntegrityProof": {
+    "verdict": "PASS",
+    "beforeSha256": {
+      "desktopPet": {
+        "path": "<USER_HOME>\\AppData\\Roaming\\antigravity-desktop-pet\\settings.json",
+        "exists": true,
+        "sha256": "b3a54283971d5201185ce50e4689c9f6d59d788c48255895b163d5108b90821f"
+      },
+      "stageFx": {
+        "path": "<USER_HOME>\\AppData\\Roaming\\antigravity-stage-fx\\settings.json",
+        "exists": true,
+        "sha256": "82fbd910f7ce1f5cfb532eda8cfc059d2c33f5b6c3d2abbe4bac7e0b9c4c32f4"
+      },
+      "petDirector": {
+        "path": "<USER_HOME>\\AppData\\Roaming\\antigravity-pet-director\\settings.json",
+        "exists": false,
+        "sha256": null
+      }
+    },
+    "afterSha256": {
+      "desktopPet": {
+        "path": "<USER_HOME>\\AppData\\Roaming\\antigravity-desktop-pet\\settings.json",
+        "exists": true,
+        "sha256": "b3a54283971d5201185ce50e4689c9f6d59d788c48255895b163d5108b90821f"
+      },
+      "stageFx": {
+        "path": "<USER_HOME>\\AppData\\Roaming\\antigravity-stage-fx\\settings.json",
+        "exists": true,
+        "sha256": "82fbd910f7ce1f5cfb532eda8cfc059d2c33f5b6c3d2abbe4bac7e0b9c4c32f4"
+      },
+      "petDirector": {
+        "path": "<USER_HOME>\\AppData\\Roaming\\antigravity-pet-director\\settings.json",
+        "exists": false,
+        "sha256": null
+      }
+    },
+    "identical": {
+      "desktopPet": true,
+      "stageFx": true,
+      "petDirector": true
+    },
+    "allIdentical": true
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.1.0",
+  "name": "motion-envelope",
+  "defaultCurve": "10*t^3-15*t^4+6*t^5",
+  "defaultAccelProfile": "minimum_jerk",
+  "defaultSpeedPxPerSec": 900,
+  "minSpeedPxPerSec": 1,
+  "maxSpeedPxPerSec": 100000,
+  "maxDurationMs": 15000,
+  "maxTimelineDurationMs": 30000,
+  "maxTimelineEvents": 256,
+  "maxTimelineFrames": 4096,
+  "maxFormulaChars": 160,
+  "maxAstNodes": 80,
+  "maxExponentAbs": 32,
+  "maxWaypoints": 128,
+  "maxBezierPoints": 32,
+  "maxLateralPx": 2000,
+  "sampleRateHz": 120,
+  "defaultResolution": 128,
+  "cursorDriftTolerancePx": {
+    "move": 24,
+    "click": 4
+  },
+  "safetyBounds": {
+    "requireNonNegativeSpeed": true,
+    "monotoneTolerance": 1e-9,
+    "endpointTolerance": 1e-6,
+    "requireEndpointZeroLateral": true,
+    "maxCurvatureLateralProduct": 0.85,
+    "cornerSmoothingRadiusPx": 6,
+    "maxNoiseLateralPx": 40,
+    "maxNoiseSpeedRatio": 0.45,
+    "maxNoiseTimeJitterMs": 120,
+    "minNoiseTauMs": 15,
+    "maxNoiseTauMs": 1000,
+    "endpointWindowPower": 1.5,
+    "minDwellMs": 0,
+    "maxDwellMs": 2000
+  },
+  "accelProfiles": {
+    "minimum_jerk": {
+      "description": "五次最小急动度曲线 s(t)=10t^3-15t^4+6t^5，钟形速度、起止加速度与急动度连续归零",
+      "formula": "10*t^3-15*t^4+6*t^5"
+    },
+    "ballistic_fitts": {
+      "description": "弹道加速+渐近减速微调（Fitts 定律风格），前段快速推进、末段平滑刹车精准落点",
+      "power": 2.6
+    },
+    "sigmoid_ease": {
+      "description": "可调偏斜 S 型加减速曲线（默认 skew=0.38 前快后稳）",
+      "defaultSkew": 0.38
+    },
+    "ease_in_out_cubic": {
+      "description": "三次缓入缓出 s(t)=3t^2-2t^3",
+      "formula": "3*t^2-2*t^3"
+    },
+    "linear": {
+      "description": "匀速运动 s(t)=t",
+      "formula": "t"
+    }
+  },
+  "humanizePresets": {
+    "natural": {
+      "accel_profile": "ballistic_fitts",
+      "speed": 880,
+      "noise": { "lateral_px": 4.5, "speed_ratio": 0.14, "tau_ms": 85 },
+      "click_dwell_ms": 68,
+      "click_dwell_jitter_ms": 22,
+      "key_interval_ms": 58,
+      "key_jitter_ms": 24,
+      "key_dwell_ms": 48,
+      "word_pause_ms": 42,
+      "mod_lead_ms": 38
+    },
+    "precise": {
+      "accel_profile": "minimum_jerk",
+      "speed": 1150,
+      "noise": { "lateral_px": 1.8, "speed_ratio": 0.06, "tau_ms": 70 },
+      "click_dwell_ms": 45,
+      "click_dwell_jitter_ms": 10,
+      "key_interval_ms": 34,
+      "key_jitter_ms": 10,
+      "key_dwell_ms": 32,
+      "word_pause_ms": 18,
+      "mod_lead_ms": 24
+    },
+    "sketch": {
+      "accel_profile": "sigmoid_ease",
+      "speed": 620,
+      "noise": { "lateral_px": 8.0, "speed_ratio": 0.22, "tau_ms": 110 },
+      "click_dwell_ms": 80,
+      "click_dwell_jitter_ms": 28,
+      "key_interval_ms": 75,
+      "key_jitter_ms": 32,
+      "key_dwell_ms": 58,
+      "word_pause_ms": 60,
+      "mod_lead_ms": 45
+    }
+  },
+  "allowedFunctions": ["sin", "cos", "sqrt", "abs", "exp", "log", "min", "max"],
+  "allowedInterpolations": ["catmull_rom", "bezier", "linear"]
+}

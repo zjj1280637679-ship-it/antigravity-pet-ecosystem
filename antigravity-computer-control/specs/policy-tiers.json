@@ -1,0 +1,134 @@
+{
+  "schemaVersion": "1.0.0",
+  "module": "antigravity-computer-control",
+  "defaultMode": "safe_mode",
+  "modes": ["safe_mode", "trusted_workspace"],
+  "hardwareKillSwitch": {
+    "hotkeys": ["Ctrl+Shift+Escape", "Escape_DoubleTap"],
+    "humanMouseDisplacementPx": 48,
+    "selfInjectionExtraInfoTag": "0x4147594355413031",
+    "holdLeaseMaxSec": 90,
+    "disconnectGraceMs": 35000,
+    "liftRetryIntervalMs": 1000
+  },
+  "browserDelegation": {
+    "enabled": true,
+    "browserProcesses": ["chrome.exe", "msedge.exe", "brave.exe", "firefox.exe"],
+    "preferredPlugins": ["antigravity-chrome-bridge", "chrome-devtools"],
+    "allowNativeFallbackFlag": "allow_browser_pixel_fallback",
+    "exemptDialogClasses": ["#32770", "Chrome_WidgetWin_2"]
+  },
+  "tiers": {
+    "X_HARD_DENY": {
+      "overridable": false,
+      "effect": "block_immediately",
+      "rules": [
+        {
+          "id": "DENY-UAC-LOCK",
+          "matchProcesses": ["consent.exe", "lockapp.exe", "logonui.exe", "credentialuibroker.exe"],
+          "reason": "禁止自动化操作 Windows UAC、锁屏或系统凭据界面"
+        },
+        {
+          "id": "DENY-SECURITY-OS",
+          "matchProcesses": ["sechealthui.exe", "msascuil.exe", "smartscreen.exe"],
+          "reason": "禁止自动化修改 Windows 安全中心或反恶意软件设置"
+        },
+        {
+          "id": "DENY-PWD-MANAGERS",
+          "matchProcesses": ["1password.exe", "bitwarden.exe", "keepass.exe", "keepassxc.exe", "enpass.exe", "lastpass.exe"],
+          "reason": "禁止自动化访问密码管理器应用"
+        },
+        {
+          "id": "DENY-TERMINAL-GUI",
+          "matchProcesses": ["cmd.exe", "powershell.exe", "pwsh.exe", "windowsterminal.exe", "conhost.exe"],
+          "reason": "禁止通过桌面 GUI 注入绕过受控终端工具；命令行请走受控 CLI 工具"
+        },
+        {
+          "id": "DENY-WIN-KEY",
+          "matchKeys": ["win", "lwin", "rwin", "meta", "super", "windows", "os", "cmd", "command"],
+          "reason": "禁止发送 Windows/Meta 系统级全局劫持按键"
+        },
+        {
+          "id": "DENY-SELF-HOST",
+          "matchSelfProcessTree": true,
+          "reason": "禁止自我递归点击当前 Antigravity/Codex 宿主进程窗口"
+        },
+        {
+          "id": "DENY-BYPASS-GATES",
+          "matchIntents": [
+            "captcha_bypass",
+            "bot_check_bypass",
+            "paywall_bypass",
+            "https_interstitial_bypass",
+            "permission_bypass"
+          ],
+          "reason": "安全红线：禁止绕过 CAPTCHA、人机校验、付费墙、HTTPS 警告或权限检查"
+        }
+      ]
+    },
+    "H_MANUAL_TAKEOVER": {
+      "overridable": false,
+      "effect": "enter_manual_takeover_and_pause",
+      "rules": [
+        {
+          "id": "HANDOFF-AUTH-SECRET",
+          "matchIntents": ["password_entry", "password_change_submit", "otp_or_2fa", "biometric_auth"],
+          "matchTitleKeywords": ["sign in", "log in", "login", "登录", "密码", "two-factor", "2fa", "验证码"],
+          "reason": "涉及账号密码/验证码认证，需进入 MANUAL_TAKEOVER 由真人接管完成"
+        },
+        {
+          "id": "HANDOFF-PAYMENT",
+          "matchIntents": ["financial_payment_submit", "checkout_confirm"],
+          "matchTitleKeywords": ["checkout", "payment", "支付", "付款", "结账", "银行卡"],
+          "reason": "涉及资金支付或最终付款提交，必须由真人接管完成"
+        },
+        {
+          "id": "HANDOFF-CAPTCHA",
+          "matchIntents": ["captcha_gate", "human_verification"],
+          "matchTitleKeywords": ["captcha", "verify you are human", "recaptcha", "hcaptcha", "turnstile", "人机验证", "安全验证"],
+          "reason": "检测到人机验证门禁，自动暂停并交由真人处理"
+        }
+      ]
+    },
+    "C_ALWAYS_CONFIRM": {
+      "overridable": false,
+      "effect": "require_action_time_approval",
+      "approvalTtlSec": 120,
+      "rules": [
+        {
+          "id": "CONFIRM-DELETE",
+          "matchIntents": ["delete_data", "cancel_reservation", "destroy_resource"],
+          "matchElementKeywords": ["delete", "remove permanently", "empty recycle", "彻底删除", "永久删除", "注销账号"],
+          "reason": "高风险删除或不可逆销毁动作，需要当次人工审批确认"
+        },
+        {
+          "id": "CONFIRM-INSTALL-EXEC",
+          "matchIntents": ["install_software", "run_downloaded_binary", "install_extension"],
+          "reason": "安装或运行外部可执行程序/扩展需要人工审批确认"
+        },
+        {
+          "id": "CONFIRM-EXTERNAL-SEND",
+          "matchIntents": ["send_external_message", "publish_public_post", "submit_external_form", "transmit_sensitive_pii"],
+          "reason": "对外发送消息、发布内容或提交敏感信息需要人工审批确认"
+        },
+        {
+          "id": "CONFIRM-ACCOUNT-PERM",
+          "matchIntents": ["modify_permissions", "create_api_key", "modify_account"],
+          "reason": "修改权限、账号或持久化访问凭证需要人工审批确认"
+        }
+      ]
+    },
+    "A_AUTO_ALLOWED": {
+      "overridable": true,
+      "effect": "execute_with_trace",
+      "defaultRuleId": "RULE-LOCAL-SAFE-EXEC",
+      "readOnlyRuleId": "RULE-READONLY-OBSERVE"
+    }
+  },
+  "promptInjectionGuard": {
+    "tagAllUiTextAsUntrusted": true,
+    "untrustedSourceCannotGrantApproval": true,
+    "maxUiTitleLength": 240,
+    "maxUiElementNameLength": 200
+  }
+}

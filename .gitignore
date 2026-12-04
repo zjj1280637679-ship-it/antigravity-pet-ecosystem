@@ -1,0 +1,27 @@
+# Build outputs & dependencies
+target/
+**/target/
+node_modules/
+**/node_modules/
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Runtime state, session tokens & ephemeral caches
+runtime.json
+**/runtime.json
+bridge.json
+**/bridge.json
+turn_state.json
+**/turn_state.json
+scenes.jsonl
+**/scenes.jsonl
+build-info.json
+**/build-info.json
+.data/
+**/.data/
+*.corrupt-*
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

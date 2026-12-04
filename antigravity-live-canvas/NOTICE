@@ -1,0 +1,19 @@
+Antigravity Live Canvas
+Copyright 2026 zjj1280637679-ship-it
+
+This product includes software developed by zjj1280637679-ship-it
+(https://github.com/zjj1280637679-ship-it/antigravity-live-canvas).
+
+The bundled zero-coupling extension `extensions/pet-stage-fx` draws
+conceptual inspiration from the author's original `codespider-studio`
+character concepts and renders all 7 avatars purely procedurally via
+HTML5 Canvas 2D with no third-party visual assets.
+
+The standalone asset archive under `materials/gemini-refined-module/`,
+the Gemini Neon sprites under `extensions/pet-stage-fx/assets/gemini-neon/`,
+and the cartoon plugin icon `assets/logo.png` contain visual character
+reference frames and derivative fan-art sprites attributed to
+"THE STAR / THE TWIN / THE CAT" (ZipZipPipe et al.) under CC BY-NC-SA 4.0
+(non-commercial reference use). See
+`materials/gemini-refined-module/ATTRIBUTION.md` and
+`extensions/pet-stage-fx/assets/gemini-neon/ATTRIBUTION.md` for full details.

@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capability for the transparent Live Canvas desktop companion window",
+  "windows": ["pet"],
+  "permissions": [
+    "core:default"
+  ]
+}

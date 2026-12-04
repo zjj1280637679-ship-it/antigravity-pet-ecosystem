@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desktop Pet · 独立桌宠选角与设置</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(15, 23, 42, 0.84);
+      --card: rgba(30, 41, 59, 0.56);
+      --card-hover: rgba(30, 41, 59, 0.86);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --pink: #f472b6;
+      --violet: #a78bfa;
+      --green: #34d399;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(244, 114, 182, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 94%, rgba(167, 139, 250, 0.12), transparent 44%),
+        var(--bg);
+      color: var(--text);
+      padding: 24px 20px 44px;
+    }
+    .shell { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 18px 22px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .brand-icon img { width: 34px; height: 34px; }
+    .brand h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; background: rgba(15, 23, 42, 0.78); border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .dot.off { background: #64748b; box-shadow: none; }
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); border-radius: 12px; padding: 8px 14px;
+      font-size: 12.5px; font-weight: 700; color: var(--text); background: var(--card);
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--card-hover); border-color: rgba(148,163,184,0.42); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(244,114,182,0.24));
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .panel {
+      padding: 20px 22px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+    .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .panel-title { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.42); color: #bae6fd;
+    }
+    .badge-violet {
+      background: rgba(167,139,250,0.16); border-color: rgba(167,139,250,0.42); color: #ddd6fe;
+    }
+    .panel-sub { font-size: 12px; color: var(--muted); }
+    .cat-section { margin-bottom: 16px; }
+    .cat-section:last-of-type { margin-bottom: 0; }
+    .cat-label {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.7px; color: #94a3b8; text-transform: uppercase;
+    }
+    .cat-label::after {
+      content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(148,163,184,0.25), transparent);
+    }
+    .avatar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(208px, 1fr)); gap: 12px; }
+    .avatar-card {
+      position: relative; cursor: pointer; padding: 14px 12px 13px; border-radius: 16px;
+      background: var(--card); border: 1.5px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center;
+      transition: all 0.16s ease;
+    }
+    .avatar-card:hover { background: var(--card-hover); transform: translateY(-2px); border-color: rgba(148,163,184,0.42); }
+    .avatar-card.active {
+      border-color: var(--cyan);
+      background: linear-gradient(160deg, rgba(56,189,248,0.18), rgba(244,114,182,0.12));
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.16);
+    }
+    .avatar-check {
+      position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 12px; font-weight: 800;
+      background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #070b14;
+      opacity: 0; transform: scale(0.7); transition: all 0.16s ease;
+    }
+    .avatar-card.active .avatar-check { opacity: 1; transform: scale(1); }
+    .avatar-count {
+      position: absolute; top: 10px; left: 10px; padding: 2px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; color: #bae6fd;
+      background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(56, 189, 248, 0.30);
+    }
+    .avatar-stage {
+      width: 106px; height: 106px; border-radius: 16px; display: grid; place-items: center;
+      overflow: hidden; position: relative;
+      background: radial-gradient(circle at 50% 48%, rgba(56,189,248,0.16), rgba(7,11,20,0.74));
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: inset 0 0 18px rgba(2, 6, 23, 0.55);
+    }
+    .avatar-card.active .avatar-stage {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: radial-gradient(circle at 50% 48%, rgba(56,189,248,0.22), rgba(7,11,20,0.78));
+    }
+    .avatar-stage canvas {
+      width: 106px; height: 106px; display: block;
+      transition: transform 0.2s ease;
+    }
+    .avatar-card:hover .avatar-stage canvas { transform: scale(1.04); }
+    .avatar-name { font-size: 13px; font-weight: 800; line-height: 1.28; }
+    .avatar-active-obj {
+      font-size: 11px; font-weight: 700; color: #7dd3fc;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .avatar-tag { font-size: 11px; color: var(--muted); line-height: 1.38; min-height: 30px; }
+    .variant-row {
+      width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px;
+      margin-top: 2px; padding-top: 8px; border-top: 1px dashed rgba(148,163,184,0.2);
+    }
+    .vchip {
+      cursor: pointer; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      color: #cbd5e1; background: rgba(7,11,20,0.65); border: 1px solid rgba(148,163,184,0.26);
+      transition: all 0.14s ease;
+    }
+    .vchip:hover { color: #fff; border-color: rgba(56,189,248,0.65); }
+    .vchip.previewed {
+      color: #e0f2fe; border-color: rgba(56,189,248,0.52);
+      background: rgba(30, 58, 138, 0.45);
+    }
+    .vchip.active {
+      color: #070b14; border-color: transparent;
+      background: linear-gradient(135deg, var(--vaccent, var(--cyan)), #e0f2fe);
+      box-shadow: 0 0 12px rgba(56,189,248,0.35);
+    }
+    .split { display: grid; grid-template-columns: 1.08fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+    .policy-block {
+      margin-bottom: 14px; padding: 13px 14px; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .policy-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 9px; flex-wrap: wrap; }
+    .policy-head strong { font-size: 13px; }
+    .policy-head span { font-size: 11px; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      cursor: pointer; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(15,23,42,0.75); border: 1px solid var(--border); color: #cbd5e1;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { color: #fff; border-color: rgba(148,163,184,0.45); }
+    .chip.active {
+      border-color: var(--cyan); color: #ecfeff;
+      background: linear-gradient(135deg, rgba(56,189,248,0.24), rgba(244,114,182,0.18));
+    }
+    .toggle-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 13px; border-radius: 12px; background: var(--card); border: 1px solid var(--border);
+    }
+    .toggle-row strong { font-size: 13px; display: block; }
+    .toggle-row span { font-size: 11.5px; color: var(--muted); }
+    .switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; cursor: pointer; border-radius: 999px; background: rgba(71,85,105,0.72); transition: 0.18s; }
+    .slider::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: 0.18s; }
+    .switch input:checked + .slider { background: linear-gradient(135deg, var(--cyan), var(--violet)); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+    .range-group { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .range-box { padding: 10px 13px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); }
+    .range-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+    .range-val { color: var(--cyan); font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    .atlas-row { display: flex; gap: 8px; margin-top: 8px; }
+    .atlas-row input {
+      flex: 1; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(7,11,20,0.72); color: var(--text); font-size: 12px;
+    }
+    .footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 12px; color: var(--muted); padding: 2px 6px;
+    }
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; padding: 10px 16px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #d1fae5; font-size: 13px; font-weight: 600; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.2s ease;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon"><img src="/assets/logo.svg" alt="Desktop Pet" /></div>
+        <div>
+          <h1>Desktop Pet · 独立桌宠选角与设置</h1>
+          <p>100% 独立原生插件进程与配置文件 · 与画布宠物、电脑控制化身完全解耦，互不串改</p>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="pill"><span class="dot" id="liveDot"></span><span id="liveStatusText">连接中…</span></span>
+        <button class="btn" id="btnResetPos">📍 重置右下角</button>
+        <button class="btn btn-primary" id="btnWave">👋 打招呼试演</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          1. 选择独立桌宠艺术类与活体对象
+          <span class="badge" id="activeCharBadge">sprite-hero · gemini-neon</span>
+          <span class="badge badge-violet" id="rosterCountBadge">5 大艺术类 · 22 种活体对象 · 实时预览</span>
+        </div>
+        <div class="panel-sub">点选每张卡片底部的二级扩展芯片即可 60fps 实时变形并同步桌面宠物（悬停看工作态演出）</div>
+      </div>
+      <div id="categoryHost"></div>
+      <div class="policy-block" style="margin-top: 16px; margin-bottom: 0;">
+        <div class="policy-head">
+          <strong>自制 Codex 精灵图集（可选 1536×2288 / 1536×1872 PNG）</strong>
+          <span>本地绝对路径 · 原生支持 9 态 + 16 方向凝视</span>
+        </div>
+        <div class="atlas-row">
+          <input type="text" id="inpAtlasPath" placeholder="例如 D:\pets\my_pet_atlas.png" />
+          <button class="btn btn-primary" id="btnUseAtlas">载入图集</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="split">
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">2. 桌面 3D 分层特效与互动试演</div>
+          <div class="panel-sub">真 6 层前后景深（脚底阵 → 后环 → 角色 → 前环绕飞星 → 波纹 → 气泡）· DPET-INV-01</div>
+        </div>
+        <div class="policy-block">
+          <div class="policy-head"><strong>桌面环境特效风格（消极自由）</strong><span id="ambientDesc">选择桌宠周身的环境光效</span></div>
+          <div class="chips" id="ambientChips"></div>
+        </div>
+        <div class="policy-block">
+          <div class="policy-head"><strong>阴影与底座分层（防叠加 · 消极自由）</strong><span id="shadowDesc">自动尊重每个角色自带阴影</span></div>
+          <div class="chips" id="shadowChips"></div>
+        </div>
+        <div class="policy-block">
+          <div class="policy-head"><strong>漫画任务气泡主题</strong><span id="bubbleDesc">深色或浅色半透明气泡</span></div>
+          <div class="chips" id="bubbleChips"></div>
+        </div>
+        <div class="policy-block" style="margin-bottom: 0;">
+          <div class="policy-head"><strong>即时互动动作试演</strong><span>点击直接看桌面上的真实动作</span></div>
+          <div class="chips" id="demoActions">
+            <button class="chip" data-act="wave">👋 挥手问好</button>
+            <button class="chip" data-act="jump">✨ 欢呼跳跃</button>
+            <button class="chip" data-act="work">⚡ 陪伴工作</button>
+            <button class="chip" data-act="review">🔍 查阅思考</button>
+            <button class="chip" data-act="wait">⏳ 等待指令</button>
+            <button class="chip" data-act="error">⚠ 异常抖动</button>
+            <button class="chip" data-act="idle">🌙 回归待机</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">3. 桌面行为开关与外观微调</div>
+          <div class="panel-sub">自动持久化至独立配置 %APPDATA%\antigravity-desktop-pet\settings.json</div>
+        </div>
+        <div class="toggle-list" id="toggleList"></div>
+        <div class="range-group">
+          <div class="range-box">
+            <div class="range-head"><span>桌宠缩放尺寸</span><span class="range-val" id="valScale">1.00×</span></div>
+            <input type="range" id="rngScale" min="0.65" max="1.60" step="0.05" value="1.00" />
+          </div>
+          <div class="range-box">
+            <div class="range-head"><span>整体不透明度</span><span class="range-val" id="valOpacity">98%</span></div>
+            <input type="range" id="rngOpacity" min="30" max="100" step="2" value="98" />
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <div id="telemetryLine">实时探针：等待同步…</div>
+      <div>三支柱独立红线：零跨插件耦合 · 零 OS 键鼠注入 · 零键盘记录 · 桌宠可鼠标左键自由拖拽</div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">已保存并实时生效</div>
+
+  <!-- Standalone Desktop Pet Roster Engine: 5 Art Classes · 22 Living Objects + Codex Atlas -->
+  <script src="/assets/roster/roster-runtime.js"></script>
+  <script src="/assets/roster/gemini-neon.js"></script>
+  <script src="/assets/roster/gemini-classic.js"></script>
+  <script src="/assets/roster/warrior.js"></script>
+  <script src="/assets/roster/gemini.js"></script>
+  <script src="/assets/roster/spider.js"></script>
+  <script src="/assets/roster/whale.js"></script>
+  <script src="/assets/roster/glyph-variants.js"></script>
+  <script src="/assets/roster/angel.js"></script>
+  <script src="/assets/roster/cat.js"></script>
+  <script src="/assets/roster/skeleton.js"></script>
+  <script src="/assets/roster/odm.js"></script>
+  <script src="/assets/roster/stylized-craft.js"></script>
+  <script src="/assets/roster/classes.js"></script>
+  <script src="/assets/roster/codex-atlas.js"></script>
+
+  <script>
+    const state = { catalog: null, config: {} };
+    const TOGGLES = [
+      { key: "visible", title: "显示桌面宠物", desc: "控制独立桌宠窗口显隐（托盘双击也可一键切换）" },
+      { key: "patrolEnabled", title: "桌面底边巡游踱步", desc: "待机时沿任务栏上方轻缓巡游散步" },
+      { key: "thoughtBubble", title: "任务进度漫画气泡", desc: "通过独立插件钩子浮现当前工具与任务进展" },
+      { key: "alwaysOnTop", title: "桌宠始终置顶", desc: "保持桌宠浮于普通桌面窗口之上，透明区域自动穿透" },
+      { key: "excludeFromCapture", title: "截屏免疫 (WDA_EXCLUDEFROMCAPTURE)", desc: "开启后桌宠对截屏工具不可见，关闭则可被录屏捕获" },
+    ];
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function getSelectedVariant(charId, info) {
+      const map = state.config.variants || {};
+      if (map[charId]) return map[charId];
+      if (state.config.character === charId && state.config.variant) return state.config.variant;
+      if (info?.variants?.length) return info.variants[0].id;
+      return "";
+    }
+
+    // ---------- Shared 60fps Live Canvas2D Preview Engine for All 5 Art Classes x 22 Living Objects ----------
+    const PREVIEW_LOGICAL = 106;
+    const PREVIEW_FRAMING = {
+      "gemini-neon":      { scale: 1.12, yOffset:  0 },
+      "gemini-classic":   { scale: 1.12, yOffset:  0 },
+      "warrior":          { scale: 1.12, yOffset:  2 },
+      "gemini":           { scale: 1.70, yOffset:  1 },
+      "spider:prism":     { scale: 0.66, yOffset:  4 },
+      "spider:carbon":    { scale: 0.66, yOffset:  4 },
+      "spider:centipede": { scale: 0.58, yOffset:  3 },
+      "spider:walknet":   { scale: 0.74, yOffset:  4 },
+      "spider:limbo":     { scale: 0.56, yOffset:  8 },
+      "whale":            { scale: 0.60, yOffset:  1 },
+      "braille-cat":      { scale: 1.32, yOffset:  1 },
+      "blueprint-line":   { scale: 1.38, yOffset:  2 },
+      "angel":            { scale: 1.54, yOffset:  2 },
+      "cat":              { scale: 1.60, yOffset:  4 },
+      "skeleton":         { scale: 1.48, yOffset:  4 },
+      "odm":              { scale: 1.48, yOffset:  6 },
+      "ink":              { scale: 1.46, yOffset:  2 },
+      "pixel":            { scale: 1.44, yOffset:  2 },
+      "poly3d":           { scale: 1.36, yOffset:  0 },
+      "hologram":         { scale: 1.44, yOffset:  0 },
+      "origami":          { scale: 1.46, yOffset:  2 },
+    };
+
+    const previewRuntime = new Map(); // classId -> { variant, engineId, engineVariant, petState, hovered, canvas, ctx, phaseOffset }
+    const noopFx = {
+      reducedMotion: false,
+      pushParticle() {},
+      emitBurst() {},
+      emitRing() {},
+      emitWave() {},
+    };
+    let previewRafId = 0;
+    let previewLastTs = performance.now();
+    let previewTime = 0;
+
+    function getPreviewFraming(engineId, engineVariant) {
+      const key = engineVariant ? `${engineId}:${engineVariant}` : engineId;
+      return PREVIEW_FRAMING[key] || PREVIEW_FRAMING[engineId] || { scale: 1.1, yOffset: 0 };
+    }
+
+    function callPetStep(pet, st, env) {
+      if (typeof pet.step === "function") pet.step(st, env, noopFx);
+      else if (typeof pet.update === "function") pet.update(st, env, noopFx);
+    }
+
+    function callPetRender(pet, c, st, env) {
+      if (typeof pet.render === "function") pet.render(c, st, env);
+      else if (typeof pet.draw === "function") pet.draw(c, st, env);
+    }
+
+    function ensurePreviewSlot(classId, variant, canvasEl) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasEl.width = Math.round(PREVIEW_LOGICAL * dpr);
+      canvasEl.height = Math.round(PREVIEW_LOGICAL * dpr);
+      const c = canvasEl.getContext("2d", { alpha: true });
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      let entry = previewRuntime.get(classId);
+      if (!entry) {
+        entry = {
+          variant: variant || "",
+          engineId: "",
+          engineVariant: "",
+          petState: null,
+          hovered: false,
+          canvas: canvasEl,
+          ctx: c,
+          phaseOffset: previewRuntime.size * 0.9,
+        };
+        previewRuntime.set(classId, entry);
+      } else {
+        entry.canvas = canvasEl;
+        entry.ctx = c;
+        if (entry.variant !== (variant || "")) {
+          entry.variant = variant || "";
+          entry.petState = null; // Force immediate live morph on variant chip click!
+        }
+      }
+      return entry;
+    }
+
+    function renderSinglePreview(classId, entry, dt, globalT) {
+      const c = entry.ctx;
+      if (!c || !entry.canvas || !entry.canvas.isConnected) return;
+      const S = PREVIEW_LOGICAL;
+      c.clearRect(0, 0, S, S);
+
+      const roster = window.DesktopPetRoster;
+      const resolved = roster && typeof roster.resolveClassObject === "function"
+        ? roster.resolveClassObject(classId, entry.variant)
+        : { classId, variantId: entry.variant, engineId: classId, engineVariant: entry.variant, pet: roster ? roster.get(classId) : null };
+      const pet = resolved.pet;
+      const engineId = resolved.engineId;
+      const engineVariant = resolved.engineVariant || "";
+
+      const framing = getPreviewFraming(engineId, engineVariant);
+      const scale = framing.scale;
+      const vpW = S / scale;
+      const vpH = S / scale;
+      const cx = vpW * 0.5;
+      const cy = (S * 0.5 + framing.yOffset) / scale;
+      const t = globalT + entry.phaseOffset;
+
+      if (!pet) {
+        // Subtle animated star pulse while scripts initialize
+        c.save();
+        c.translate(S * 0.5, S * 0.5);
+        c.rotate(t * 1.4);
+        c.fillStyle = "#38bdf8";
+        c.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? 16 : 4.5;
+          const a = (i * Math.PI) / 4;
+          if (i === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        c.closePath();
+        c.fill();
+        c.restore();
+        return;
+      }
+
+      const virtualVp = { el: null, width: vpW, height: vpH, rowHeight: 24 };
+      if (!entry.petState || entry.engineId !== engineId || entry.engineVariant !== engineVariant) {
+        entry.engineId = engineId;
+        entry.engineVariant = engineVariant;
+        entry.petState = typeof pet.createState === "function"
+          ? pet.createState({ x: cx, y: cy }, virtualVp, engineVariant)
+          : { pos: { x: cx, y: cy }, vel: { x: 0, y: 0 }, facing: 1 };
+        if (engineId === "spider" && entry.petState) {
+          entry.petState.angle = -0.35;
+          if (typeof entry.petState.abdomenAngle === "number") entry.petState.abdomenAngle = -0.35;
+        }
+      }
+
+      const st = entry.petState;
+      const hovered = Boolean(entry.hovered);
+      let ax = cx;
+      let ay = cy;
+      let lookX = cx + Math.cos(t * 0.9) * 32;
+      let lookY = cy + Math.sin(t * 1.1) * 18;
+      let tx = lookX;
+      let ty = lookY;
+      let casting = hovered;
+      let mode = hovered ? "gen" : "idle";
+
+      if (engineId === "spider") {
+        if (engineVariant === "centipede") {
+          const spd = hovered ? 1.65 : 1.1;
+          ax = cx + Math.cos(t * 1.2 * spd) * 24;
+          ay = cy + Math.sin(t * 2.4 * spd) * 13;
+        } else {
+          const spd = hovered ? 1.85 : 1.0;
+          ax = cx + Math.sin(t * 1.05 * spd) * (hovered ? 17 : 12);
+          ay = cy + Math.sin(t * 2.10 * spd) * (hovered ? 8 : 5.5);
+        }
+        const ang = st.angle || 0;
+        tx = Math.max(10, Math.min(vpW - 10, ax + Math.cos(ang) * 38));
+        ty = Math.max(12, Math.min(vpH - 10, ay + Math.sin(ang) * 24));
+      } else if (engineId === "whale") {
+        ax = cx + Math.sin(t * 0.95) * 9;
+        ay = cy + Math.sin(t * 1.9) * 5;
+        st.facing = Math.cos(t * 0.45) >= -0.15 ? 1 : -1;
+        casting = hovered || (t % 7.5) < 1.8;
+        tx = st.pos.x + st.facing * 30;
+        ty = Math.max(12, st.pos.y - 46);
+        lookX = tx;
+        lookY = ty;
+      } else {
+        if (hovered) {
+          tx = Math.max(10, Math.min(vpW - 10, ax + 24));
+          ty = Math.max(12, Math.min(vpH - 12, ay - 3 + Math.sin(t * 4.2) * 6));
+        } else {
+          lookX = cx + (engineId === "cat" || engineId === "odm" || engineId === "warrior" ? 26 : Math.cos(t * 0.8) * 26);
+          lookY = cy + Math.sin(t * 1.0) * 10;
+          tx = lookX;
+          ty = lookY;
+        }
+      }
+
+      const env = {
+        dt,
+        time: t,
+        mode,
+        casting,
+        activityPhase: hovered ? "running" : "",
+        activity: hovered ? 1.0 : 0.3,
+        codingIntensity: hovered ? 1.0 : 0.3,
+        variant: engineVariant,
+        anchor: { x: ax, y: ay, lookX, lookY },
+        pos: { x: ax, y: ay },
+        target: { x: tx, y: ty, rowY: ty, rowLeft: 8, rowRight: vpW - 8, text: "" },
+        viewport: virtualVp,
+        vp: virtualVp,
+        isLight: false,
+        reducedMotion: false,
+        scale: 1,
+        alpha: 1,
+        demoL8: engineId === "warrior" && hovered,
+      };
+
+      callPetStep(pet, st, env);
+
+      // Keep spider/odm/whale cleanly inside the miniature card frame
+      if (engineId === "spider") {
+        if (Array.isArray(st.tokens)) st.tokens.length = 0;
+        if (Array.isArray(st.fadingBoxes)) st.fadingBoxes.length = 0;
+        if (Array.isArray(st.harvestPops)) st.harvestPops.length = 0;
+        if (st.silkAnchor) {
+          st.silkAnchor.x = Math.max(10, Math.min(vpW - 10, st.silkAnchor.x));
+          st.silkAnchor.y = Math.max(6, Math.min(ay - 20, st.silkAnchor.y));
+        }
+      } else if (engineId === "odm" && Array.isArray(st.hooks)) {
+        for (const hk of st.hooks) {
+          hk.x = Math.max(6, Math.min(vpW - 6, hk.x));
+          hk.y = Math.max(4, Math.min(ay - 12, hk.y));
+        }
+      } else if (engineId === "whale" && Array.isArray(st.minnows)) {
+        for (const m of st.minnows) {
+          m.x = Math.max(10, Math.min(vpW - 10, m.x));
+          m.y = Math.max(10, Math.min(vpH - 10, m.y));
+        }
+      }
+
+      c.save();
+      c.scale(scale, scale);
+      callPetRender(pet, c, st, env);
+      c.restore();
+    }
+
+    function stepAllPreviews(now) {
+      previewRafId = 0;
+      if (document.hidden) return;
+      const dt = Math.min(0.05, Math.max(0.004, (now - previewLastTs) / 1000));
+      previewLastTs = now;
+      previewTime += dt;
+
+      for (const [charId, entry] of previewRuntime.entries()) {
+        renderSinglePreview(charId, entry, dt, previewTime);
+      }
+      previewRafId = requestAnimationFrame(stepAllPreviews);
+    }
+
+    function ensurePreviewLoop() {
+      if (previewRafId || document.hidden) return;
+      previewLastTs = performance.now();
+      previewRafId = requestAnimationFrame(stepAllPreviews);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (previewRafId) {
+          cancelAnimationFrame(previewRafId);
+          previewRafId = 0;
+        }
+      } else {
+        ensurePreviewLoop();
+      }
+    });
+
+    // ---------- Settings API & UI Rendering ----------
+    async function patchConfig(patch, msg = "已保存并实时生效") {
+      Object.assign(state.config, patch);
+      if (patch.character && patch.variant) {
+        state.config.variants = Object.assign({}, state.config.variants || {}, { [patch.character]: patch.variant });
+      }
+      renderAll();
+      try {
+        const payload = Object.assign({ persist: true }, patch);
+        const res = await fetch("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }).then((r) => r.json());
+        if (res && res.config) Object.assign(state.config, res.config);
+        renderAll();
+        if (msg) showToast(msg);
+      } catch (e) {
+        showToast("保存失败：" + e.message);
+      }
+    }
+
+    function renderCharacterCard(id, info) {
+      const isSelected = state.config.character === id;
+      const activeVar = getSelectedVariant(id, info);
+      const activeVarObj = (info.variants || []).find((v) => v.id === activeVar) || (info.variants || [])[0] || null;
+      const card = document.createElement("div");
+      card.className = "avatar-card" + (isSelected ? " active" : "");
+
+      const varCount = Array.isArray(info.variants) ? info.variants.length : 1;
+      const activeObjName = activeVarObj ? activeVarObj.name : info.displayName;
+      const activeTag = (activeVarObj && activeVarObj.tagline) || info.tagline || info.kind;
+
+      card.innerHTML = `
+        <div class="avatar-count">${varCount} 形态</div>
+        <div class="avatar-check">✓</div>
+        <div class="avatar-stage"><canvas width="212" height="212" aria-label="${info.displayName}"></canvas></div>
+        <div class="avatar-name">${info.displayName}</div>
+        <div class="avatar-active-obj">${activeObjName}</div>
+        <div class="avatar-tag">${activeTag}</div>
+      `;
+
+      const canvasEl = card.querySelector("canvas");
+      const slot = ensurePreviewSlot(id, activeVar, canvasEl);
+      renderSinglePreview(id, slot, 0.016, previewTime);
+
+      card.addEventListener("mouseenter", () => { slot.hovered = true; });
+      card.addEventListener("mouseleave", () => { slot.hovered = false; });
+
+      if (Array.isArray(info.variants) && info.variants.length > 0) {
+        const vrow = document.createElement("div");
+        vrow.className = "variant-row";
+        for (const v of info.variants) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isCurVar = activeVar === v.id;
+          btn.className = "vchip" + (isSelected && isCurVar ? " active" : isCurVar ? " previewed" : "");
+          if (v.accent) btn.style.setProperty("--vaccent", v.accent);
+          btn.textContent = v.shortName || v.name;
+          btn.title = v.name;
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            // Instant live canvas morph before server roundtrip completes
+            slot.variant = v.id;
+            slot.petState = null;
+            patchConfig(
+              { character: id, variant: v.id, visible: true },
+              `独立桌宠已切换：${info.shortName || info.displayName} · ${v.name}`
+            );
+          });
+          vrow.appendChild(btn);
+        }
+        card.appendChild(vrow);
+      }
+
+      card.addEventListener("click", () => {
+        const patch = { character: id, visible: true };
+        if (activeVar) patch.variant = activeVar;
+        patchConfig(patch, `独立桌宠已切换：${info.displayName} · ${activeObjName}`);
+      });
+      return card;
+    }
+
+    function renderAll() {
+      const host = document.getElementById("categoryHost");
+      const chars = state.catalog?.characters || {};
+      const categories = state.catalog?.categories || [{ id: "all", label: "5 大艺术类 · 22 种活体对象" }];
+      host.innerHTML = "";
+
+      const entries = Object.entries(chars);
+      const totalVariants = entries.reduce((sum, [, info]) => sum + (Array.isArray(info.variants) ? info.variants.length : 1), 0);
+      document.getElementById("rosterCountBadge").textContent = `${entries.length} 大艺术类 · ${totalVariants} 种活体对象 · 实时预览`;
+
+      for (const cat of categories) {
+        const items = entries.filter(([, info]) => cat.id === "all" || info.category === cat.id);
+        if (items.length === 0) continue;
+        const sec = document.createElement("div");
+        sec.className = "cat-section";
+        sec.innerHTML = `<div class="cat-label">${cat.label}</div><div class="avatar-grid"></div>`;
+        const grid = sec.querySelector(".avatar-grid");
+        for (const [id, info] of items) {
+          grid.appendChild(renderCharacterCard(id, info));
+        }
+        host.appendChild(sec);
+      }
+      ensurePreviewLoop();
+
+      const curChar = state.config.character || "sprite-hero";
+      const curVar = state.config.variant || (state.config.variants && state.config.variants[curChar]) || "";
+      document.getElementById("activeCharBadge").textContent = curVar ? `${curChar} · ${curVar}` : curChar;
+      document.getElementById("inpAtlasPath").value = state.config.customAtlasPath || "";
+
+      const ambBox = document.getElementById("ambientChips");
+      const ambList = state.catalog?.ambientStyles || [];
+      ambBox.innerHTML = "";
+      for (const st of ambList) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (state.config.ambientStyle === st.id ? " active" : "");
+        b.textContent = st.label;
+        b.title = st.description || st.label;
+        if (state.config.ambientStyle === st.id) document.getElementById("ambientDesc").textContent = st.description || st.label;
+        b.addEventListener("click", () => patchConfig({ ambientStyle: st.id }, `桌面特效风格：${st.label}`));
+        ambBox.appendChild(b);
+      }
+
+      const shBox = document.getElementById("shadowChips");
+      const shList = state.catalog?.shadowModes || [];
+      const curShadowMode = state.config.shadowMode || "auto";
+      shBox.innerHTML = "";
+      for (const sm of shList) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (curShadowMode === sm.id ? " active" : "");
+        b.textContent = sm.label;
+        b.title = sm.description || sm.label;
+        if (curShadowMode === sm.id) document.getElementById("shadowDesc").textContent = sm.description || sm.label;
+        b.addEventListener("click", () => patchConfig({ shadowMode: sm.id }, `阴影与底座分层：${sm.label}`));
+        shBox.appendChild(b);
+      }
+
+      const bubBox = document.getElementById("bubbleChips");
+      const bubList = state.catalog?.bubbleThemes || [];
+      bubBox.innerHTML = "";
+      for (const bt of bubList) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (state.config.bubbleTheme === bt.id ? " active" : "");
+        b.textContent = bt.label;
+        if (state.config.bubbleTheme === bt.id) document.getElementById("bubbleDesc").textContent = bt.description || bt.label;
+        b.addEventListener("click", () => patchConfig({ bubbleTheme: bt.id }, `气泡主题：${bt.label}`));
+        bubBox.appendChild(b);
+      }
+
+      const list = document.getElementById("toggleList");
+      list.innerHTML = "";
+      for (const t of TOGGLES) {
+        const row = document.createElement("div");
+        row.className = "toggle-row";
+        row.innerHTML = `
+          <div><strong>${t.title}</strong><span>${t.desc}</span></div>
+          <label class="switch"><input type="checkbox" ${state.config[t.key] ? "checked" : ""} /><span class="slider"></span></label>
+        `;
+        row.querySelector("input").addEventListener("change", (e) => patchConfig({ [t.key]: e.target.checked }));
+        list.appendChild(row);
+      }
+
+      const sc = Number(state.config.petScale ?? 1.0);
+      document.getElementById("rngScale").value = sc;
+      document.getElementById("valScale").textContent = sc.toFixed(2) + "×";
+      const op = Math.round(Number(state.config.opacity ?? 0.98) * 100);
+      document.getElementById("rngOpacity").value = op;
+      document.getElementById("valOpacity").textContent = op + "%";
+    }
+
+    document.getElementById("rngScale").addEventListener("input", (e) => {
+      document.getElementById("valScale").textContent = Number(e.target.value).toFixed(2) + "×";
+    });
+    document.getElementById("rngScale").addEventListener("change", (e) => patchConfig({ petScale: Number(e.target.value) }));
+
+    document.getElementById("rngOpacity").addEventListener("input", (e) => {
+      document.getElementById("valOpacity").textContent = e.target.value + "%";
+    });
+    document.getElementById("rngOpacity").addEventListener("change", (e) => patchConfig({ opacity: Number(e.target.value) / 100 }));
+
+    document.getElementById("btnResetPos").addEventListener("click", async () => {
+      await fetch("/api/reset-position", { method: "POST" });
+      showToast("已重置桌宠到桌面右下角");
+    });
+    document.getElementById("btnWave").addEventListener("click", async () => {
+      await fetch("/api/trigger", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "wave", text: "独立桌宠随时待命~" }) });
+      showToast("已触发打招呼动作");
+    });
+    document.getElementById("btnUseAtlas").addEventListener("click", () => {
+      const p = document.getElementById("inpAtlasPath").value.trim();
+      if (!p) { showToast("请先输入本地 PNG 精灵图集路径"); return; }
+      patchConfig({ customAtlasPath: p, character: "custom", visible: true }, "已载入自定义 Codex 精灵图集");
+    });
+    document.getElementById("demoActions").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      const kind = btn.dataset.act;
+      await fetch("/api/trigger", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind }) });
+      showToast("已触发试演动作：" + btn.textContent.trim());
+    });
+
+    async function pollStatus() {
+      try {
+        const st = await fetch("/status").then((r) => r.json());
+        if (!st || !st.ok) return;
+        const dot = document.getElementById("liveDot");
+        const txt = document.getElementById("liveStatusText");
+        const vis = Boolean(st.config?.visible);
+        const cName = st.config?.variant ? `${st.config.character}/${st.config.variant}` : st.config?.character;
+        dot.className = "dot" + (vis ? "" : " off");
+        txt.textContent = vis ? `运行中 · ${st.fsmState} (${cName})` : "已隐藏待命";
+        document.getElementById("telemetryLine").textContent =
+          `实时探针：状态=${st.fsmState} · 位置=(${st.x}, ${st.y}) · 舞台=${st.surfaceW}×${st.surfaceH} · 特效=${st.config?.ambientStyle} · 阴影=${st.config?.shadowMode || "auto"} · 截屏免疫=${st.config?.excludeFromCapture ? "开启" : "关闭"}`;
+      } catch {}
+    }
+
+    async function boot() {
+      try {
+        const [cat, cfg] = await Promise.all([
+          fetch("/api/catalog").then((r) => r.json()),
+          fetch("/api/config").then((r) => r.json()),
+        ]);
+        state.catalog = cat;
+        if (cfg && cfg.config) state.config = cfg.config;
+        renderAll();
+        pollStatus();
+        setInterval(pollStatus, 1400);
+      } catch {
+        document.getElementById("liveStatusText").textContent = "未连接独立桌宠进程";
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3262 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-03T15:10:00+08:00",
+  "scope": "Antigravity 四支柱伴随生态与 computer-control 外部边界 v2.0.0 完整因果关系图谱：Phase 2 全部 18/18 缺陷 verified_guarded、8/8 必串行链 enforced、5/5 弱关系 parallel_safe、10/10 张力 reconciled，16/16 双门禁 READY",
+  "nodeSources": {
+    "plugins": "human-needs.json#plugins",
+    "needs": "human-needs.json#needs",
+    "constraints": "objective-constraints.json#constraints",
+    "strategies": "current-strategies.json#strategies",
+    "metrics": "verifiable-metrics.json#metrics",
+    "metaMechanisms": "meta-mechanisms.json#metaMechanisms"
+  },
+  "edgeTypes": [
+    "SATISFIES",
+    "CONSTRAINED_BY",
+    "MITIGATES",
+    "VERIFIED_BY",
+    "CONFLICTS_WITH",
+    "RECONCILED_BY",
+    "FORBIDS_SOURCE_COUPLING",
+    "ALLOWS_ONEWAY_PROTOCOL",
+    "FORBIDS_RUNTIME_CALL",
+    "MUST_ACK_BEFORE",
+    "WEAK_OPTIONAL_DEP",
+    "ROOT_CAUSED_BY",
+    "ELEVATED_TO_MM"
+  ],
+  "edges": [
+    {
+      "id": "E-001",
+      "from": "S-01",
+      "to": "N-09",
+      "type": "SATISFIES",
+      "rationale": "支柱 1–3 零源码耦合与单向回环态射，使任意 0..3 插件子集可独立安装与运行。"
+    },
+    {
+      "id": "E-002",
+      "from": "S-01",
+      "to": "N-10",
+      "type": "SATISFIES",
+      "rationale": "零跨仓胶水、纯内核隔离与零外部 npm 依赖保证生态可长期独立演进维护。"
+    },
+    {
+      "id": "E-003",
+      "from": "S-02",
+      "to": "N-09",
+      "type": "SATISFIES",
+      "rationale": "导演 9 态状态机覆盖全部 8 种下游在线子集，任一表面离线自动优雅降级至 DEGRADED_PARTIAL。"
+    },
+    {
+      "id": "E-004",
+      "from": "S-02",
+      "to": "N-11",
+      "type": "SATISFIES",
+      "rationale": "声明式导演状态机及 DIR-INV-01..08 不变量确保跨端编排行为确定可预测。"
+    },
+    {
+      "id": "E-005",
+      "from": "S-03",
+      "to": "N-02",
+      "type": "SATISFIES",
+      "rationale": "AI 接力棒编排串联桌面常驻桌宠与全屏操控舞台，并在结束时挥手返场传递连贯态势。"
+    },
+    {
+      "id": "E-006",
+      "from": "S-03",
+      "to": "N-05",
+      "type": "SATISFIES",
+      "rationale": "AI 接管全屏时按 auto_yield_hide 自动隐匿桌宠，消除多端双宠同屏视觉干扰。"
+    },
+    {
+      "id": "E-007",
+      "from": "S-04",
+      "to": "N-05",
+      "type": "SATISFIES",
+      "rationale": "通过运行态临时隐匿/淡化租约保持 AI 操控画面清爽而不永久改写界面状态。"
+    },
+    {
+      "id": "E-008",
+      "from": "S-04",
+      "to": "N-07",
+      "type": "SATISFIES",
+      "rationale": "lease-ledger 记录原值快照并以 persist:false 避免直接写入 settings.json，退出时批量释放还原。"
+    },
+    {
+      "id": "E-009",
+      "from": "S-04",
+      "to": "N-11",
+      "type": "SATISFIES",
+      "rationale": "修复 v1 断链：跨进程租约崩溃回收直接决定异常/SIGKILL 退出安全性（使 M-12:P 真实抵达 N-11）。"
+    },
+    {
+      "id": "E-010",
+      "from": "S-05",
+      "to": "N-01",
+      "type": "SATISFIES",
+      "rationale": "默认 rosterSyncPolicy=independent 尊重用户独立搭配自由，不强迫三端绑定同一角色。"
+    },
+    {
+      "id": "E-011",
+      "from": "S-05",
+      "to": "N-05",
+      "type": "SATISFIES",
+      "rationale": "stageOnly 安全跳过（minimal-reticle）避免舞台专属极简准星污染桌宠与画布视图。"
+    },
+    {
+      "id": "E-012",
+      "from": "S-05",
+      "to": "N-14",
+      "type": "SATISFIES",
+      "rationale": "按需开启 desktop_stage_pair/mirror_all 同步选角，并安全跳过 stageOnly 角色维持跨端语义一致。"
+    },
+    {
+      "id": "E-013",
+      "from": "S-06",
+      "to": "N-06",
+      "type": "SATISFIES",
+      "rationale": "64-hex X-LC-Token 与本地 Origin 白名单保护 live-canvas 回环接口免受跨站窃取与滥用。"
+    },
+    {
+      "id": "E-014",
+      "from": "S-06",
+      "to": "N-09",
+      "type": "SATISFIES",
+      "rationale": "画布离线时自动降级写入 ext_prefs_pet-stage-fx.json，不依赖 live-canvas 在线即可保留配置。"
+    },
+    {
+      "id": "E-015",
+      "from": "S-06",
+      "to": "N-14",
+      "type": "SATISFIES",
+      "rationale": "通过 bridge.json 在线接口与离线偏好双路径使 live-canvas 纳入统一跨端选角协调。"
+    },
+    {
+      "id": "E-016",
+      "from": "S-07",
+      "to": "N-02",
+      "type": "SATISFIES",
+      "rationale": "hooks/capture.mjs + SSE /api/events 与 12 态伴随 FSM 在 IDE 侧栏实时呈现代理思考/扫描/编辑态势。"
+    },
+    {
+      "id": "E-017",
+      "from": "S-07",
+      "to": "N-03",
+      "type": "SATISFIES",
+      "rationale": "在 IDE 内提供低打扰的伴随角色情感反馈、庆祝与待机巡逻，缓解异步等待焦虑。"
+    },
+    {
+      "id": "E-018",
+      "from": "S-07",
+      "to": "N-06",
+      "type": "SATISFIES",
+      "rationale": "transcript-stream.mjs 内置 redactSecrets 自动脱敏会话日志中的敏感令牌与密钥。"
+    },
+    {
+      "id": "E-019",
+      "from": "S-08",
+      "to": "N-02",
+      "type": "SATISFIES",
+      "rationale": "activity-hook.mjs 与 350ms 轮询负责把代理运行状态映射为桌宠实时态势（当前受 NEW-01 P0 阻断）。"
+    },
+    {
+      "id": "E-020",
+      "from": "S-08",
+      "to": "N-03",
+      "type": "SATISFIES",
+      "rationale": "桌面常驻 340×310 透明舞台以温和巡逻与思绪气泡提供全天候温暖情感陪伴。"
+    },
+    {
+      "id": "E-021",
+      "from": "S-09",
+      "to": "N-01",
+      "type": "SATISFIES",
+      "rationale": "全屏叠层严格零抢焦点击穿透且仅在 AI 注入时显形，空闲 1800ms 自动归隐不打扰人类用机。"
+    },
+    {
+      "id": "E-022",
+      "from": "S-09",
+      "to": "N-02",
+      "type": "SATISFIES",
+      "rationale": "9 态追随动力学状态机以 0.07px 精度可视化 AI 每次点击、按住、键入与验证结果。"
+    },
+    {
+      "id": "E-023",
+      "from": "S-09",
+      "to": "N-05",
+      "type": "SATISFIES",
+      "rationale": "74px standoffDx 自动避让窗边与 typingPointerPolicy=auto_dim 避免遮挡目标控件与输入光标。"
+    },
+    {
+      "id": "E-024",
+      "from": "S-10",
+      "to": "N-01",
+      "type": "SATISFIES",
+      "rationale": "被动低级钩子毫秒级检测非注入人类输入并立刻触发抢占退让，捍卫人类最高操作主权。"
+    },
+    {
+      "id": "E-025",
+      "from": "S-10",
+      "to": "N-06",
+      "type": "SATISFIES",
+      "rationale": "钩子入口丢弃 vkCode/scanCode 仅发 { injected } 标志，严格恪守零键录隐私红线。"
+    },
+    {
+      "id": "E-026",
+      "from": "S-11",
+      "to": "N-07",
+      "type": "SATISFIES",
+      "rationale": "OsCursorGuard 在抢占、掩码、退出或 panic 时触发 SPI_SETCURSORS 恢复原生鼠标（待补 SIGKILL 兜底）。"
+    },
+    {
+      "id": "E-027",
+      "from": "S-11",
+      "to": "N-11",
+      "type": "SATISFIES",
+      "rationale": "通过 Rust RAII Drop 与全局 panic hook 为全局光标资源建立异常退出复原安全基线。"
+    },
+    {
+      "id": "E-028",
+      "from": "S-12",
+      "to": "N-01",
+      "type": "SATISFIES",
+      "rationale": "人类接手键鼠瞬间 AI 立刻停手交权，杜绝与用户争夺桌面指针。"
+    },
+    {
+      "id": "E-029",
+      "from": "S-12",
+      "to": "N-13",
+      "type": "SATISFIES",
+      "rationale": "通过灵动岛让行提示与无头静默等待窗口礼貌协商继续/重试/中止（当前重试链路受 NEW-02 P0 阻断）。"
+    },
+    {
+      "id": "E-030",
+      "from": "S-13",
+      "to": "N-06",
+      "type": "SATISFIES",
+      "rationale": "WDA_EXCLUDEFROMCAPTURE 与 DWM 刷新 /api/capture-mask 保护 AI 截屏免受特效/桌宠像素污染。"
+    },
+    {
+      "id": "E-031",
+      "from": "S-14",
+      "to": "N-04",
+      "type": "SATISFIES",
+      "rationale": "5 大艺术流派 × 22 生命体与 Codex 1536×2288 自定义精灵管线提供高审美工艺与个性化自由。"
+    },
+    {
+      "id": "E-032",
+      "from": "S-14",
+      "to": "N-14",
+      "type": "SATISFIES",
+      "rationale": "四支柱以统一 5×22 分类结构共享核心生命体名册与主题预设，支撑跨端一致性表达。"
+    },
+    {
+      "id": "E-033",
+      "from": "S-15",
+      "to": "N-03",
+      "type": "SATISFIES",
+      "rationale": "严格限定 340×310 桌宠舞台与栖息边界，防止动画越界漂移干扰用户专注区域。"
+    },
+    {
+      "id": "E-034",
+      "from": "S-15",
+      "to": "N-04",
+      "type": "SATISFIES",
+      "rationale": "shadowMode 与 actorFxPolicy 兼顾精致原生艺术表现与用户自定义舞台光效偏好。"
+    },
+    {
+      "id": "E-035",
+      "from": "S-15",
+      "to": "N-05",
+      "type": "SATISFIES",
+      "rationale": "auto 模式自动抑制自带特效角色的重复施法光柱与双阴影底座叠加，确保画面洁净。"
+    },
+    {
+      "id": "E-036",
+      "from": "S-16",
+      "to": "N-08",
+      "type": "SATISFIES",
+      "rationale": "在 Antigravity 侧栏 Aux-Pane 直接呈现深色玻璃拟态窄栏控制台与 60fps 实时预览，零摩擦调优。"
+    },
+    {
+      "id": "E-037",
+      "from": "S-17a",
+      "to": "N-12",
+      "type": "SATISFIES",
+      "rationale": "单实例全局互斥与控制面复用保障 Sidecar/MCP 双入口收敛为唯一进程实例。"
+    },
+    {
+      "id": "E-038",
+      "from": "S-17b",
+      "to": "N-12",
+      "type": "SATISFIES",
+      "rationale": "统一优雅停服端点与 Windows .exe 锁释放屏障保障运行态热升级零损坏。"
+    },
+    {
+      "id": "E-039",
+      "from": "S-17c",
+      "to": "N-12",
+      "type": "SATISFIES",
+      "rationale": "冷启动按需守护进程唤醒消除重启后三端 503 离线痛点。"
+    },
+    {
+      "id": "E-040",
+      "from": "S-17c",
+      "to": "N-09",
+      "type": "SATISFIES",
+      "rationale": "修复 v1 断链：冷启动按需唤醒与独立离线降级直接耦合（使 M-24:G 真实抵达 N-09）。"
+    },
+    {
+      "id": "E-041",
+      "from": "S-17d",
+      "to": "N-09",
+      "type": "SATISFIES",
+      "rationale": "bridge.json PID 活性快检确保 live-canvas 崩溃离线时编排器毫秒级平滑降级无队头阻塞。"
+    },
+    {
+      "id": "E-042",
+      "from": "S-18",
+      "to": "N-06",
+      "type": "SATISFIES",
+      "rationale": "强制 127.0.0.1 回环绑定、图集后缀白名单及令牌/Origin 校验收敛本地接口跨站攻击面。"
+    },
+    {
+      "id": "E-043",
+      "from": "S-19",
+      "to": "N-07",
+      "type": "SATISFIES",
+      "rationale": "临时文件写入加原子替换防止用户 settings.json 与扩展偏好文件半写损坏。"
+    },
+    {
+      "id": "E-044",
+      "from": "S-19",
+      "to": "N-10",
+      "type": "SATISFIES",
+      "rationale": "全生态统一 UTF-8 无 BOM 编码与 sync-specs --check 确保跨语言声明式规范稳定可维护。"
+    },
+    {
+      "id": "E-045",
+      "from": "S-20",
+      "to": "N-11",
+      "type": "SATISFIES",
+      "rationale": "7 组单仓形式化 BFS 模型检测与 3872 组动力学/边界穷举验证抽象状态机无死锁与有界收敛。"
+    },
+    {
+      "id": "E-046",
+      "from": "S-21",
+      "to": "N-10",
+      "type": "SATISFIES",
+      "rationale": "声明式架构知识图谱与 kg-audit 静态红线门禁防止跨插件胶水与越界依赖侵蚀架构。"
+    },
+    {
+      "id": "E-047",
+      "from": "S-22",
+      "to": "N-10",
+      "type": "SATISFIES",
+      "rationale": "原生零依赖单仓冒烟测试与严格插件清单校验构成日常构建卫生基线。"
+    },
+    {
+      "id": "E-048",
+      "from": "S-23",
+      "to": "N-01",
+      "type": "SATISFIES",
+      "rationale": "将 OS 键鼠注入收口至唯一受控边界并内建人类抢占钩子，确保支柱 1–4 永远无法越权操作电脑。"
+    },
+    {
+      "id": "E-049",
+      "from": "S-23",
+      "to": "N-11",
+      "type": "SATISFIES",
+      "rationale": "12 态动作生命周期与 INV-01..12 保障异常中断时原子释放全部修饰键与鼠标键，零卡键残留。"
+    },
+    {
+      "id": "E-050",
+      "from": "S-23",
+      "to": "N-13",
+      "type": "SATISFIES",
+      "rationale": "人类抢占立即释放锁存并转入让行收敛状态机，礼貌交出屏幕控制权。"
+    },
+    {
+      "id": "E-051",
+      "from": "S-24",
+      "to": "N-08",
+      "type": "SATISFIES",
+      "rationale": "通过 Eager MCP 工具让用户用自然语言即可指挥桌宠、舞台与导演，与侧栏图形控制台互补。"
+    },
+    {
+      "id": "E-052",
+      "from": "S-24",
+      "to": "N-10",
+      "type": "SATISFIES",
+      "rationale": "rules/AGENTS.md 将架构红线与工具调用约束固化为声明式代理纪律，减少误改风险。"
+    },
+    {
+      "id": "E-053",
+      "from": "N-01",
+      "to": "C-03",
+      "type": "CONSTRAINED_BY",
+      "rationale": "零抢焦透明穿透与截屏排除受限于 Win32 DWM 分层窗口与 DisplayAffinity 机制。"
+    },
+    {
+      "id": "E-054",
+      "from": "N-01",
+      "to": "C-04",
+      "type": "CONSTRAINED_BY",
+      "rationale": "区分人类与 AI 键鼠必须恪守注入标志位识别与零键录/零注入红线。"
+    },
+    {
+      "id": "E-055",
+      "from": "N-02",
+      "to": "C-01",
+      "type": "CONSTRAINED_BY",
+      "rationale": "实时屏幕可视化与桌面陪伴依赖交互式 Session 1 桌面窗口会话。"
+    },
+    {
+      "id": "E-056",
+      "from": "N-02",
+      "to": "C-16a",
+      "type": "CONSTRAINED_BY",
+      "rationale": "跨端接力棒与活动同步可观测性受制于 Rust/Node/宿主间无共享类型的实时线缆与 Hook 契约。"
+    },
+    {
+      "id": "E-057",
+      "from": "N-03",
+      "to": "C-08",
+      "type": "CONSTRAINED_BY",
+      "rationale": "桌面常驻陪伴受限于 WebView2 透明合成帧率预算与 340×310 紧凑舞台边界。"
+    },
+    {
+      "id": "E-058",
+      "from": "N-04",
+      "to": "C-05",
+      "type": "CONSTRAINED_BY",
+      "rationale": "隐藏原生鼠标呈现自定义 FX 指针必须面对 Win32 全局光标资源崩溃/SIGKILL 粘滞风险。"
+    },
+    {
+      "id": "E-059",
+      "from": "N-04",
+      "to": "C-08",
+      "type": "CONSTRAINED_BY",
+      "rationale": "5×22 复杂艺术流派渲染受限于 WebView2 Canvas2D 60fps 性能与非叠加合成纪律。"
+    },
+    {
+      "id": "E-060",
+      "from": "N-04",
+      "to": "C-16b",
+      "type": "CONSTRAINED_BY",
+      "rationale": "跨四支柱共享 5×22 名册与自定义预设直接暴露于多仓别名与预设枚举漂移。"
+    },
+    {
+      "id": "E-061",
+      "from": "N-05",
+      "to": "C-08",
+      "type": "CONSTRAINED_BY",
+      "rationale": "消除双重光束与阴影堆叠必须服从单层非叠加绘制预算与几何边界约束。"
+    },
+    {
+      "id": "E-062",
+      "from": "N-06",
+      "to": "C-03",
+      "type": "CONSTRAINED_BY",
+      "rationale": "截屏洁净度受限于 WDA_EXCLUDEFROMCAPTURE 开关及 GDI CAPTUREBLT / watch_diff 采样通道差异。"
+    },
+    {
+      "id": "E-063",
+      "from": "N-06",
+      "to": "C-04",
+      "type": "CONSTRAINED_BY",
+      "rationale": "键盘监听与输入操控必须严守零键录、零非法注入安全红线。"
+    },
+    {
+      "id": "E-064",
+      "from": "N-06",
+      "to": "C-17",
+      "type": "CONSTRAINED_BY",
+      "rationale": "保护本地图集与服务安全受制于回环 HTTP 端口面对浏览器的跨站 CORS 暴露面。"
+    },
+    {
+      "id": "E-065",
+      "from": "N-07",
+      "to": "C-05",
+      "type": "CONSTRAINED_BY",
+      "rationale": "无损可逆性在光标隐藏模式下直接受 Win32 全局光标粘滞物理约束限制。"
+    },
+    {
+      "id": "E-066",
+      "from": "N-07",
+      "to": "C-10",
+      "type": "CONSTRAINED_BY",
+      "rationale": "用户偏好安全受限于跨语言无 BOM 格式及 Windows NTFS 并发读改写竞争。"
+    },
+    {
+      "id": "E-067",
+      "from": "N-07",
+      "to": "C-14",
+      "type": "CONSTRAINED_BY",
+      "rationale": "跨进程租约无损回收面对操作系统不可捕获的 SIGKILL 强杀约束。"
+    },
+    {
+      "id": "E-068",
+      "from": "N-08",
+      "to": "C-06",
+      "type": "CONSTRAINED_BY",
+      "rationale": "IDE 侧栏零摩擦配置必须适配 sidecar_sdk 精确路径 Map 路由（无通配符）。"
+    },
+    {
+      "id": "E-069",
+      "from": "N-08",
+      "to": "C-07",
+      "type": "CONSTRAINED_BY",
+      "rationale": "侧栏控制台受限于 X-Sidecar-Token、仅 JSON POST、preload.js #fafafa 注入及 ~480px 窄栏宽度。"
+    },
+    {
+      "id": "E-070",
+      "from": "N-09",
+      "to": "C-09",
+      "type": "CONSTRAINED_BY",
+      "rationale": "任意子集独立运行必须建立在零源码耦合架构不变量之上。"
+    },
+    {
+      "id": "E-071",
+      "from": "N-09",
+      "to": "C-13",
+      "type": "CONSTRAINED_BY",
+      "rationale": "在 live-canvas 离线或崩溃时仍需平滑降级，受限于临时端口与 bridge.json 生命周期。"
+    },
+    {
+      "id": "E-072",
+      "from": "N-09",
+      "to": "C-18",
+      "type": "CONSTRAINED_BY",
+      "rationale": "各支柱独立生命周期导致冷重启时 IDE Sidecar 与 Session 1 守护进程出现上线不对称。"
+    },
+    {
+      "id": "E-073",
+      "from": "N-10",
+      "to": "C-09",
+      "type": "CONSTRAINED_BY",
+      "rationale": "长期可维护性受限于四支柱零源码耦合与纯函数内核隔离约束。"
+    },
+    {
+      "id": "E-074",
+      "from": "N-10",
+      "to": "C-11",
+      "type": "CONSTRAINED_BY",
+      "rationale": "零外部 npm 依赖约束决定全工具链与运行时必须使用原生 Node >= 20 ESM。"
+    },
+    {
+      "id": "E-075",
+      "from": "N-10",
+      "to": "C-16c",
+      "type": "CONSTRAINED_BY",
+      "rationale": "多仓独立演化极易导致各仓静态红线审计脚本目录/语言覆盖范围漂移与 Fail-Open 假绿。"
+    },
+    {
+      "id": "E-076",
+      "from": "N-11",
+      "to": "C-05",
+      "type": "CONSTRAINED_BY",
+      "rationale": "退出安全性必须解决全局系统光标被替换后的异常及 SIGKILL 复原问题。"
+    },
+    {
+      "id": "E-077",
+      "from": "N-11",
+      "to": "C-14",
+      "type": "CONSTRAINED_BY",
+      "rationale": "确定性收敛必须正视 SIGKILL 跳过清理钩子造成的跨进程孤儿状态。"
+    },
+    {
+      "id": "E-078",
+      "from": "N-12",
+      "to": "C-01",
+      "type": "CONSTRAINED_BY",
+      "rationale": "分离式守护进程必须在 Session 1 交互桌面拉起，无法作为普通无界面后台服务透明托管。"
+    },
+    {
+      "id": "E-079",
+      "from": "N-12",
+      "to": "C-02",
+      "type": "CONSTRAINED_BY",
+      "rationale": "热升级原生插件受限于 Windows NTFS 对运行中 .exe 的写排他文件锁。"
+    },
+    {
+      "id": "E-080",
+      "from": "N-12",
+      "to": "C-12",
+      "type": "CONSTRAINED_BY",
+      "rationale": "单实例收敛受限于固定回环端口与 Sidecar/MCP 双入口互斥协议一致性。"
+    },
+    {
+      "id": "E-081",
+      "from": "N-12",
+      "to": "C-18",
+      "type": "CONSTRAINED_BY",
+      "rationale": "冷重启即开即用受限于 Antigravity 仅自动拉起 Sidecar 而不自动拉起独立原生守护进程。"
+    },
+    {
+      "id": "E-082",
+      "from": "N-13",
+      "to": "C-04",
+      "type": "CONSTRAINED_BY",
+      "rationale": "人机让行判定必须在零键录前提下仅依据底层注入标志位触发。"
+    },
+    {
+      "id": "E-083",
+      "from": "N-13",
+      "to": "C-16a",
+      "type": "CONSTRAINED_BY",
+      "rationale": "人机让行自动重试高度依赖 Node MCP 与 Rust cua-engine 间准确的 clear_preempt RPC 方法契约。"
+    },
+    {
+      "id": "E-084",
+      "from": "N-14",
+      "to": "C-15",
+      "type": "CONSTRAINED_BY",
+      "rationale": "跨端镜像同步受限于周期轮询延迟、局部投递失败与回声振荡物理约束。"
+    },
+    {
+      "id": "E-085",
+      "from": "N-14",
+      "to": "C-16b",
+      "type": "CONSTRAINED_BY",
+      "rationale": "跨端选角语义一致受限于四仓库独立维护的传统别名表与预设枚举定义。"
+    },
+    {
+      "id": "E-086",
+      "from": "S-01",
+      "to": "C-09",
+      "type": "MITIGATES",
+      "rationale": "以架构图谱与单向公开回环态射固化四支柱零源码耦合与纯内核边界。"
+    },
+    {
+      "id": "E-087",
+      "from": "S-01",
+      "to": "C-11",
+      "type": "MITIGATES",
+      "rationale": "全生态 Node 服务端、内核与检验工具全部采用零外部 npm 依赖的标准 ESM。"
+    },
+    {
+      "id": "E-088",
+      "from": "S-02",
+      "to": "C-13",
+      "type": "MITIGATES",
+      "rationale": "导演 8 子集适配器将 live-canvas 桥接离线纳入一等公民降级态 DEGRADED_PARTIAL。"
+    },
+    {
+      "id": "E-089",
+      "from": "S-02",
+      "to": "C-18",
+      "type": "MITIGATES",
+      "rationale": "冷重启部分守护进程尚未启动时，导演平滑进入部分在线降级而不崩溃报错。"
+    },
+    {
+      "id": "E-090",
+      "from": "S-03",
+      "to": "C-16a",
+      "type": "MITIGATES",
+      "rationale": "surface-adapters.mjs 承担 stage-fx /status 跨语言协议适配职责（当前存在 PYF-01 字段名断裂）。"
+    },
+    {
+      "id": "E-091",
+      "from": "S-04",
+      "to": "C-14",
+      "type": "MITIGATES",
+      "rationale": "通过 persist:false 与优雅退出释放缓解租约残留（待补被控端易失覆写层与服务端 TTL PYF-02）。"
+    },
+    {
+      "id": "E-092",
+      "from": "S-05",
+      "to": "C-15",
+      "type": "MITIGATES",
+      "rationale": "以 lastObservedCast 与抑制窗抑制正常轮询下的镜像回声（待补 ACK 先于提交与慢轮询适配 PYF-10）。"
+    },
+    {
+      "id": "E-093",
+      "from": "S-06",
+      "to": "C-10",
+      "type": "MITIGATES",
+      "rationale": "离线偏好写入采用 writeJsonAtomic 临时文件改名减少半写损坏（待补锁/CAS 与 updatedAt 对齐 PYF-07）。"
+    },
+    {
+      "id": "E-094",
+      "from": "S-06",
+      "to": "C-13",
+      "type": "MITIGATES",
+      "rationale": "通过 bridge.json 动态发现与离线 ext_prefs 回退应对临时端口缺席。"
+    },
+    {
+      "id": "E-095",
+      "from": "S-06",
+      "to": "C-17",
+      "type": "MITIGATES",
+      "rationale": "live-canvas 实施 64-hex X-LC-Token 与本地 Origin 白名单示范级封堵跨站回环攻击。"
+    },
+    {
+      "id": "E-096",
+      "from": "S-08",
+      "to": "C-01",
+      "type": "MITIGATES",
+      "rationale": "原生 Rust WebView2 宿主 desktop-pet.exe 在 Session 1 交互桌面稳定呈现常驻窗口与托盘。"
+    },
+    {
+      "id": "E-097",
+      "from": "S-08",
+      "to": "C-08",
+      "type": "MITIGATES",
+      "rationale": "固定 340×310 @ 30Hz 轻量逻辑舞台控制透明 WebView2 的常驻合成开销。"
+    },
+    {
+      "id": "E-098",
+      "from": "S-08",
+      "to": "C-16a",
+      "type": "MITIGATES",
+      "rationale": "hooks/activity-hook.mjs 承担 Antigravity 宿主事件到桌宠活动态的适配职责（当前受 NEW-01 大小写断裂影响）。"
+    },
+    {
+      "id": "E-099",
+      "from": "S-09",
+      "to": "C-01",
+      "type": "MITIGATES",
+      "rationale": "原生 Rust stage-fx-overlay.exe 在 Session 1 承载全屏透明叠层与全局低级钩子。"
+    },
+    {
+      "id": "E-100",
+      "from": "S-09",
+      "to": "C-03",
+      "type": "MITIGATES",
+      "rationale": "组合 WS_EX_LAYERED + WS_EX_TRANSPARENT + WS_EX_NOACTIVATE 保障全屏叠层点击穿透零抢焦。"
+    },
+    {
+      "id": "E-101",
+      "from": "S-10",
+      "to": "C-04",
+      "type": "MITIGATES",
+      "rationale": "低级钩子仅检查 LLMHF_INJECTED/LLKHF_INJECTED 并在源头丢弃 vkCode/scanCode，严格零键录。"
+    },
+    {
+      "id": "E-102",
+      "from": "S-11",
+      "to": "C-05",
+      "type": "MITIGATES",
+      "rationale": "OsCursorGuard 通过 RAII Drop、panic hook 与抢占回调触发 SPI_SETCURSORS 恢复系统光标（待补 SIGKILL 防护）。"
+    },
+    {
+      "id": "E-103",
+      "from": "S-12",
+      "to": "C-16a",
+      "type": "MITIGATES",
+      "rationale": "mcp-server.mjs 与 yield-prompt-client.mjs 承担让行收敛跨进程 RPC 适配职责（当前受 NEW-02 resume 方法名断裂影响）。"
+    },
+    {
+      "id": "E-104",
+      "from": "S-13",
+      "to": "C-03",
+      "type": "MITIGATES",
+      "rationale": "默认开启 stage-fx WDA_EXCLUDEFROMCAPTURE 并提供 /api/capture-mask（待补全通道统一中间件与桌宠端 PYF-06）。"
+    },
+    {
+      "id": "E-105",
+      "from": "S-14",
+      "to": "C-16b",
+      "type": "MITIGATES",
+      "rationale": "以 5×22 目录 JSON 与别名解析器统一多端角色标识（待补跨仓别名与预设一致门禁 PYF-04）。"
+    },
+    {
+      "id": "E-106",
+      "from": "S-15",
+      "to": "C-08",
+      "type": "MITIGATES",
+      "rationale": "以 stage-bounds、perch-geometry、shadowMode 与 actorFxPolicy 防止越界裁切及双层特效叠加。"
+    },
+    {
+      "id": "E-107",
+      "from": "S-16",
+      "to": "C-06",
+      "type": "MITIGATES",
+      "rationale": "各侧栏显式注册精确路由表并按 raw Buffer 透传二进制静态资产（待补自动路由一致门禁 PYF-08）。"
+    },
+    {
+      "id": "E-108",
+      "from": "S-16",
+      "to": "C-07",
+      "type": "MITIGATES",
+      "rationale": "以深色 !important CSS 覆盖 preload.js #fafafa 注入并设窄栏断点（待补 POST query 与 sendBeacon PYF-13）。"
+    },
+    {
+      "id": "E-109",
+      "from": "S-17a",
+      "to": "C-12",
+      "type": "MITIGATES",
+      "rationale": "通过全局身份 Mutex 与 pet-client 探活复用避免端口碰撞与分脑（待修复 stage-fx MCP 分脑 PYF-03）。"
+    },
+    {
+      "id": "E-110",
+      "from": "S-17b",
+      "to": "C-02",
+      "type": "MITIGATES",
+      "rationale": "通过统一优雅停服与预安装升级锁释放屏障处置 Windows 运行态 .exe 写锁（待实现 PYF-09）。"
+    },
+    {
+      "id": "E-111",
+      "from": "S-17c",
+      "to": "C-01",
+      "type": "MITIGATES",
+      "rationale": "通过侧栏 /api/sidecar-launch 与按需唤醒机制将原生守护进程拉起于 Session 1 交互桌面。"
+    },
+    {
+      "id": "E-112",
+      "from": "S-17c",
+      "to": "C-18",
+      "type": "MITIGATES",
+      "rationale": "通过侧栏一键拉起与规划中的 opt-in 自动唤醒缩小冷启动上线落差（PYF-11）。"
+    },
+    {
+      "id": "E-113",
+      "from": "S-17d",
+      "to": "C-13",
+      "type": "MITIGATES",
+      "rationale": "通过 bridge.json 优雅清理与规划中的 PID 活性快检探针处置陈旧桥接发现文件（PYF-07）。"
+    },
+    {
+      "id": "E-114",
+      "from": "S-18",
+      "to": "C-17",
+      "type": "MITIGATES",
+      "rationale": "全守护进程仅绑定 127.0.0.1 并校验图片后缀白名单（待全面清除三端 CORS * 补令牌 PYF-12）。"
+    },
+    {
+      "id": "E-115",
+      "from": "S-19",
+      "to": "C-10",
+      "type": "MITIGATES",
+      "rationale": "强制 UTF-8 无 BOM 编码、原子落盘与 sync-specs --check 防配置损坏（待补跨进程锁 PYF-07）。"
+    },
+    {
+      "id": "E-116",
+      "from": "S-21",
+      "to": "C-09",
+      "type": "MITIGATES",
+      "rationale": "KG 静态审计门禁拦截跨支柱 import 与 kernel/ 静态越界耦合（仅静态卫生范围）。"
+    },
+    {
+      "id": "E-117",
+      "from": "S-21",
+      "to": "C-16c",
+      "type": "MITIGATES",
+      "rationale": "通过静态 KG 扫描工具维持跨仓红线覆盖（当前 P-SF/P-DP/P-PD 存在严重扫描盲区 PYF-05）。"
+    },
+    {
+      "id": "E-118",
+      "from": "S-22",
+      "to": "C-11",
+      "type": "MITIGATES",
+      "rationale": "纯 Node node --test 冒烟测试在零 npm 依赖环境下直接运行验证构建卫生。"
+    },
+    {
+      "id": "E-119",
+      "from": "S-23",
+      "to": "C-01",
+      "type": "MITIGATES",
+      "rationale": "cua-engine.exe 以 Rust STA UIA + SendInput 在交互桌面执行合法受控操控。"
+    },
+    {
+      "id": "E-120",
+      "from": "S-23",
+      "to": "C-04",
+      "type": "MITIGATES",
+      "rationale": "全生态将 OS 输入注入严格收口于唯一的 computer-control 边界内并受原子锁存不变量约束。"
+    },
+    {
+      "id": "E-121",
+      "from": "S-01",
+      "to": "M-06a",
+      "type": "VERIFIED_BY",
+      "rationale": "live-canvas 14/14 实机冒烟验证解耦独立运行能力。"
+    },
+    {
+      "id": "E-122",
+      "from": "S-01",
+      "to": "M-11",
+      "type": "VERIFIED_BY",
+      "rationale": "computer-control 含 .rs 全量 KG 审计通过验证执行器红线隔离。"
+    },
+    {
+      "id": "E-123",
+      "from": "S-01",
+      "to": "M-21",
+      "type": "VERIFIED_BY",
+      "rationale": "全栈 KG 静态扫描覆盖率指标诚实揭露支柱 2–4 的 .rs/sidecars/server 扫描盲区（PYF-05）。"
+    },
+    {
+      "id": "E-124",
+      "from": "S-02",
+      "to": "M-04",
+      "type": "VERIFIED_BY",
+      "rationale": "pet-director BFS 模型检测器穷举验证 9/9 状态、8/8 在线子集与 8/8 不变量。"
+    },
+    {
+      "id": "E-125",
+      "from": "S-02",
+      "to": "M-06d",
+      "type": "VERIFIED_BY",
+      "rationale": "pet-director 冒烟测试覆盖基础降级与编排流程（但含假 /status Mock 标为 partial）。"
+    },
+    {
+      "id": "E-126",
+      "from": "S-03",
+      "to": "M-04",
+      "type": "VERIFIED_BY",
+      "rationale": "导演 BFS 验证抽象状态机中的接力与庆祝挥手迁移可达性。"
+    },
+    {
+      "id": "E-127",
+      "from": "S-03",
+      "to": "M-06d",
+      "type": "VERIFIED_BY",
+      "rationale": "pet-director 冒烟仅用假 Mock 顶层字段测试接力（partial，未测实机 Rust 字段）。"
+    },
+    {
+      "id": "E-128",
+      "from": "S-03",
+      "to": "M-18",
+      "type": "VERIFIED_BY",
+      "rationale": "实机接力棒契约神谕诚实暴露 mock 与真实 Rust /status 字段失配（PYF-01 P0 gap）。"
+    },
+    {
+      "id": "E-129",
+      "from": "S-04",
+      "to": "M-04",
+      "type": "VERIFIED_BY",
+      "rationale": "DIR-INV-02 等不变量在抽象模型层验证租约获取与归还闭环。"
+    },
+    {
+      "id": "E-130",
+      "from": "S-04",
+      "to": "M-12",
+      "type": "VERIFIED_BY",
+      "rationale": "租约防污染覆盖率指标如实标记 SIGKILL 无服务端 TTL 及并发存盘漏洞（PYF-02 P0 partial）。"
+    },
+    {
+      "id": "E-131",
+      "from": "S-05",
+      "to": "M-04",
+      "type": "VERIFIED_BY",
+      "rationale": "pet-director 模型检测验证 stealth-minimal 与 stageOnly 抽象不变量。"
+    },
+    {
+      "id": "E-132",
+      "from": "S-05",
+      "to": "M-08",
+      "type": "VERIFIED_BY",
+      "rationale": "stageOnly 守卫测试与模型检测证明 minimal-reticle 在非 stage 表面 100% 优雅跳过（PYF-14）。"
+    },
+    {
+      "id": "E-133",
+      "from": "S-05",
+      "to": "M-15",
+      "type": "VERIFIED_BY",
+      "rationale": "镜像回声稳定性指标标记投递失败逆向回退、慢轮询超窗与 theme_only 退化（PYF-10 / PYF-18）。"
+    },
+    {
+      "id": "E-134",
+      "from": "S-05",
+      "to": "M-20",
+      "type": "VERIFIED_BY",
+      "rationale": "跨仓名册与预设一致门禁标记传统别名冲突与忽略 validInClass 的盲区（PYF-04 gap）。"
+    },
+    {
+      "id": "E-135",
+      "from": "S-06",
+      "to": "M-06a",
+      "type": "VERIFIED_BY",
+      "rationale": "live-canvas 实机冒烟测试验证临时回环 bridge.json 与 X-LC-Token 鉴权。"
+    },
+    {
+      "id": "E-136",
+      "from": "S-06",
+      "to": "M-14",
+      "type": "VERIFIED_BY",
+      "rationale": "离线偏好与 bridge.json 活性指标揭示无文件锁/rev CAS 与 updatedAt 类型错配（PYF-07 partial）。"
+    },
+    {
+      "id": "E-137",
+      "from": "S-06",
+      "to": "M-16",
+      "type": "VERIFIED_BY",
+      "rationale": "本地回环安全指标确认 live-canvas 的 X-LC-Token + Origin 白名单已达标（1/4）。"
+    },
+    {
+      "id": "E-138",
+      "from": "S-07",
+      "to": "M-01",
+      "type": "VERIFIED_BY",
+      "rationale": "1189 联合 BFS 状态与 40426 条转移验证 live-canvas 12 态伴随状态机零死锁。"
+    },
+    {
+      "id": "E-139",
+      "from": "S-07",
+      "to": "M-06a",
+      "type": "VERIFIED_BY",
+      "rationale": "live-canvas 14 项实机冒烟测试覆盖 hooks、bridge 与扩展运行路径。"
+    },
+    {
+      "id": "E-140",
+      "from": "S-07",
+      "to": "M-09",
+      "type": "VERIFIED_BY",
+      "rationale": "transcript-stream.mjs redactSecrets 经人工审查确认生效（manual_only，待自动化）。"
+    },
+    {
+      "id": "E-141",
+      "from": "S-07",
+      "to": "M-17",
+      "type": "VERIFIED_BY",
+      "rationale": "Sidecar 契约指标记录 live-canvas app.js:1022 sendBeacon 缺 ?token= 触发 401（PYF-13）。"
+    },
+    {
+      "id": "E-142",
+      "from": "S-08",
+      "to": "M-02",
+      "type": "VERIFIED_BY",
+      "rationale": "desktop-pet BFS 模型检测验证 10/10 状态、8/8 不变量与 144 组边界用例。"
+    },
+    {
+      "id": "E-143",
+      "from": "S-08",
+      "to": "M-06b",
+      "type": "VERIFIED_BY",
+      "rationale": "desktop-pet 6/6 冒烟因假造 snake_case 钩子载荷标为 partial（PYF-16）。"
+    },
+    {
+      "id": "E-144",
+      "from": "S-08",
+      "to": "M-25",
+      "type": "VERIFIED_BY",
+      "rationale": "实机 camelCase 活动钩子契约神谕暴露 activity-hook.mjs 生产 100% 失灵（PYF-16 NEW-01 P0 gap）。"
+    },
+    {
+      "id": "E-145",
+      "from": "S-09",
+      "to": "M-03",
+      "type": "VERIFIED_BY",
+      "rationale": "stage-fx BFS 与 200 目标动力学验证 9/9 状态、12/12 不变量与 0.07px 到达精度。"
+    },
+    {
+      "id": "E-146",
+      "from": "S-09",
+      "to": "M-06c",
+      "type": "VERIFIED_BY",
+      "rationale": "stage-fx 6/6 冒烟覆盖基础控制与规范载入（partial，不含实机二进制与 .rs 扫描）。"
+    },
+    {
+      "id": "E-147",
+      "from": "S-10",
+      "to": "M-03",
+      "type": "VERIFIED_BY",
+      "rationale": "stage-fx 模型检测验证 SFX-INV-05 与人类抢占即时转换不变量。"
+    },
+    {
+      "id": "E-148",
+      "from": "S-10",
+      "to": "M-09",
+      "type": "VERIFIED_BY",
+      "rationale": "人工代码审查证实 hooks.rs 在源头丢弃 vkCode/scanCode（manual_only）。"
+    },
+    {
+      "id": "E-149",
+      "from": "S-10",
+      "to": "M-21",
+      "type": "VERIFIED_BY",
+      "rationale": "全栈 KG 覆盖率指标暴露 stage-fx kg-audit 漏扫全部 4,595 行活 Rust 源码（PYF-05 gap）。"
+    },
+    {
+      "id": "E-150",
+      "from": "S-11",
+      "to": "M-03",
+      "type": "VERIFIED_BY",
+      "rationale": "stage-fx 形式化验证检验 SFX-INV-12 在抢占/空闲/掩码转换中恢复光标。"
+    },
+    {
+      "id": "E-151",
+      "from": "S-11",
+      "to": "M-09",
+      "type": "VERIFIED_BY",
+      "rationale": "人工代码审查证实 Drop/panic 复原逻辑，同时暴露 SIGKILL 绕过 Drop 隐患（manual_only / PYF-18）。"
+    },
+    {
+      "id": "E-152",
+      "from": "S-12",
+      "to": "M-03",
+      "type": "VERIFIED_BY",
+      "rationale": "stage-fx 9 态模型验证 MANUAL_TAKEOVER_CUE 与让行提示状态可达收敛。"
+    },
+    {
+      "id": "E-153",
+      "from": "S-12",
+      "to": "M-05",
+      "type": "VERIFIED_BY",
+      "rationale": "yield-model-checker 穷举 48 态 225 转移验证 5/5 抽象让行收敛不变量。"
+    },
+    {
+      "id": "E-154",
+      "from": "S-12",
+      "to": "M-26",
+      "type": "VERIFIED_BY",
+      "rationale": "端到端让行恢复神谕暴露 mcp-server.mjs:1113 误调 nonexistent \"resume\" RPC（PYF-17 NEW-02 P0 gap）。"
+    },
+    {
+      "id": "E-155",
+      "from": "S-13",
+      "to": "M-13",
+      "type": "VERIFIED_BY",
+      "rationale": "截屏防污染指标标记 AGY_CUA_MASK_URL 默认未设、compound_eye/watch_diff 漏遮罩及桌宠未排除（PYF-06）。"
+    },
+    {
+      "id": "E-156",
+      "from": "S-14",
+      "to": "M-02",
+      "type": "VERIFIED_BY",
+      "rationale": "desktop-pet 模型检测校验 5 大艺术流派 × 22 生命体目录完整性。"
+    },
+    {
+      "id": "E-157",
+      "from": "S-14",
+      "to": "M-10",
+      "type": "VERIFIED_BY",
+      "rationale": "人工 CDP 视觉抽查确认 5×22 实时 Canvas2D 渲染零报错（manual_only）。"
+    },
+    {
+      "id": "E-158",
+      "from": "S-14",
+      "to": "M-20",
+      "type": "VERIFIED_BY",
+      "rationale": "跨仓名册一致门禁揭露四仓传统别名分歧与 6 套预设 24 字段失效（PYF-04 gap）。"
+    },
+    {
+      "id": "E-159",
+      "from": "S-15",
+      "to": "M-01",
+      "type": "VERIFIED_BY",
+      "rationale": "live-canvas 3360 组栖息几何与 168 组 desktop-fx 边界用例 0 失败。"
+    },
+    {
+      "id": "E-160",
+      "from": "S-15",
+      "to": "M-02",
+      "type": "VERIFIED_BY",
+      "rationale": "desktop-pet 144 组舞台边界用例 0 失败验证 DPET-INV-01。"
+    },
+    {
+      "id": "E-161",
+      "from": "S-15",
+      "to": "M-03",
+      "type": "VERIFIED_BY",
+      "rationale": "stage-fx 验证 3 种 actorFxPolicy 与 75.3px 最小避让净空。"
+    },
+    {
+      "id": "E-162",
+      "from": "S-15",
+      "to": "M-10",
+      "type": "VERIFIED_BY",
+      "rationale": "人工无头浏览器演示 ?demo=1 验证零双阴影底座与零双施法光柱（manual_only）。"
+    },
+    {
+      "id": "E-163",
+      "from": "S-16",
+      "to": "M-10",
+      "type": "VERIFIED_BY",
+      "rationale": "人工窄栏视觉 QA 证实深色覆写与 480px 0px 横向溢出（manual_only）。"
+    },
+    {
+      "id": "E-164",
+      "from": "S-16",
+      "to": "M-17",
+      "type": "VERIFIED_BY",
+      "rationale": "Sidecar SDK 契约指标如实记录 JSON-only POST 与代理剥离 POST query（PYF-13 partial）。"
+    },
+    {
+      "id": "E-165",
+      "from": "S-16",
+      "to": "M-22",
+      "type": "VERIFIED_BY",
+      "rationale": "精确路由一致门禁指标揭露缺少自动检查及 stage-fx 死路由漂移（PYF-08 gap）。"
+    },
+    {
+      "id": "E-166",
+      "from": "S-17a",
+      "to": "M-19",
+      "type": "VERIFIED_BY",
+      "rationale": "跨入口单实例指标暴露 stage-fx MCP 绕过端口 Mutex 触发双叠层分脑（PYF-03 gap）。"
+    },
+    {
+      "id": "E-167",
+      "from": "S-17b",
+      "to": "M-23",
+      "type": "VERIFIED_BY",
+      "rationale": "零文件锁升级门禁揭露缺少统一优雅停服端点与预安装升级脚本（PYF-09 gap）。"
+    },
+    {
+      "id": "E-168",
+      "from": "S-17c",
+      "to": "M-24",
+      "type": "VERIFIED_BY",
+      "rationale": "冷重启就绪度指标揭露重启后三端守护进程 503 需手工逐栏点击拉起（PYF-11 gap）。"
+    },
+    {
+      "id": "E-169",
+      "from": "S-17d",
+      "to": "M-14",
+      "type": "VERIFIED_BY",
+      "rationale": "bridge.json 活性指标揭露缺失 process.kill(pid,0) 毫秒级判死跳过（PYF-07 partial）。"
+    },
+    {
+      "id": "E-170",
+      "from": "S-18",
+      "to": "M-16",
+      "type": "VERIFIED_BY",
+      "rationale": "本地回环安全指标暴露仅 1/4 达标，其余 3 端口仍开放 CORS * 无令牌（PYF-12 P1 partial）。"
+    },
+    {
+      "id": "E-171",
+      "from": "S-19",
+      "to": "M-07",
+      "type": "VERIFIED_BY",
+      "rationale": "sync-specs --check 与无 BOM 清单检验验证静态规范编码与副本一致性。"
+    },
+    {
+      "id": "E-172",
+      "from": "S-19",
+      "to": "M-14",
+      "type": "VERIFIED_BY",
+      "rationale": "离线写盘一致性指标揭露跨进程无锁 renameSync 竞争与 updatedAt 错配（PYF-07 partial）。"
+    },
+    {
+      "id": "E-173",
+      "from": "S-20",
+      "to": "M-01",
+      "type": "VERIFIED_BY",
+      "rationale": "live-canvas 单仓形式化 BFS 模型检测通过。"
+    },
+    {
+      "id": "E-174",
+      "from": "S-20",
+      "to": "M-02",
+      "type": "VERIFIED_BY",
+      "rationale": "desktop-pet 单仓形式化 BFS 模型检测通过。"
+    },
+    {
+      "id": "E-175",
+      "from": "S-20",
+      "to": "M-03",
+      "type": "VERIFIED_BY",
+      "rationale": "stage-fx 单仓形式化 BFS 与动力学检测通过。"
+    },
+    {
+      "id": "E-176",
+      "from": "S-20",
+      "to": "M-04",
+      "type": "VERIFIED_BY",
+      "rationale": "pet-director 单仓形式化 BFS 模型检测通过。"
+    },
+    {
+      "id": "E-177",
+      "from": "S-20",
+      "to": "M-05",
+      "type": "VERIFIED_BY",
+      "rationale": "computer-control 单仓双形式化 BFS 模型检测通过。"
+    },
+    {
+      "id": "E-178",
+      "from": "S-21",
+      "to": "M-11",
+      "type": "VERIFIED_BY",
+      "rationale": "computer-control kg-audit.mjs 作为标杆实现含 .rs 的 4/4 红线审计。"
+    },
+    {
+      "id": "E-179",
+      "from": "S-21",
+      "to": "M-21",
+      "type": "VERIFIED_BY",
+      "rationale": "全栈扫描覆盖率指标暴露 P-SF/P-DP/P-PD 静态审计 Fail-Open 假绿盲区（PYF-05 gap）。"
+    },
+    {
+      "id": "E-180",
+      "from": "S-22",
+      "to": "M-06a",
+      "type": "VERIFIED_BY",
+      "rationale": "live-canvas 14/14 实机集成冒烟测试通过。"
+    },
+    {
+      "id": "E-181",
+      "from": "S-22",
+      "to": "M-06b",
+      "type": "VERIFIED_BY",
+      "rationale": "desktop-pet 6/6 冒烟因假造 snake_case 钩子 Mock 降为 partial。"
+    },
+    {
+      "id": "E-182",
+      "from": "S-22",
+      "to": "M-06c",
+      "type": "VERIFIED_BY",
+      "rationale": "stage-fx 6/6 冒烟因漏扫 .rs 与局部 Mock 降为 partial。"
+    },
+    {
+      "id": "E-183",
+      "from": "S-22",
+      "to": "M-06d",
+      "type": "VERIFIED_BY",
+      "rationale": "pet-director 6/6 冒烟因假造 /status Mock 降为 partial。"
+    },
+    {
+      "id": "E-184",
+      "from": "S-22",
+      "to": "M-06e",
+      "type": "VERIFIED_BY",
+      "rationale": "computer-control 9/9 规范与锁存冒烟测试通过。"
+    },
+    {
+      "id": "E-185",
+      "from": "S-22",
+      "to": "M-07",
+      "type": "VERIFIED_BY",
+      "rationale": "strict manifest validation 与规范一致性检查通过。"
+    },
+    {
+      "id": "E-186",
+      "from": "S-23",
+      "to": "M-05",
+      "type": "VERIFIED_BY",
+      "rationale": "actionLifecycleBfs (268 态) 与 inputLatchBfs (145 态) 验证 12/12 原子回收不变量。"
+    },
+    {
+      "id": "E-187",
+      "from": "S-23",
+      "to": "M-06e",
+      "type": "VERIFIED_BY",
+      "rationale": "computer-control 9/9 冒烟测试覆盖执行器清单与核心规范。"
+    },
+    {
+      "id": "E-188",
+      "from": "S-23",
+      "to": "M-11",
+      "type": "VERIFIED_BY",
+      "rationale": "computer-control 含 Rust .rs 静态红线审计验证 REDLINE-01..04 零违规。"
+    },
+    {
+      "id": "E-189",
+      "from": "S-24",
+      "to": "M-06b",
+      "type": "VERIFIED_BY",
+      "rationale": "desktop-pet 冒烟校验 MCP 工具清单载入。"
+    },
+    {
+      "id": "E-190",
+      "from": "S-24",
+      "to": "M-06c",
+      "type": "VERIFIED_BY",
+      "rationale": "stage-fx 冒烟校验 MCP 工具清单载入。"
+    },
+    {
+      "id": "E-191",
+      "from": "S-24",
+      "to": "M-06d",
+      "type": "VERIFIED_BY",
+      "rationale": "pet-director 冒烟校验 9 动作 MCP 工具清单载入。"
+    },
+    {
+      "id": "E-192",
+      "from": "S-24",
+      "to": "M-06e",
+      "type": "VERIFIED_BY",
+      "rationale": "computer-control 冒烟校验 5 工具 MCP 清单载入。"
+    },
+    {
+      "id": "E-193",
+      "from": "S-24",
+      "to": "M-19",
+      "type": "VERIFIED_BY",
+      "rationale": "单实例验证指标揭示 stage-fx MCP 入口与 Sidecar 守护进程尚未收敛（PYF-03 gap）。"
+    },
+    {
+      "id": "E-194",
+      "from": "N-02",
+      "to": "N-01",
+      "type": "CONFLICTS_WITH",
+      "rationale": "T-01：强化全屏 AI 行动可视化态势反馈与维持人类绝对零抢焦静默主权存在天然张力。"
+    },
+    {
+      "id": "E-195",
+      "from": "N-04",
+      "to": "N-06",
+      "type": "CONFLICTS_WITH",
+      "rationale": "T-02：桌面鲜活桌宠与绚丽全屏特效诉求与 AI 视觉截屏零像素污染诉求直接对立。"
+    },
+    {
+      "id": "E-196",
+      "from": "N-14",
+      "to": "N-09",
+      "type": "CONFLICTS_WITH",
+      "rationale": "T-03：三端统一联动选角与接力编排诉求，与零源码耦合及任意支柱独立离线自治存在结构性张力。"
+    },
+    {
+      "id": "E-197",
+      "from": "N-05",
+      "to": "N-07",
+      "type": "CONFLICTS_WITH",
+      "rationale": "T-04：编排层动态隐藏/淡化桌宠以净空画面，与绝不污染用户持久化偏好且崩溃可复原形成冲突。"
+    },
+    {
+      "id": "E-198",
+      "from": "N-13",
+      "to": "C-04",
+      "type": "CONFLICTS_WITH",
+      "rationale": "T-05：毫秒级分辨人类介入以礼貌让行需全局监听输入，与严禁键盘记录隐私红线形成张力。"
+    },
+    {
+      "id": "E-199",
+      "from": "N-04",
+      "to": "C-05",
+      "type": "CONFLICTS_WITH",
+      "rationale": "T-06：隐藏系统指针以展示纯净自定义 FX 光标，与 Win32 全局光标崩溃/SIGKILL 粘滞风险直接冲突。"
+    },
+    {
+      "id": "E-200",
+      "from": "N-08",
+      "to": "C-06",
+      "type": "CONFLICTS_WITH",
+      "rationale": "T-07：IDE 侧栏零摩擦全功能控制体验，受制于宿主 sidecar_sdk 精确 Map 路由与仅 JSON POST 约束。"
+    },
+    {
+      "id": "E-201",
+      "from": "N-10",
+      "to": "C-17",
+      "type": "CONFLICTS_WITH",
+      "rationale": "T-08：开放零胶水的本地回环 HTTP 协作接口，与浏览器跨站攻击面（CORS * 无鉴权）产生安全张力。"
+    },
+    {
+      "id": "E-202",
+      "from": "N-12",
+      "to": "C-02",
+      "type": "CONFLICTS_WITH",
+      "rationale": "T-09：原生常驻 .exe 的即开即用平滑升级体验，与 Windows NTFS 运行态文件写锁直接冲突。"
+    },
+    {
+      "id": "E-203",
+      "from": "C-09",
+      "to": "C-16a",
+      "type": "CONFLICTS_WITH",
+      "rationale": "T-10：范畴论零源码耦合严禁跨仓共享编译类型，天然放大跨语言实时线缆/Hook/RPC（C-16a）与名册/预设规范（C-16b）静默漂移压力。"
+    },
+    {
+      "id": "E-204",
+      "from": "T-01",
+      "to": "S-09",
+      "type": "RECONCILED_BY",
+      "rationale": "全屏点击穿透零抢焦与 1800ms 空闲归隐让特效只在 AI 行动时出现。"
+    },
+    {
+      "id": "E-205",
+      "from": "T-01",
+      "to": "S-10",
+      "type": "RECONCILED_BY",
+      "rationale": "被动注入位钩子确保人类一动键鼠立刻抢占退场。"
+    },
+    {
+      "id": "E-206",
+      "from": "T-01",
+      "to": "S-12",
+      "type": "RECONCILED_BY",
+      "rationale": "让行灵动岛把控制权无缝归还人类并礼貌协商重试。"
+    },
+    {
+      "id": "E-207",
+      "from": "T-01",
+      "to": "S-03",
+      "type": "RECONCILED_BY",
+      "rationale": "AI 接力棒协同在全屏操控期间自动让桌宠退场并在完成后挥手返场。"
+    },
+    {
+      "id": "E-208",
+      "from": "T-02",
+      "to": "S-13",
+      "type": "RECONCILED_BY",
+      "rationale": "WDA_EXCLUDEFROMCAPTURE 与 DWM 刷新 /api/capture-mask 实现人眼可见而截屏不可见。"
+    },
+    {
+      "id": "E-209",
+      "from": "T-02",
+      "to": "S-03",
+      "type": "RECONCILED_BY",
+      "rationale": "AI 操控接力自动隐匿桌宠进一步降低桌宠落入视觉截屏的概率。"
+    },
+    {
+      "id": "E-210",
+      "from": "T-03",
+      "to": "S-01",
+      "type": "RECONCILED_BY",
+      "rationale": "单向公开回环态射在不引入跨仓源码耦合的前提下连接四支柱。"
+    },
+    {
+      "id": "E-211",
+      "from": "T-03",
+      "to": "S-02",
+      "type": "RECONCILED_BY",
+      "rationale": "8 子集优雅降级状态机保证任一支柱离线时其余端照常工作。"
+    },
+    {
+      "id": "E-212",
+      "from": "T-03",
+      "to": "S-05",
+      "type": "RECONCILED_BY",
+      "rationale": "独立默认 + 按需镜像 + stageOnly 安全跳过调和联动与自治。"
+    },
+    {
+      "id": "E-213",
+      "from": "T-03",
+      "to": "S-06",
+      "type": "RECONCILED_BY",
+      "rationale": "bridge.json 在线接口叠加离线 ext_prefs 原子写入打通离线画布协调。"
+    },
+    {
+      "id": "E-214",
+      "from": "T-04",
+      "to": "S-04",
+      "type": "RECONCILED_BY",
+      "rationale": "无污染临时租约账本与 persist:false 将编排隐匿与用户持久化配置解耦（待升级为二层状态代数 MM-02）。"
+    },
+    {
+      "id": "E-215",
+      "from": "T-05",
+      "to": "S-10",
+      "type": "RECONCILED_BY",
+      "rationale": "仅检测 LLMHF_INJECTED/LLKHF_INJECTED 并立即丢弃 vkCode/scanCode 彻底调和感知与零键录。"
+    },
+    {
+      "id": "E-216",
+      "from": "T-05",
+      "to": "S-21",
+      "type": "RECONCILED_BY",
+      "rationale": "通过架构 KG 静态红线门禁持续审计杜绝键录 API 渗入（待补全量 .rs 扫描 MM-05）。"
+    },
+    {
+      "id": "E-217",
+      "from": "T-06",
+      "to": "S-11",
+      "type": "RECONCILED_BY",
+      "rationale": "OsCursorGuard RAII + panic hook + Drop 强制 SPI_SETCURSORS 复原且默认安全值为 native。"
+    },
+    {
+      "id": "E-218",
+      "from": "T-06",
+      "to": "S-09",
+      "type": "RECONCILED_BY",
+      "rationale": "9 态状态机在人类抢占、空闲隐藏与截屏遮罩迁移上全部绑定光标复原不变量。"
+    },
+    {
+      "id": "E-219",
+      "from": "T-07",
+      "to": "S-16",
+      "type": "RECONCILED_BY",
+      "rationale": "显式精确路由代理、Buffer 二进制透传、深色 !important 样式与窄栏响应式断点调和宿主约束。"
+    },
+    {
+      "id": "E-220",
+      "from": "T-08",
+      "to": "S-18",
+      "type": "RECONCILED_BY",
+      "rationale": "严格 127.0.0.1 回环绑定与文件后缀白名单收敛暴露面（待全面落地本地 Origin 白名单与令牌 MM-04）。"
+    },
+    {
+      "id": "E-221",
+      "from": "T-08",
+      "to": "S-06",
+      "type": "RECONCILED_BY",
+      "rationale": "live-canvas 64-hex X-LC-Token 与 localhost Origin 白名单提供可复用的回环安全范式。"
+    },
+    {
+      "id": "E-222",
+      "from": "T-09",
+      "to": "S-17a",
+      "type": "RECONCILED_BY",
+      "rationale": "全局单实例互斥锁避免多入口分脑与重复持锁。"
+    },
+    {
+      "id": "E-223",
+      "from": "T-09",
+      "to": "S-17b",
+      "type": "RECONCILED_BY",
+      "rationale": "统一优雅停服与预安装升级锁释放屏障安全跨越 Windows .exe 排他锁。"
+    },
+    {
+      "id": "E-224",
+      "from": "T-09",
+      "to": "S-17c",
+      "type": "RECONCILED_BY",
+      "rationale": "冷启动按需守护进程唤醒消除重启离线摩擦。"
+    },
+    {
+      "id": "E-225",
+      "from": "T-09",
+      "to": "S-19",
+      "type": "RECONCILED_BY",
+      "rationale": "UTF-8 无 BOM 原子写盘确保升级停服与重启切换过程中用户配置零损坏。"
+    },
+    {
+      "id": "E-226",
+      "from": "T-10",
+      "to": "S-01",
+      "type": "RECONCILED_BY",
+      "rationale": "维持零源码耦合边界不妥协，转由外置契约快照而非跨仓 import 解决一致性。"
+    },
+    {
+      "id": "E-227",
+      "from": "T-10",
+      "to": "S-03",
+      "type": "RECONCILED_BY",
+      "rationale": "以真实宿主黄金快照契约回放约束 stage-fx /status 适配器（MM-01）。"
+    },
+    {
+      "id": "E-228",
+      "from": "T-10",
+      "to": "S-08",
+      "type": "RECONCILED_BY",
+      "rationale": "以真实 Antigravity camelCase Hook 快照约束 desktop-pet activity-hook.mjs（MM-01）。"
+    },
+    {
+      "id": "E-229",
+      "from": "T-10",
+      "to": "S-12",
+      "type": "RECONCILED_BY",
+      "rationale": "以真实 cua-engine RPC 方法契约约束 computer-control 让行重试客户端（MM-01）。"
+    },
+    {
+      "id": "E-230",
+      "from": "T-10",
+      "to": "S-14",
+      "type": "RECONCILED_BY",
+      "rationale": "以跨四仓名册别名与预设枚举一致性门禁约束 C-16b 规范漂移（MM-01）。"
+    },
+    {
+      "id": "E-231",
+      "from": "P-PD",
+      "to": "P-LC",
+      "type": "ALLOWS_ONEWAY_PROTOCOL",
+      "rationale": "允许严格单向公开回环态射：pet-director 经 bridge.json + X-LC-Token 访问 live-canvas（离线降级 ext_prefs）。"
+    },
+    {
+      "id": "E-232",
+      "from": "P-PD",
+      "to": "P-DP",
+      "type": "ALLOWS_ONEWAY_PROTOCOL",
+      "rationale": "允许严格单向公开回环态射：pet-director 经 http://127.0.0.1:19530 观测并向 desktop-pet 下发租约与选角。"
+    },
+    {
+      "id": "E-233",
+      "from": "P-PD",
+      "to": "P-SF",
+      "type": "ALLOWS_ONEWAY_PROTOCOL",
+      "rationale": "允许严格单向公开回环态射：pet-director 经 http://127.0.0.1:19520 轮询 stage-fx AI 态势并下发选角。"
+    },
+    {
+      "id": "E-234",
+      "from": "P-CC",
+      "to": "P-SF",
+      "type": "ALLOWS_ONEWAY_PROTOCOL",
+      "rationale": "允许严格单向可选回环态射：computer-control 探测调用 :19520/api/yield-prompt 与 /api/capture-mask，离线无头降级。"
+    },
+    {
+      "id": "E-235",
+      "from": "P-CC",
+      "to": "P-DP",
+      "type": "ALLOWS_ONEWAY_PROTOCOL",
+      "rationale": "解除 v1 PYR-09 自矛盾：允许严格单向 capture-mask 回环调用（P-CC -> P-DP），同时反向 P-DP -x-> P-CC 严禁调用 OS 注入。"
+    },
+    {
+      "id": "E-236",
+      "from": "P-LC",
+      "to": "P-DP",
+      "type": "FORBIDS_SOURCE_COUPLING",
+      "rationale": "支柱 1 与支柱 2 严禁任何源码 import、共享渲染器与内部状态耦合。"
+    },
+    {
+      "id": "E-237",
+      "from": "P-LC",
+      "to": "P-SF",
+      "type": "FORBIDS_SOURCE_COUPLING",
+      "rationale": "支柱 1 与支柱 3 严禁任何源码 import、共享渲染器与内部状态耦合。"
+    },
+    {
+      "id": "E-238",
+      "from": "P-DP",
+      "to": "P-SF",
+      "type": "FORBIDS_SOURCE_COUPLING",
+      "rationale": "支柱 2 与支柱 3 严禁任何源码 import 与内部状态直连。"
+    },
+    {
+      "id": "E-239",
+      "from": "P-PD",
+      "to": "P-LC",
+      "type": "FORBIDS_SOURCE_COUPLING",
+      "rationale": "编排导演严禁源码引用 live-canvas 内部模块，仅允许公开回环协议交互。"
+    },
+    {
+      "id": "E-240",
+      "from": "P-PD",
+      "to": "P-DP",
+      "type": "FORBIDS_SOURCE_COUPLING",
+      "rationale": "编排导演严禁源码引用 desktop-pet 内部模块，仅允许公开回环协议交互。"
+    },
+    {
+      "id": "E-241",
+      "from": "P-PD",
+      "to": "P-SF",
+      "type": "FORBIDS_SOURCE_COUPLING",
+      "rationale": "编排导演严禁源码引用 stage-fx 内部模块，仅允许公开回环协议交互。"
+    },
+    {
+      "id": "E-242",
+      "from": "P-CC",
+      "to": "P-LC",
+      "type": "FORBIDS_SOURCE_COUPLING",
+      "rationale": "OS 执行器边界与 IDE 画布零源码耦合。"
+    },
+    {
+      "id": "E-243",
+      "from": "P-CC",
+      "to": "P-DP",
+      "type": "FORBIDS_SOURCE_COUPLING",
+      "rationale": "OS 执行器边界与桌面桌宠零源码耦合（仅允许单向公开 HTTP capture-mask 协议）。"
+    },
+    {
+      "id": "E-244",
+      "from": "P-CC",
+      "to": "P-SF",
+      "type": "FORBIDS_SOURCE_COUPLING",
+      "rationale": "OS 执行器边界与特效舞台零源码耦合（仅允许单向公开 HTTP yield-prompt / capture-mask 协议）。"
+    },
+    {
+      "id": "E-245",
+      "from": "P-CC",
+      "to": "P-PD",
+      "type": "FORBIDS_SOURCE_COUPLING",
+      "rationale": "OS 执行器边界与编排导演零源码耦合。"
+    },
+    {
+      "id": "E-246",
+      "from": "P-DP",
+      "to": "P-CC",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "绝对安全红线：desktop-pet 严禁在运行期以任何方式调用 computer-control OS 键鼠注入能力。"
+    },
+    {
+      "id": "E-247",
+      "from": "P-SF",
+      "to": "P-CC",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "绝对安全红线：stage-fx 严禁反向调用 computer-control OS 键鼠注入能力。"
+    },
+    {
+      "id": "E-248",
+      "from": "P-LC",
+      "to": "P-CC",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "绝对安全红线：live-canvas 严禁调用 computer-control OS 键鼠注入能力。"
+    },
+    {
+      "id": "E-249",
+      "from": "P-PD",
+      "to": "P-CC",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "绝对安全红线：pet-director 严禁直接调用 computer-control，仅观测 stage-fx 公开状态。"
+    },
+    {
+      "id": "E-250",
+      "from": "P-LC",
+      "to": "P-DP",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "支柱 1 严禁直接发起运行期调用至支柱 2。"
+    },
+    {
+      "id": "E-251",
+      "from": "P-DP",
+      "to": "P-LC",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "支柱 2 严禁直接发起运行期调用至支柱 1。"
+    },
+    {
+      "id": "E-252",
+      "from": "P-LC",
+      "to": "P-SF",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "支柱 1 严禁直接发起运行期调用至支柱 3。"
+    },
+    {
+      "id": "E-253",
+      "from": "P-SF",
+      "to": "P-LC",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "支柱 3 严禁直接发起运行期调用至支柱 1。"
+    },
+    {
+      "id": "E-254",
+      "from": "P-DP",
+      "to": "P-SF",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "支柱 2 严禁直接发起运行期调用至支柱 3，协同只能经由外置 P-PD。"
+    },
+    {
+      "id": "E-255",
+      "from": "P-SF",
+      "to": "P-DP",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "支柱 3 严禁直接发起运行期调用至支柱 2，协同只能经由外置 P-PD。"
+    },
+    {
+      "id": "E-256",
+      "from": "P-LC",
+      "to": "P-PD",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "严禁反向回调编排导演，确保单向回环态射严格无环。"
+    },
+    {
+      "id": "E-257",
+      "from": "P-DP",
+      "to": "P-PD",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "严禁反向回调编排导演，确保单向回环态射严格无环。"
+    },
+    {
+      "id": "E-258",
+      "from": "P-SF",
+      "to": "P-PD",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "严禁反向回调编排导演，确保单向回环态射严格无环。"
+    },
+    {
+      "id": "E-259",
+      "from": "P-CC",
+      "to": "P-LC",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "OS 执行器边界与 IDE 画布互不调用。"
+    },
+    {
+      "id": "E-260",
+      "from": "P-CC",
+      "to": "P-PD",
+      "type": "FORBIDS_RUNTIME_CALL",
+      "rationale": "OS 执行器边界不直接调用编排导演。"
+    },
+    {
+      "id": "E-261",
+      "from": "P-DP",
+      "to": "P-PD",
+      "type": "MUST_ACK_BEFORE",
+      "rationale": "SC-01：desktop-pet 租约复原 HTTP 200 ACK 必须先于 pet-director lease-ledger 删账（当前 broken，PYF-02）。"
+    },
+    {
+      "id": "E-262",
+      "from": "S-04",
+      "to": "S-03",
+      "type": "MUST_ACK_BEFORE",
+      "rationale": "SC-02：桌宠可见性恢复与 UI 线程 set_visible(true) 完成必须先于触发返场 wave 且尊重原隐身态（当前 broken）。"
+    },
+    {
+      "id": "E-263",
+      "from": "S-05",
+      "to": "S-02",
+      "type": "MUST_ACK_BEFORE",
+      "rationale": "SC-03：镜像 cast() 收到 HTTP 200 ACK 必须先于覆写 lastObservedCast（当前 broken，PYF-10）。"
+    },
+    {
+      "id": "E-264",
+      "from": "S-03",
+      "to": "S-02",
+      "type": "MUST_ACK_BEFORE",
+      "rationale": "SC-04：rehearse-relay 串行互斥锁必须先于 pollAll 与两阶段定时器调度并校验取消态（当前 broken，PYF-18）。"
+    },
+    {
+      "id": "E-265",
+      "from": "S-13",
+      "to": "S-23",
+      "type": "MUST_ACK_BEFORE",
+      "rationale": "SC-05：mask_begin + DWM Flush ACK 必须先于 capture_frame 执行再 mask_end（当前 partial，PYF-06）。"
+    },
+    {
+      "id": "E-266",
+      "from": "S-12",
+      "to": "S-23",
+      "type": "MUST_ACK_BEFORE",
+      "rationale": "SC-06：clear_preempt RPC ACK 必须先于 handleInput 让行恢复重试（当前 broken，误调 resume，PYF-17）。"
+    },
+    {
+      "id": "E-267",
+      "from": "S-17b",
+      "to": "S-19",
+      "type": "MUST_ACK_BEFORE",
+      "rationale": "SC-07：释放租约 -> 统一优雅停服 -> 等待 NTFS .exe 锁释放必须先于覆盖安装与重启恢复（当前 broken，PYF-09）。"
+    },
+    {
+      "id": "E-268",
+      "from": "S-17d",
+      "to": "S-06",
+      "type": "MUST_ACK_BEFORE",
+      "rationale": "SC-08：bridge.json PID 活性快检必须先于 HTTP 探活或带锁/rev CAS 的离线偏好写入（当前 partial，PYF-07）。"
+    },
+    {
+      "id": "E-269",
+      "from": "S-02",
+      "to": "S-06",
+      "type": "WEAK_OPTIONAL_DEP",
+      "rationale": "WR-01：pet-director pollAll() / canvas.poll() 串行单锁导致死 bridge.json 队头阻塞无关的 stage 接力检测（over_serialized）。"
+    },
+    {
+      "id": "E-270",
+      "from": "S-05",
+      "to": "S-03",
+      "type": "WEAK_OPTIONAL_DEP",
+      "rationale": "WR-02：handleRosterSyncMirroring 与 executeEffects 对互不依赖表面使用串行 for...await（over_serialized）。"
+    },
+    {
+      "id": "E-271",
+      "from": "S-07",
+      "to": "S-19",
+      "type": "WEAK_OPTIONAL_DEP",
+      "rationale": "WR-03：live-canvas/hooks/capture.mjs 在每次工具调用上运行最高 320ms 同步 CPU 自旋忙等阻塞 Agent 回合（over_serialized）。"
+    },
+    {
+      "id": "E-272",
+      "from": "S-24",
+      "to": "S-17a",
+      "type": "WEAK_OPTIONAL_DEP",
+      "rationale": "WR-04：stage-fx 短暂 MCP stdio 子进程通过 --parent-pid 强绑全屏常驻叠层寿命诱发分脑（over_serialized）。"
+    },
+    {
+      "id": "E-273",
+      "from": "S-16",
+      "to": "S-14",
+      "type": "WEAK_OPTIONAL_DEP",
+      "rationale": "WR-05：Sidecar 只读图鉴 /api/catalog 强绑守护进程在线且 /assets/* 仅启动瞬间枚举一次（over_serialized）。"
+    },
+    {
+      "id": "E-274",
+      "from": "PYF-01",
+      "to": "MM-01",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "缺乏真实宿主 /status 黄金快照契约回放导致手造 Mock 假绿与生产接力断裂。"
+    },
+    {
+      "id": "E-275",
+      "from": "PYF-02",
+      "to": "MM-02",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "缺少 DurableBase ⊕ VolatileOverlay(TTL) 二层状态代数与 ACK-Before-Commit 删账语义。"
+    },
+    {
+      "id": "E-276",
+      "from": "PYF-03",
+      "to": "MM-03",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "缺乏全局身份互斥锁与单一控制面复用导致 Sidecar/MCP 双实例分脑。"
+    },
+    {
+      "id": "E-277",
+      "from": "PYF-04",
+      "to": "MM-01",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "缺乏跨仓声明式名册/别名/预设规范契约一致门禁导致语义漂移与字段静默丢弃。"
+    },
+    {
+      "id": "E-278",
+      "from": "PYF-05",
+      "to": "MM-05",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "静态 KG 审计器采用白名单且 Fail-Open 缺乏排除法全量扫描与最小文件数元断言。"
+    },
+    {
+      "id": "E-279",
+      "from": "PYF-06",
+      "to": "MM-04",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "截屏遮罩未下沉至 computer-control 唯一底层 capture_frame() 中间件且桌宠缺单向遮罩协议。"
+    },
+    {
+      "id": "E-280",
+      "from": "PYF-07",
+      "to": "MM-03",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "缺乏 bridge.json PID 活性快检、跨进程文件锁/rev CAS 与并发隔离导致离线写竞态与队头阻塞。"
+    },
+    {
+      "id": "E-281",
+      "from": "PYF-08",
+      "to": "MM-01",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "缺乏 UI/守护进程/Sidecar 三方声明式精确路由契约门禁导致死路由 404 漂移。"
+    },
+    {
+      "id": "E-282",
+      "from": "PYF-09",
+      "to": "MM-03",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "缺乏统一 /api/shutdown 生命周期协议与 Windows .exe 锁释放升级流水线。"
+    },
+    {
+      "id": "E-283",
+      "from": "PYF-10",
+      "to": "MM-02",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "镜像投递违背 ACK 先于更新 lastObservedCast 原则且抑制窗未与轮询周期动态绑定。"
+    },
+    {
+      "id": "E-284",
+      "from": "PYF-11",
+      "to": "MM-03",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "缺乏冷启动 opt-in 守护进程唤醒与统一编排拉起生命周期协议。"
+    },
+    {
+      "id": "E-285",
+      "from": "PYF-12",
+      "to": "MM-04",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "三端回环端口未实施零信任本地 Origin 白名单与本地回环令牌基线。"
+    },
+    {
+      "id": "E-286",
+      "from": "PYF-13",
+      "to": "MM-03",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "Sidecar 代理层重复手抄且未统一保留 POST query 与 unload sendBeacon 令牌参数。"
+    },
+    {
+      "id": "E-287",
+      "from": "PYF-14",
+      "to": "MM-02",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "stageOnly 安全跳过属于状态投射与隔离不变式，归口 MM-02 持续回归防护。"
+    },
+    {
+      "id": "E-288",
+      "from": "PYF-15",
+      "to": "MM-05",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "已人工审查的内核安全与视觉守卫尚待 MM-05 升级为可自动执行的 Fail-Closed CI 神谕。"
+    },
+    {
+      "id": "E-289",
+      "from": "PYF-16",
+      "to": "MM-01",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "NEW-01：缺少 Antigravity 真实 camelCase Hook 黄金快照契约回放导致 snake_case 假绿与生产 100% 失灵。"
+    },
+    {
+      "id": "E-290",
+      "from": "PYF-17",
+      "to": "MM-01",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "NEW-02：缺少 Node MCP 与 Rust cua-engine 跨语言 RPC 方法表契约校验导致误调 resume 且吞错。"
+    },
+    {
+      "id": "E-291",
+      "from": "PYF-18",
+      "to": "MM-02",
+      "type": "ROOT_CAUSED_BY",
+      "rationale": "theme_only 状态退化、rehearse-relay 并发竞态、SetSystemCursor 强杀孤儿与冗余死栈归口 MM-02 协同整治。"
+    },
+    {
+      "id": "E-292",
+      "from": "M-18",
+      "to": "MM-01",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "实机 stage-fx /status 契约神谕归口 MM-01 黄金快照回放。"
+    },
+    {
+      "id": "E-293",
+      "from": "M-20",
+      "to": "MM-01",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "跨仓名册别名与预设一致门禁归口 MM-01。"
+    },
+    {
+      "id": "E-294",
+      "from": "M-22",
+      "to": "MM-01",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "Sidecar 精确路由一致门禁归口 MM-01。"
+    },
+    {
+      "id": "E-295",
+      "from": "M-25",
+      "to": "MM-01",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "desktop-pet 真实 camelCase Hook 神谕归口 MM-01。"
+    },
+    {
+      "id": "E-296",
+      "from": "M-26",
+      "to": "MM-01",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "computer-control clear_preempt 让行重试端到端神谕归口 MM-01。"
+    },
+    {
+      "id": "E-297",
+      "from": "M-12",
+      "to": "MM-02",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "SIGKILL 租约防污染与服务端 TTL 验证归口 MM-02。"
+    },
+    {
+      "id": "E-298",
+      "from": "M-15",
+      "to": "MM-02",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "跨端镜像 ACK-Before-Commit 与 theme_only 稳定性验证归口 MM-02。"
+    },
+    {
+      "id": "E-299",
+      "from": "M-14",
+      "to": "MM-03",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "bridge.json PID 快检与 ext_prefs 锁/CAS 验证归口 MM-03。"
+    },
+    {
+      "id": "E-300",
+      "from": "M-17",
+      "to": "MM-03",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "Sidecar POST query 与 sendBeacon 契约验证归口 MM-03。"
+    },
+    {
+      "id": "E-301",
+      "from": "M-19",
+      "to": "MM-03",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "Sidecar/MCP 跨入口单实例收敛验证归口 MM-03。"
+    },
+    {
+      "id": "E-302",
+      "from": "M-23",
+      "to": "MM-03",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "Windows 零文件锁优雅升级门禁归口 MM-03。"
+    },
+    {
+      "id": "E-303",
+      "from": "M-24",
+      "to": "MM-03",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "冷启动守护进程就绪度验证归口 MM-03。"
+    },
+    {
+      "id": "E-304",
+      "from": "M-13",
+      "to": "MM-04",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "全通道截屏遮罩中间件防污染验证归口 MM-04。"
+    },
+    {
+      "id": "E-305",
+      "from": "M-16",
+      "to": "MM-04",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "本地回环零信任 Origin/令牌防护验证归口 MM-04。"
+    },
+    {
+      "id": "E-306",
+      "from": "M-21",
+      "to": "MM-05",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "全栈 Fail-Closed 静态 KG 审计覆盖率归口 MM-05。"
+    },
+    {
+      "id": "E-307",
+      "from": "M-09",
+      "to": "MM-05",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "人工代码安全审查升级为可自动执行神谕归口 MM-05。"
+    },
+    {
+      "id": "E-308",
+      "from": "M-10",
+      "to": "MM-05",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "人工窄栏 CDP 视觉 QA 升级为可重复 CI 门禁归口 MM-05。"
+    },
+    {
+      "id": "E-309",
+      "from": "M-06b",
+      "to": "MM-06",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "MM-06 双门禁治理底座拆解原 M-06 假绿并标注 automated_mock 验证层级。"
+    },
+    {
+      "id": "E-310",
+      "from": "M-06c",
+      "to": "MM-06",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "MM-06 双门禁治理底座拆解原 M-06 假绿并暴露 stage-fx 冒烟 Mock 盲区。"
+    },
+    {
+      "id": "E-311",
+      "from": "M-06d",
+      "to": "MM-06",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "MM-06 双门禁治理底座拆解原 M-06 假绿并阻断抽象/Mock 洗绿 P0 故障。"
+    },
+    {
+      "id": "E-312",
+      "from": "M-09",
+      "to": "MM-06",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "MM-06 PYR-06 强制将不可执行自然语言审阅降级为 manual_only。"
+    },
+    {
+      "id": "E-313",
+      "from": "M-10",
+      "to": "MM-06",
+      "type": "ELEVATED_TO_MM",
+      "rationale": "MM-06 PYR-06 强制将人工 CDP 抽查降级为 manual_only 并剔除出真实自动化率。"
+    }
+  ],
+  "tensions": [
+    {
+      "id": "T-01",
+      "title": "AI 实时行动可视化 (N-02) ⚔️ 人类零抢焦静默主权 (N-01)",
+      "sideA": "N-02",
+      "sideB": "N-01",
+      "rationale": "用户既希望在屏幕上清晰看见 AI 每一次点击、输入与跨端接力动作，又要求特效叠层绝不抢夺窗口焦点、不遮挡视野、并在人类动键鼠或独立办公时瞬间归隐退让。",
+      "status": "reconciled"
+    },
+    {
+      "id": "T-02",
+      "title": "鲜活审美陪伴与全屏特效 (N-04) ⚔️ 视觉截屏零像素污染 (N-06)",
+      "sideA": "N-04",
+      "sideB": "N-06",
+      "rationale": "5×22 桌宠与全屏追随特效需要在人眼中明亮灵动（且兼顾 OBS 录屏自由），但 computer-control 的视觉识图（PrintWindow / GDI / compound_eye / watch_diff）要求截屏画面零叠层与零桌宠像素干扰。",
+      "status": "reconciled"
+    },
+    {
+      "id": "T-03",
+      "title": "跨端统一编排与选角联动 (N-14) ⚔️ 零源码耦合与任意子集自治 (N-09)",
+      "sideA": "N-14",
+      "sideB": "N-09",
+      "rationale": "用户希望三端像交响乐团一样按需同步选角、套用预设并无缝接力，但架构红线严禁支柱 1–3 任何源码/状态直连，且任一表面离线都不得影响其余表面运行。",
+      "status": "reconciled"
+    },
+    {
+      "id": "T-04",
+      "title": "AI 接管期间动态隐匿桌宠 (N-05) ⚔️ 用户持久配置无损不可污染 (N-07)",
+      "sideA": "N-05",
+      "sideB": "N-07",
+      "rationale": "导演在 AI 操控屏幕时需临时隐藏或淡化桌宠避免双叠干扰，但该临时动作绝不能写入用户 settings.json，且即使导演进程遭 SIGKILL 强杀也必须自动恢复原状。",
+      "status": "reconciled"
+    },
+    {
+      "id": "T-05",
+      "title": "毫秒级人机让行感知 (N-13) ⚔️ 零键录隐私红线 (C-04)",
+      "sideA": "N-13",
+      "sideB": "C-04",
+      "rationale": "判断此刻是人类还是 AI 在输入必须监听底层全局键鼠事件，但安装 WH_KEYBOARD_LL 天然逼近密码侧录的最高安全红线。",
+      "status": "reconciled"
+    },
+    {
+      "id": "T-06",
+      "title": "自定义纯净 FX 指针美学 (N-04) ⚔️ Win32 全局光标崩溃/SIGKILL 粘滞风险 (C-05)",
+      "sideA": "N-04",
+      "sideB": "C-05",
+      "rationale": "隐藏系统原生光标改用特效指针能大幅提升视觉沉浸感，但会话级系统光标一旦在崩溃或 SIGKILL 强杀时漏复原，将导致用户整个桌面永久丢失鼠标指针。",
+      "status": "reconciled"
+    },
+    {
+      "id": "T-07",
+      "title": "IDE 侧栏零摩擦原生控制台 (N-08) ⚔️ sidecar_sdk 精确 Map 路由限制 (C-06)",
+      "sideA": "N-08",
+      "sideB": "C-06",
+      "rationale": "用户希望在 Antigravity 窄栏 Aux-Pane 直接完成全功能预览、离线图鉴浏览与自定义图集导入，但宿主 sidecar_sdk 缺乏通配路由、强制 JSON POST 并注入浅色样式。",
+      "status": "reconciled"
+    },
+    {
+      "id": "T-08",
+      "title": "开放零胶水本地回环协作 (N-10) ⚔️ 浏览器跨站回环攻击面 (C-17)",
+      "sideA": "N-10",
+      "sideB": "C-17",
+      "rationale": "公开易调的本地 HTTP 接口极大降低了多端编排与调试门槛，但对 127.0.0.1 敞开 Access-Control-Allow-Origin: * 且无令牌校验时，任意网页均可跨站停服或窃取本地图集。",
+      "status": "reconciled"
+    },
+    {
+      "id": "T-09",
+      "title": "无痛冷启动与平滑热升级 (N-12) ⚔️ Windows 运行态 .exe 文件独占锁 (C-02)",
+      "sideA": "N-12",
+      "sideB": "C-02",
+      "rationale": "桌面透明叠层依赖原生 Rust 常驻进程实现高性能低耗渲染，但 Windows 对运行中 .exe 的写排他锁阻断覆盖安装，且脱离 IDE Sidecar 托管带来冷重启离线落差。",
+      "status": "reconciled"
+    },
+    {
+      "id": "T-10",
+      "title": "范畴论零源码耦合 (C-09) ⚔️ 跨仓线缆/Hook/RPC 与规范契约漂移 (C-16a / C-16b)",
+      "sideA": "C-09",
+      "sideB": "C-16a",
+      "rationale": "严格零源码耦合切断了跨仓库编译期共享类型与直接引用，使得 Rust/Node 间 /status 字段（PYF-01）、Hook 大小写（PYF-16）、RPC 方法名（PYF-17）以及 5×22 别名与预设枚举（C-16b / PYF-04）极易在各自演进中发生生产级静默断裂，必须由外置黄金快照契约回放（MM-01）调和。",
+      "status": "reconciled"
+    }
+  ],
+  "serialChains": [
+    {
+      "id": "SC-01",
+      "title": "租约复原 HTTP 200 ACK → 租约账本销账",
+      "steps": [
+        "pet-director 发送 desktop-pet 复原 PATCH (persist:false)",
+        "等待 desktop-pet 返回 HTTP 200 ACK",
+        "确认远端生效后从 lease-ledger 删除租约记录"
+      ],
+      "fromNode": "P-DP",
+      "toNode": "P-PD",
+      "edgeId": "E-261",
+      "plugins": [
+        "P-DP",
+        "P-PD"
+      ],
+      "enforcementStatus": "enforced",
+      "linkedFindings": [
+        "PYF-02"
+      ],
+      "codeAnchor": "antigravity-pet-director/kernel/lease-ledger.mjs; antigravity-pet-director/server/director-daemon.mjs; antigravity-pet-director/tests/smoke.test.mjs (Test 8)",
+      "failureImpact": "Phase 1 已闭环：两阶段 markReleasePending -> HTTP 200 ACK 后才销账，500 失败保留租约并自动重试。"
+    },
+    {
+      "id": "SC-02",
+      "title": "恢复桌宠可见 + UI 线程 set_visible(true) → 触发返场 wave（尊重原隐身态）",
+      "steps": [
+        "校验 preLeaseState.visible === true",
+        "desktop-pet UI 线程完成 set_visible(true) 并回传同步 ACK",
+        "仅在原可见态且复原 ACK 成功后发送 batonReturnCue wave"
+      ],
+      "fromNode": "S-04",
+      "toNode": "S-03",
+      "edgeId": "E-262",
+      "plugins": [
+        "P-PD",
+        "P-DP"
+      ],
+      "enforcementStatus": "enforced",
+      "linkedFindings": [
+        "PYF-02",
+        "PYF-01"
+      ],
+      "codeAnchor": "antigravity-pet-director/server/director-daemon.mjs; antigravity-desktop-pet/native-host/src/config.rs; antigravity-pet-director/tests/smoke.test.mjs (Test 9)",
+      "failureImpact": "Phase 1 已闭环：仅在复原 ACK 成功且 preLeaseState.visible!==false 时发送 wave，desktop-pet apply_trigger(preserveVisibility:true) 永不改写 durable_cfg.visible。"
+    },
+    {
+      "id": "SC-03",
+      "title": "镜像 cast() HTTP 200 ACK → 更新 lastObservedCast 快照",
+      "steps": [
+        "向目标表面发送跨端选角镜像 POST",
+        "严格校验 res.ok === true",
+        "仅在投递成功 ACK 后更新 lastObservedCast[target]"
+      ],
+      "fromNode": "S-05",
+      "toNode": "S-02",
+      "edgeId": "E-263",
+      "plugins": [
+        "P-PD",
+        "P-DP",
+        "P-SF",
+        "P-LC"
+      ],
+      "enforcementStatus": "enforced",
+      "linkedFindings": [
+        "PYF-10"
+      ],
+      "codeAnchor": "antigravity-pet-director/server/director-daemon.mjs; antigravity-pet-director/tests/smoke.test.mjs (Test 10)",
+      "failureImpact": "Phase 1 已闭环：Promise.allSettled 并行镜像且仅在 res.ok===true 时提交 lastObservedCast[target]，动态抑制窗 >= max(2500, pollIntervalMs*2+500)。"
+    },
+    {
+      "id": "SC-04",
+      "title": "rehearse-relay 串行互斥锁 → pollAll → 调度 Timer1 → 校验取消态 → Timer2",
+      "steps": [
+        "获取 rehearse-relay 独占并发互斥锁",
+        "执行受保护的 pollAll 快照基线同步",
+        "调度阶段 1 定时演练并检查取消令牌后再调度阶段 2"
+      ],
+      "fromNode": "S-03",
+      "toNode": "S-02",
+      "edgeId": "E-264",
+      "plugins": [
+        "P-PD"
+      ],
+      "enforcementStatus": "enforced",
+      "linkedFindings": [
+        "PYF-18"
+      ],
+      "codeAnchor": "antigravity-pet-director/server/director-daemon.mjs; antigravity-pet-director/tests/smoke.test.mjs (Test 11)",
+      "failureImpact": "Phase 1 已闭环：新增 rehearsalInFlight 并发互斥锁与 rehearsalRunId 取消校验，并发排练零定时器踩踏。"
+    },
+    {
+      "id": "SC-05",
+      "title": "mask_begin + DWM Flush ACK → capture_frame → mask_end",
+      "steps": [
+        "截屏中间件对 stage-fx 与 desktop-pet 发送 mask_begin 并等待 DWM Flush ACK",
+        "执行底层视觉捕获（PrintWindow / GDI 回退 / compound_eye / watch_diff）",
+        "finally 块发送 mask_end 立即恢复叠层可见"
+      ],
+      "fromNode": "S-13",
+      "toNode": "S-23",
+      "edgeId": "E-265",
+      "plugins": [
+        "P-CC",
+        "P-SF",
+        "P-DP"
+      ],
+      "enforcementStatus": "enforced",
+      "linkedFindings": [
+        "PYF-06"
+      ],
+      "codeAnchor": "antigravity-computer-control/server/telemetry-bus.mjs; antigravity-computer-control/server/mcp-server.mjs (withVisualCaptureMask); antigravity-desktop-pet/native-host/src/http_server.rs; antigravity-stage-fx/native-host/src/http_server.rs",
+      "failureImpact": "Phase 2 已闭环（PYF-06 verified_guarded）：默认双端点 [:19520,:19530] + withVisualCaptureMask 统一保护 4 类截屏通道并执行 DwmFlush ACK -> capture -> end 与 fail-closed 回滚。"
+    },
+    {
+      "id": "SC-06",
+      "title": "clear_preempt RPC ACK → handleInput 让行恢复重试",
+      "steps": [
+        "人类静默等待期结束后向 cua-engine.exe 发送 \"clear_preempt\" RPC",
+        "严格校验 RPC 返回成功 ACK（严禁 .catch 吞错）",
+        "确认 Rust 侧 PREEMPTED=false 后再执行 handleInput 重试"
+      ],
+      "fromNode": "S-12",
+      "toNode": "S-23",
+      "edgeId": "E-266",
+      "plugins": [
+        "P-CC"
+      ],
+      "enforcementStatus": "enforced",
+      "linkedFindings": [
+        "PYF-17"
+      ],
+      "codeAnchor": "antigravity-computer-control/server/mcp-server.mjs; daemon-rs/src/main.rs:403; ecosystem-governance/contract-gate.mjs (CG-05)",
+      "failureImpact": "Phase 1 已闭环：已替换为真实 clear_preempt RPC 并严格校验 ACK（失败返回 CLEAR_PREEMPT_FAILED），CG-05 确认 0 个 resume 幽灵调用。"
+    },
+    {
+      "id": "SC-07",
+      "title": "释放租约 → 统一优雅停服 → 等待 NTFS .exe 解锁 → 覆盖安装 → 拉起恢复",
+      "steps": [
+        "pet-director 释放全部活跃租约并优雅停止",
+        "调用统一 POST /api/shutdown 关停 desktop-pet 与 stage-fx",
+        "轮询等待 Windows NTFS .exe 写锁彻底释放",
+        "执行 agy plugin install 覆盖并按需恢复运行"
+      ],
+      "fromNode": "S-17b",
+      "toNode": "S-19",
+      "edgeId": "E-267",
+      "plugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "enforcementStatus": "enforced",
+      "linkedFindings": [
+        "PYF-09"
+      ],
+      "codeAnchor": "ecosystem-governance/graceful-upgrade.mjs; ecosystem-governance/graceful-upgrade.ps1; antigravity-pet-director/server/director-daemon.mjs (/api/shutdown); antigravity-desktop-pet/native-host/src/http_server.rs (/api/shutdown); antigravity-stage-fx/native-host/src/http_server.rs (/api/shutdown)",
+      "failureImpact": "Phase 2 已闭环（PYF-09 verified_guarded）：7 阶段逆拓扑停服、端口与 NTFS .exe 解锁轮询、5 插件同步与 strict 校验、Session 1 ScheduledTask 恢复与 settings.json SHA-256 守恒校验全部自动化。"
+    },
+    {
+      "id": "SC-08",
+      "title": "bridge.json PID 活性快检 → HTTP 探活 / 跨进程文件锁 + rev CAS",
+      "steps": [
+        "读取 bridge.json 后先以 process.kill(pid, 0) 毫秒级校验进程存活",
+        "存活则带 X-LC-Token 请求 HTTP，已死则立即跳过避免 900ms 超时",
+        "离线回退写 ext_prefs 时持有短重试锁并以单调 rev + 毫秒整数 updatedAt 执行 CAS 落盘"
+      ],
+      "fromNode": "S-17d",
+      "toNode": "S-06",
+      "edgeId": "E-268",
+      "plugins": [
+        "P-LC",
+        "P-PD"
+      ],
+      "enforcementStatus": "enforced",
+      "linkedFindings": [
+        "PYF-07"
+      ],
+      "codeAnchor": "antigravity-pet-director/server/surface-adapters.mjs; antigravity-live-canvas/server/host-runtime.mjs; antigravity-pet-director/tests/smoke.test.mjs (Test 12)",
+      "failureImpact": "Phase 1 已闭环：isPidAlive(bridge.pid) <50ms 跳过死桥，两端统一整数毫秒 updatedAt + 单调 rev CAS + Windows EPERM/EBUSY 原子写重试。"
+    }
+  ],
+  "weakRelations": [
+    {
+      "id": "WR-01",
+      "title": "pet-director pollAll() / canvas.poll() 队头阻塞无关的 stage-fx 接力轮询",
+      "fromNode": "S-02",
+      "toNode": "S-06",
+      "edgeId": "E-269",
+      "plugins": [
+        "P-PD",
+        "P-LC",
+        "P-SF"
+      ],
+      "serializationStatus": "parallel_safe",
+      "linkedFindings": [
+        "PYF-07",
+        "PYF-18"
+      ],
+      "codeAnchor": "antigravity-pet-director/server/surface-adapters.mjs; director-daemon.mjs",
+      "currentBottleneck": "Phase 1 已并行化 canvas.poll()（Promise.all）并引入 isPidAlive(bridge.pid) <50ms 判死跳过，消除陈旧 bridge.json 900–1800ms 阻塞。",
+      "recommendedParallelism": "已落地 Promise.all 并行探活 + 死 PID 毫秒级跳过。"
+    },
+    {
+      "id": "WR-02",
+      "title": "handleRosterSyncMirroring 与 executeEffects 对互不依赖表面串行 for...await",
+      "fromNode": "S-05",
+      "toNode": "S-03",
+      "edgeId": "E-270",
+      "plugins": [
+        "P-PD",
+        "P-LC",
+        "P-DP",
+        "P-SF"
+      ],
+      "serializationStatus": "parallel_safe",
+      "linkedFindings": [
+        "PYF-10",
+        "PYF-18"
+      ],
+      "codeAnchor": "antigravity-pet-director/server/director-daemon.mjs",
+      "currentBottleneck": "Phase 1 已将 handleRosterSyncMirroring 与独立表面 executeEffects 全面切换为 Promise.allSettled 并行派发。",
+      "recommendedParallelism": "已落地 Promise.allSettled 并行派发。"
+    },
+    {
+      "id": "WR-03",
+      "title": "live-canvas/hooks/capture.mjs 320ms 同步 CPU 忙等自旋循环阻塞 Agent 回合",
+      "fromNode": "S-07",
+      "toNode": "S-19",
+      "edgeId": "E-271",
+      "plugins": [
+        "P-LC"
+      ],
+      "serializationStatus": "parallel_safe",
+      "linkedFindings": [
+        "PYF-18"
+      ],
+      "codeAnchor": "antigravity-live-canvas/hooks/capture.mjs:60-108",
+      "currentBottleneck": "Phase 2 已消除（PYF-18 verified_guarded / CG-10）：live-canvas/hooks/capture.mjs 已将 while(Date.now()) 自旋忙等替换为零 CPU 自旋的 Atomics.wait 有界退避。",
+      "recommendedParallelism": "改为非阻塞异步队列或轻量追加日志 + 异步通知，彻底消除同步 CPU 自旋忙等。"
+    },
+    {
+      "id": "WR-04",
+      "title": "stage-fx 短暂 MCP stdio 子进程通过 --parent-pid 强绑常驻全屏叠层寿命",
+      "fromNode": "S-24",
+      "toNode": "S-17a",
+      "edgeId": "E-272",
+      "plugins": [
+        "P-SF"
+      ],
+      "serializationStatus": "parallel_safe",
+      "linkedFindings": [
+        "PYF-03"
+      ],
+      "codeAnchor": "antigravity-stage-fx/server/overlay-client.mjs:54-61",
+      "currentBottleneck": "Phase 2 已消除（PYF-03 verified_guarded / CG-09）：stage-fx-overlay.exe 启用全局身份互斥锁，overlay-client.mjs / mcp-server.mjs 消除 --parent-pid 强绑，复用 :19520 并在 MCP 退出时 detach()。",
+      "recommendedParallelism": "MCP 客户端解耦为无状态控制面客户端，优先探活复用常驻 :19520 实例而非随进程启停绑定。"
+    },
+    {
+      "id": "WR-05",
+      "title": "Sidecar 静态只读图鉴浏览强绑实时守护进程在线 & /assets/* 仅启动枚举一次",
+      "fromNode": "S-16",
+      "toNode": "S-14",
+      "edgeId": "E-273",
+      "plugins": [
+        "P-SF",
+        "P-PD",
+        "P-DP"
+      ],
+      "serializationStatus": "parallel_safe",
+      "linkedFindings": [
+        "PYF-08",
+        "PYF-11"
+      ],
+      "codeAnchor": "antigravity-stage-fx/sidecars/canvas/main.mjs; antigravity-pet-director/sidecars/canvas/main.mjs",
+      "currentBottleneck": "Phase 2 已消除（PYF-13 verified_guarded）：三端 Sidecar 全面支持离线本地 /api/catalog 回退及受路径穿越保护的动态 GET /api/asset?path= 读取。",
+      "recommendedParallelism": "为 /api/catalog 与静态资产提供本地只读 spec 回退与按需安全文件读取，解耦静态浏览与守护进程在线态。"
+    }
+  ],
+  "pokaYokeRules": [
+    {
+      "id": "PYR-01",
+      "gate": "structural",
+      "severity": "P0",
+      "canFail": true,
+      "category": "data_integrity",
+      "title": "UTF-8 无 BOM 与 v2.0.0 六文件模式完整性 (UTF-8 No-BOM & 6-File v2.0.0 Schema Integrity)",
+      "description": "全部 6 个 v2.0.0 治理 JSON 模型文件（含新增 meta-mechanisms.json）必须存在、严禁包含 UTF-8 BOM（EF BB BF）、schemaVersion 为 2.0.0、可洁净 JSON.parse 并具备全部必填顶层数组与字段。",
+      "assertionRule": "All 6 JSON files exist, lack EF BB BF prefix, declare schemaVersion 2.0.0, parse cleanly, and contain required arrays/fields.",
+      "failureImpact": "Rust serde_json 或下游审计/可视化工具解析崩溃，治理模型底座失效。"
+    },
+    {
+      "id": "PYR-02",
+      "gate": "structural",
+      "severity": "P0",
+      "canFail": true,
+      "category": "graph_integrity",
+      "title": "零冗余引用完整性与单源防漂移 (Zero-Redundancy Referential Integrity & Anti-Drift)",
+      "description": "跨全部 6 个文件零重复 ID、零未知边类型、所有实体引用可解析；严格强制 0 条冗余 OWNED_BY 边、0 对跨 MITIGATES 与 CONSTRAINED_BY 的重复 (S,C) 边、0 条冗余 C->M 边、且 tensions[] 严禁包含冗余派生数组以杜绝双源漂移。",
+      "assertionRule": "Zero duplicate IDs; 100% refs resolve; 0 OWNED_BY edges; 0 duplicate (S,C) MITIGATES/CONSTRAINED_BY pairs; 0 duplicated arrays inside tensions[].",
+      "failureImpact": "悬空引用或冗余边扭曲节点度统计，双源张力数组产生静默自漂移。"
+    },
+    {
+      "id": "PYR-03",
+      "gate": "structural",
+      "severity": "P0",
+      "canFail": true,
+      "category": "traceability",
+      "title": "人类需求完备性与缺陷-指标可达性一致 (Need Traceability & Finding-Metric Reachability Consistency)",
+      "description": "每条人类需求 N-* 必须被 >= 1 条 S-* 满足并抵达 >= 1 条 M-*；同时对每条活跃 PYF-* 中同时列出的需求 N-* 与指标 M-*，必须验证 M-* 从 N-* 在图中真实可达，彻底杜绝 v1 中 N-11/N-09 断链屏蔽故障的漏洞。",
+      "assertionRule": "Every N-* has >= 1 incoming SATISFIES and reaches >= 1 M-*; for every active PYF-* listing N-* and M-* in relatedNodes, M-* is reachable from N-*.",
+      "failureImpact": "出现纸面承诺需求，或高危缺陷指标在拓扑上与所属需求脱节导致需求假绿 100%。"
+    },
+    {
+      "id": "PYR-04",
+      "gate": "structural",
+      "severity": "P0",
+      "canFail": true,
+      "category": "traceability",
+      "title": "客观条件约束强制覆盖（零无缓解约束） (Objective Constraint Enforcement)",
+      "description": "每条客观约束 C-*（含拆分后的 C-16a / C-16b / C-16c）必须至少被 1 条真实职责策略 S-* 通过 MITIGATES 缓解，并且经由 S -> M 抵达至少 1 条可验证指标 M-*。",
+      "assertionRule": "Every C-* has >= 1 incoming MITIGATES from S-* AND reaches >= 1 M-* via S -> M.",
+      "failureImpact": "真实物理、宿主或跨语言契约约束被忽视，必然在生产环境爆发静默故障。"
+    },
+    {
+      "id": "PYR-05",
+      "gate": "structural",
+      "severity": "P1",
+      "canFail": true,
+      "category": "efficiency",
+      "title": "反镀金、反裸奔与插件成熟度透明 (Anti-Gold-Plating, Anti-Untested & pluginMaturity Transparency)",
+      "description": "每条策略 S-* 必须至少满足 1 条 N-* 或缓解 1 条 C-* 且至少关联 1 条 VERIFIED_BY 指标；每条策略必须为 plugins[] 中的每个插件声明合法 pluginMaturity，且凡含任意 \"gap\" 插件的策略严禁全部关联指标均为 verified。",
+      "assertionRule": "Every S-* has >= 1 SATISFIES/MITIGATES and >= 1 VERIFIED_BY; declares valid pluginMaturity for every plugin in plugins[]; any S-* with a gap plugin must have >= 1 non-verified metric.",
+      "failureImpact": "不对称策略（如仅 1/4 鉴权的 S-18 或漏扫 Rust 的 S-21）借局部绿灯掩盖其他插件缺口。"
+    },
+    {
+      "id": "PYR-06",
+      "gate": "structural",
+      "severity": "P1",
+      "canFail": true,
+      "category": "efficiency",
+      "title": "反虚荣指标与禁止人工审阅冒充已验证 (Anti-Vanity Metric & No Fake-Verified Manual Prose)",
+      "description": "每条指标 M-* 必须被 >= 1 条 S-* 通过 VERIFIED_BY 引用且声明合法 verificationTier；凡 verificationTier === \"manual_review\" 的非可执行人工审阅指标，其 status 必须严格为 \"manual_only\"，严禁标为 \"verified\"。",
+      "assertionRule": "Every M-* has >= 1 incoming VERIFIED_BY and valid verificationTier; verificationTier === manual_review implies status === manual_only (never verified).",
+      "failureImpact": "不可执行的自然语言审阅混入 verified 计数，虚抬自动化验证覆盖率。"
+    },
+    {
+      "id": "PYR-07",
+      "gate": "structural",
+      "severity": "P0",
+      "canFail": true,
+      "category": "coverage",
+      "title": "4+1 支柱真实四层覆盖（无强行涂抹） (Realistic 4+1 Pillar Coverage Without Forced Smearing)",
+      "description": "全部 4 个核心支柱（P-LC / P-DP / P-SF / P-PD）与外部边界（P-CC）均真实参与 N、C、S、M 四层治理，且无需通过强行涂抹不适用插件（如将 P-LC 塞入 N-12）伪造均匀覆盖。",
+      "assertionRule": "Each of P-LC, P-DP, P-SF, P-PD, P-CC appears legitimately across N, C, S, M layers; N-12 excludes P-LC.",
+      "failureImpact": "支柱脱离治理闭环，或被强行塞入不适用需求扭曲优先级与范围分析。"
+    },
+    {
+      "id": "PYR-08",
+      "gate": "structural",
+      "severity": "P0",
+      "canFail": true,
+      "category": "dialectics",
+      "title": "单源辩证张力调和完备性 (Single-Source Dialectical Tension Reconciliation)",
+      "description": "每条辩证张力 T-*（含新增 T-10：C-09 零源码耦合 vs C-16a/C-16b 跨仓契约漂移）必须对应一条 CONFLICTS_WITH 边、>= 1 条 RECONCILED_BY 策略边并可经策略抵达 >= 1 条验证指标 M-*。",
+      "assertionRule": "Every T-* has matching CONFLICTS_WITH edge, >= 1 RECONCILED_BY -> S-*, and reaches >= 1 M-* via S -> M; includes C-09 vs C-16* tension.",
+      "failureImpact": "核心架构矛盾被掩盖而非显式权衡，或张力派生列表失步漂移。"
+    },
+    {
+      "id": "PYR-09",
+      "gate": "structural",
+      "severity": "P0",
+      "canFail": true,
+      "category": "architecture_boundary",
+      "title": "方向解耦互斥与单向协议无环性 (Directional Decoupling & Protocol Acyclicity)",
+      "description": "区分源码耦合禁令（FORBIDS_SOURCE_COUPLING）与方向性运行期调用规则：ALLOWS_ONEWAY_PROTOCOL 与 FORBIDS_RUNTIME_CALL 在有向对 (a -> b) 上零重叠（允许 P-CC -> P-DP 遮罩而严禁 P-DP -> P-CC 注入）；ALLOWS_ONEWAY_PROTOCOL 为严格 DAG 且支柱 1–3 彼此间出度严格为 0。",
+      "assertionRule": "Zero directional (a->b) overlap between ALLOWS_ONEWAY_PROTOCOL and FORBIDS_RUNTIME_CALL; ALLOWS_ONEWAY_PROTOCOL is strict DAG; P-LC/P-DP/P-SF inter-out-degree === 0.",
+      "failureImpact": "架构退化为循环依赖泥潭，或对称规则反噬合法单向安全协议修复。"
+    },
+    {
+      "id": "PYR-10",
+      "gate": "structural",
+      "severity": "P0",
+      "canFail": true,
+      "category": "ground_truth",
+      "title": "真实文件系统证据锚点核验 (Real Filesystem Evidence Anchor Verification)",
+      "description": "current-strategies.json 与 verifiable-metrics.json 中列出的每一条 evidencePaths 相对路径均必须真实存在于 <WORKSPACE>\\ 磁盘上，杜绝幻觉路径。",
+      "assertionRule": "100% of evidencePaths across S-* and M-* exist on disk under <WORKSPACE>\\.",
+      "failureImpact": "治理文档与真实仓库脱节产生幻觉锚点，破坏审计公信力。"
+    },
+    {
+      "id": "PYR-11",
+      "gate": "structural",
+      "severity": "P0",
+      "canFail": true,
+      "category": "honesty",
+      "title": "诚实缺陷闭环与元机制归因完整性 (Honest Gap & Meta-Mechanism MM-01..MM-06 Linkage)",
+      "description": "每条 status 为 partial、gap 或 manual_only 的指标 M-* 必须关联至少 1 条包含完整场景/影响/修复建议的 PYF-*；且 100% 的 PYF-* 必须通过 ROOT_CAUSED_BY 边归因至元机制 MM-01..MM-06 并与 absorbedFindings 一致。",
+      "assertionRule": "100% of partial/gap/manual_only M-* appear in >= 1 PYF-* relatedNodes; 100% of PYF-* link to MM-* via ROOT_CAUSED_BY matching meta-mechanisms.json.",
+      "failureImpact": "已知缺口游离在治理台账之外，或零散缺陷无法收敛为系统性元机制改造。"
+    },
+    {
+      "id": "PYR-12",
+      "gate": "structural",
+      "severity": "P1",
+      "canFail": false,
+      "category": "telemetry",
+      "title": "去冗余效果、Jaccard 重叠度与架构枢纽集中度遥测 (De-Duplication, Jaccard & Hub Concentration Telemetry)",
+      "description": "计算去冗余后节点度与层内功能 Jaccard 相似对（验证较 v1 显著下降）、检测单条策略承载 >= 4 条 MITIGATES 或 SATISFIES 的集中度枢纽，并统计 MM-01..MM-06 各自吸收的 PYF 数量。",
+      "assertionRule": "Compute node degree, Jaccard overlap delta vs v1, hub concentration alerts (>=4 MITIGATES or SATISFIES), and per-MM absorption distribution.",
+      "failureImpact": "无法及时观测模型膨胀趋势、单点职责过度集中与元机制收敛分布。"
+    },
+    {
+      "id": "PYR-13",
+      "gate": "readiness",
+      "severity": "P0",
+      "canFail": true,
+      "category": "readiness_anti_shielding",
+      "title": "反传递洗绿门禁（剔除抽象 BFS/Mock/人工后的真实自动化率） (Anti-Transitive-Shielding Gate)",
+      "description": "对每条 P0 需求与关键约束同时计算 unshieldedLiveOfAllPct（automated_live/total）与 unshieldedLiveOfNonFormalPct（automated_live/非 formal_abstract 指标），要求每条 P0 需求至少具备 >=1 项 automated_live 实证指标且非形式化活体自动化率 >= 50%、带缺陷非形式化虚高 <= 25pp，彻底防止抽象 BFS 替缺陷洗绿同时不惩罚额外的形式化 BFS 证明。",
+      "assertionRule": "FAIL if any P0 Need has liveCount < 1 OR unshieldedLiveOfNonFormalPct < 50% OR (hasActiveGaps AND shieldingInflationOfNonFormalPp > 25pp).",
+      "failureImpact": "单仓抽象 BFS 或假 Mock 持续替真实生产故障洗绿，误导发布决策。"
+    },
+    {
+      "id": "PYR-14",
+      "gate": "readiness",
+      "severity": "P0",
+      "canFail": true,
+      "category": "readiness_value_weight",
+      "title": "价值权重倒挂门禁（P0 vs P1/P2 与运行态遥测基线） (Value-Weight Inversion Gate)",
+      "description": "对比 P0 / P1 / P2 需求的非形式化无护盾自动化验证率（unshieldedLiveOfNonFormalPct，同时透明汇报 live/total）及 runtime_telemetry 自动化验证率与 P0 缺陷已验证守卫率；若 P0 非形式化活体率低于 P1、或 runtime_telemetry 为 0%、或 P0 缺陷守卫率 < 100%，直接判 FAIL。",
+      "assertionRule": "FAIL if P0.unshieldedLiveOfNonFormalPct < P1.unshieldedLiveOfNonFormalPct OR runtime_telemetry automated_live verified % === 0% OR P0 findings verified_guarded % < 100%.",
+      "failureImpact": "工程资源持续倒挂——低价值装饰项全绿而高价值核心安全与实时观测裸奔。"
+    },
+    {
+      "id": "PYR-15",
+      "gate": "readiness",
+      "severity": "P0",
+      "canFail": true,
+      "category": "readiness_causal_concurrency",
+      "title": "必串行链断裂与弱关系过串行门禁 (Serial-Chain & Over-Serialized Weak-Link Gate)",
+      "description": "核查全部 8 条 MUST_ACK_BEFORE 必串行链与 5 处 WEAK_OPTIONAL_DEP 弱关系；若存在任意 enforcementStatus === \"broken\" 的必串行链或任意 serializationStatus === \"over_serialized\" 的弱关系，直接判 FAIL。",
+      "assertionRule": "FAIL if any serialChains[] has enforcementStatus === broken OR any weakRelations[] has serializationStatus === over_serialized.",
+      "failureImpact": "租约先删账、重试调错 RPC、镜像先写快照等强时序断裂与队头阻塞带病上线。"
+    },
+    {
+      "id": "PYR-16",
+      "gate": "readiness",
+      "severity": "P0",
+      "canFail": true,
+      "category": "readiness_p0_blocker",
+      "title": "P0 阻断缺陷零容忍门禁 (Zero-Tolerance P0 Blocker Gate)",
+      "description": "核查全部 severity === \"P0\" 的 pokaYokeFindings（当前包含 PYF-01 / PYF-02 / PYF-16 / PYF-17 共 4 项）；只要存在任意 P0 缺陷状态不为 verified_guarded，生产就绪状态强制锁死为 BLOCKED_P0（--strict-readiness 退出码 2）。",
+      "assertionRule": "FAIL with productionReadinessStatus = BLOCKED_P0 if any P0 PYF-* has status !== verified_guarded.",
+      "failureImpact": "包含已知生产级静默断裂的版本在 CI 中拿绿灯放行。"
+    }
+  ],
+  "pokaYokeFindings": [
+    {
+      "id": "PYF-01",
+      "severity": "P0",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-01",
+      "title": "实机接力棒契约静默断裂：pet-director 轮询字段与真实 Rust stage-fx /status 失配",
+      "affectedPlugins": [
+        "P-PD",
+        "P-SF"
+      ],
+      "relatedNodes": [
+        "N-02",
+        "N-05",
+        "C-16a",
+        "S-03",
+        "M-06d",
+        "M-18",
+        "T-01",
+        "T-10",
+        "MM-01"
+      ],
+      "codeAnchor": "antigravity-pet-director/server/surface-adapters.mjs (stage.poll) vs antigravity-stage-fx/native-host/src/config.rs & specs/wire-contract.json",
+      "triggerScenario": "真实 computer-control 操作触发运行在 :19520 的原生 stage-fx-overlay.exe 进入追随/表演态，同时 pet-director 轮询 GET http://127.0.0.1:19520/status。",
+      "blastRadius": "Phase 1 已闭环：生产环境 AI 操控接力棒 100% 识别真实 Rust /status 激活态并自主驱动 STAGE_CHASING_RELAY -> RELAY_CELEBRATION -> IDLE_MONITORING。",
+      "currentGuard": "surface-adapters.mjs 解析 d.aiSessionActive / d.actor?.chasing / d.frame?.fsmState (ACTIVE_STAGE_STATES)；contract-gate.mjs CG-04 校验 10/10 黄金快照路径与 Rust config.rs 一致；pet-director Test 7 黄金快照回放通过。",
+      "residualRisk": "无残余契约失配风险（持续由 CG-04 与 pet-director Test 7 锁死）。",
+      "recommendedFix": "已落地 MM-01（Phase 1 完成）。"
+    },
+    {
+      "id": "PYF-02",
+      "severity": "P0",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-02",
+      "title": "SIGKILL 租约孤儿、先删账后发包与并发 save_settings() 持久化污染风险",
+      "affectedPlugins": [
+        "P-PD",
+        "P-DP"
+      ],
+      "relatedNodes": [
+        "N-07",
+        "N-11",
+        "C-14",
+        "S-04",
+        "M-12",
+        "T-04",
+        "MM-02"
+      ],
+      "codeAnchor": "antigravity-pet-director/kernel/lease-ledger.mjs, server/director-daemon.mjs vs antigravity-desktop-pet/native-host/src/config.rs, http_server.rs, main.rs",
+      "triggerScenario": "(a) AI 接力期间 desktop-pet 已被租约置为 visible:false (persist:false)，此时 director-daemon.mjs 遭 SIGKILL 强杀或释放请求返回 500；(b) 租约生效期间用户拖拽桌宠或点击保存触发 save_settings()。",
+      "blastRadius": "Phase 1 已闭环：settings.json SHA-256 100% 零污染，SIGKILL 后 <=5s 自动自愈，HTTP 500 保留租约重试，原隐身态跳过 wave。",
+      "currentGuard": "desktop-pet Rust 拆分 durable_cfg 与 TTL lease_overlays（33ms reaper、MoveFileExW 原子写、/api/lease/release、preserveVisibility 守卫，Test 8 实测通过）；pet-director 实施两阶段 releasePending -> 200 ACK 销账与 ~2000ms 心跳（Test 8/9 实测通过）。",
+      "residualRisk": "无残余磁盘污染或孤儿隐藏态风险（持续由 desktop-pet Test 8 & pet-director Test 8/9 守卫）。",
+      "recommendedFix": "已落地 MM-02 二层状态代数与 ACK-Before-Commit（Phase 1 完成）。"
+    },
+    {
+      "id": "PYF-03",
+      "severity": "P1",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-03",
+      "title": "stage-fx Sidecar 与 MCP 双入口绕过端口互斥锁引发双叠层分脑",
+      "affectedPlugins": [
+        "P-SF",
+        "P-PD"
+      ],
+      "relatedNodes": [
+        "N-12",
+        "C-12",
+        "S-17a",
+        "S-24",
+        "M-19",
+        "T-09",
+        "MM-03"
+      ],
+      "codeAnchor": "antigravity-stage-fx/server/mcp-server.mjs:13,20,238, server/overlay-client.mjs:54-68 vs antigravity-stage-fx/sidecars/canvas/main.mjs:221, native-host/src/main.rs:1019-1032,1075-1095",
+      "triggerScenario": "用户先通过 Antigravity 侧栏拉起独立 stage-fx-overlay.exe（--standalone --http-port 19520），随后 AI 代理调用 MCP 工具 stage_fx。",
+      "blastRadius": "桌面同时运行两个全屏透明 stage-fx-overlay.exe 与两套重复全局 WH_MOUSE_LL/WH_KEYBOARD_LL 钩子；MCP 指令落入随机临时端口 :0 的 StageControlApi，对 pet-director (:19520) 与侧栏 UI 完全不可见。",
+      "currentGuard": "Phase 2 完整闭环（MM-03 / CG-09 / M-19）：stage-fx-overlay.exe 启用不依赖端口参数的全局身份 Mutex Local\\AntigravityStageFxOverlay_Global 并原子发布 runtime.json；overlay-client.mjs 与 mcp-server.mjs 先探活复用 :19520、消除 --parent-pid 强绑并以 detached 进程 + detach() 保护常驻叠层，stage-fx Test 9 实证单实例收敛。",
+      "residualRisk": "已清零（由 stage-fx Test 9 与 contract-gate.mjs CG-09 持续锁死）。",
+      "recommendedFix": "实施 MM-03 单一控制面：stage-fx/server/mcp-server.mjs 启动前先探活复用 :19520 并解除 --parent-pid 强绑，同时在 stage-fx-overlay.exe 中启用不依赖端口参数的全局身份 Mutex。"
+    },
+    {
+      "id": "PYF-04",
+      "severity": "P1",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-01",
+      "title": "四支柱传统别名映射冲突、6 套导演预设 24 个枚举失效与无效配对未拦截",
+      "affectedPlugins": [
+        "P-PD",
+        "P-LC",
+        "P-DP",
+        "P-SF"
+      ],
+      "relatedNodes": [
+        "N-04",
+        "N-14",
+        "C-16b",
+        "S-05",
+        "S-14",
+        "M-20",
+        "T-03",
+        "T-10",
+        "MM-01"
+      ],
+      "codeAnchor": "antigravity-pet-director/specs/director-presets.json, server/director-daemon.mjs vs 4-pillar specs/wire-contract.json & ecosystem-governance/contract-gate.mjs",
+      "triggerScenario": "通过 pet-director 下发传统别名（prism-spirit / cyber-cat / gemini）、套用任意 6 套主题预设，或下发不匹配的 (classId, variantId) 组合。",
+      "blastRadius": "Phase 1 已闭环：四仓 5×22 与 14 条传统别名 0 分歧，6 套预设 24 个枚举 100% 合法并真实下发，非法变体返回 HTTP 400。",
+      "currentGuard": "contract-gate.mjs CG-02 (4 仓 5×22 + 14 别名 0 差异) & CG-03 (6 预设 24 枚举 100% 合法子集) 通过；applyPreset 下发 desktop/stage 视觉枚举且 castSurfaces 拒绝 validInClass===false（pet-director Test 11/12 验证）。",
+      "residualRisk": "无残余跨仓别名或预设枚举漂移风险（由 CG-02 / CG-03 持续门禁）。",
+      "recommendedFix": "已落地 MM-01 跨仓契约门禁（Phase 1 完成）。"
+    },
+    {
+      "id": "PYF-05",
+      "severity": "P1",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-05",
+      "title": "静态 KG 红线审计 Fail-Open 假绿盲区（只扫 3,928 行死 C# 漏扫全部 4,595 行活 Rust、sidecars/、ui/ 及错扫 daemon/）",
+      "affectedPlugins": [
+        "P-SF",
+        "P-DP",
+        "P-PD"
+      ],
+      "relatedNodes": [
+        "N-10",
+        "C-04",
+        "C-09",
+        "C-16c",
+        "S-01",
+        "S-10",
+        "S-21",
+        "M-06c",
+        "M-21",
+        "T-05",
+        "MM-05"
+      ],
+      "codeAnchor": "antigravity-stage-fx/tools/kg-audit.mjs, antigravity-desktop-pet/tools/kg-audit.mjs, antigravity-pet-director/tools/kg-audit.mjs, ecosystem-governance/contract-gate.mjs (CG-07)",
+      "triggerScenario": "开发者在 stage-fx/native-host/src/*.rs、desktop-pet/sidecars/canvas/、ui/ 或 pet-director/server/ 中误引入 SendInput、vkCode 采集或跨插件硬编码耦合。",
+      "blastRadius": "Phase 1 已闭环：全部 4 仓升级为排除法全量递归扫描 + Fail-Closed 最小覆盖阈值，0 盲区。",
+      "currentGuard": "CG-07 验证 desktop-pet (42 文件 / 5 .rs / 3 sidecar)、stage-fx (23 文件 / 6 .rs / 1 sidecar)、pet-director (22 文件 / 4 server/)、computer-control (19 文件 / 6 .rs) 全部 0 违规且强制最小文件数断言。",
+      "residualRisk": "无静态扫描盲区风险（旧死 C# 文件清理归入 PYF-18 Phase 2）。",
+      "recommendedFix": "已落地 MM-05 Fail-Closed 元防呆（Phase 1 完成）。"
+    },
+    {
+      "id": "PYF-06",
+      "severity": "P1",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-04",
+      "title": "视觉截屏防污染盲区：AGY_CUA_MASK_URL 默认未配、compound_eye/watch_diff 漏遮罩且桌宠未排除",
+      "affectedPlugins": [
+        "P-CC",
+        "P-SF",
+        "P-DP"
+      ],
+      "relatedNodes": [
+        "N-06",
+        "C-03",
+        "S-08",
+        "S-13",
+        "S-23",
+        "M-13",
+        "T-02",
+        "MM-04"
+      ],
+      "codeAnchor": "antigravity-computer-control/mcp_config.json, server/telemetry-bus.mjs:16,70-95, server/mcp-server.mjs:738-757,786-846, daemon-rs/src/vision.rs:82-98,180-280,486-617, desktop-pet/specs/desktop-pet-catalog.json:23",
+      "triggerScenario": "用户为 OBS 录屏关闭 stage-fx excludeFromCapture，或 computer-control 回退至 GDI CAPTUREBLT、执行 compound_eye 或 4 帧 watch_diff 时 desktop-pet（默认 excludeFromCapture:false）恰好位于目标 ROI 上。",
+      "blastRadius": "stage-fx 光效或 desktop-pet 像素渗入 computer-control 截屏与 watch_diff 像素差分结果，导致视觉定位偏靶误点击或误判界面发生变化。",
+      "currentGuard": "Phase 2 完整闭环（MM-04 / SC-05 / M-13）：desktop-pet 实装易失 CaptureMaskLease + DwmFlush 同步 ACK + TTL 自愈（/api/capture-mask，绝不改写 durable excludeFromCapture）；computer-control telemetry-bus 默认双端点 [:19520,:19530] + 150ms/5s 快速断路器，mcp-server withVisualCaptureMask 统一保护 capture_window、compound_eye、watch_diff_begin 与 watch_diff_finish，由 desktop-pet Test 10 与 computer-control Test 11 实机验证。",
+      "residualRisk": "已清零（OBS 录屏可见性与 AI 截屏洁净度完全解耦）。",
+      "recommendedFix": "实施 MM-04 统一截屏遮罩中间件：在 computer-control 唯一底层 capture_frame() 拦截器中对 stage-fx 与 desktop-pet（经合法单向 P-CC -> P-DP 协议）统一执行 mask_begin + DWM Flush ACK -> capture -> mask_end。"
+    },
+    {
+      "id": "PYF-07",
+      "severity": "P1",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-03",
+      "title": "live-canvas 离线偏好无锁双写竞争、陈旧 bridge.json 队头拖慢与 updatedAt 类型错配",
+      "affectedPlugins": [
+        "P-PD",
+        "P-LC"
+      ],
+      "relatedNodes": [
+        "N-07",
+        "N-09",
+        "C-10",
+        "C-13",
+        "S-06",
+        "S-17d",
+        "S-19",
+        "M-14",
+        "T-03",
+        "MM-03"
+      ],
+      "codeAnchor": "antigravity-pet-director/server/surface-adapters.mjs vs antigravity-live-canvas/server/host-runtime.mjs",
+      "triggerScenario": "(a) live-canvas 异常崩溃遗留指向已死 PID/端口的 bridge.json；(b) live-canvas 启动读写与 pet-director 离线写入 ext_prefs_pet-stage-fx.json 并发碰撞。",
+      "blastRadius": "Phase 1 已闭环：死 bridge.json <50ms 判死跳过，updatedAt 统一整数毫秒 Date.now()，单调 rev CAS 与 Windows EPERM/EBUSY 原子写重试生效。",
+      "currentGuard": "pet-director Test 12（死 PID <50ms 跳过 + 整数 updatedAt + 单调 rev）与 live-canvas Test 15（整数+ISO 读取兼容、整数写入、单调 rev 与 EPERM/EBUSY 重试）全部通过。",
+      "residualRisk": "无残余类型错配或陈旧桥接队头阻塞风险。",
+      "recommendedFix": "已在 Phase 1 提前落地完成。"
+    },
+    {
+      "id": "PYF-08",
+      "severity": "P1",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-01",
+      "title": "Sidecar 精确 Map 路由与 UI/守护进程缺乏自动一致门禁且已出现死路由漂移与无离线图鉴",
+      "affectedPlugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "relatedNodes": [
+        "N-08",
+        "C-06",
+        "S-16",
+        "M-10",
+        "M-22",
+        "T-07",
+        "MM-01"
+      ],
+      "codeAnchor": "ecosystem-governance/contract-gate.mjs (CG-01); desktop-pet/stage-fx/pet-director sidecars/canvas/main.mjs & specs/wire-contract.json",
+      "triggerScenario": "开发者在 ui/*.html 或守护进程新增/重命名路由漏同步 sidecars/canvas/main.mjs，或在守护进程未启动时于侧栏打开角色图鉴。",
+      "blastRadius": "Phase 1 已闭环：三端 UI ⊆ Sidecar ⊆ wire-contract 0 死路由，且全部具备离线本地 /api/catalog 回退。",
+      "currentGuard": "CG-01 + 三端单仓冒烟路由测试全过；stage-fx 实装 /probe、移除幽灵 /api/show|/api/hide 并补齐离线 /api/catalog|/api/policies；pet-director 移除幽灵 /api/events 并补齐离线 /api/catalog|/api/presets。",
+      "residualRisk": "无死路由或离线 503 浏览障碍（非自动化 CDP 视觉 QA M-10 由 PYF-13 持续追踪）。",
+      "recommendedFix": "已落地 MM-01 路由契约门禁（Phase 1 完成）。"
+    },
+    {
+      "id": "PYF-09",
+      "severity": "P1",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-03",
+      "title": "Windows 运行态 .exe 锁缺乏自动化优雅停服升级流水线与统一停服端点",
+      "affectedPlugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "relatedNodes": [
+        "N-12",
+        "C-02",
+        "S-17b",
+        "M-23",
+        "T-09",
+        "MM-03"
+      ],
+      "codeAnchor": "antigravity-desktop-pet/bin/desktop-pet.exe, antigravity-stage-fx/bin/stage-fx-overlay.exe, antigravity-desktop-pet/native-host/src/main.rs:244, http_server.rs, antigravity-stage-fx/native-host/src/http_server.rs",
+      "triggerScenario": "当 desktop-pet.exe 或 stage-fx-overlay.exe 正在桌面运行时，执行 agy plugin install 覆盖升级插件。",
+      "blastRadius": "Windows NTFS 文件锁立即阻断复制（EBUSY/EPERM），插件目录残留在新旧混杂的半升级损坏状态；且 desktop-pet/main.rs:244 忽略端口绑定失败继续空窗启动。",
+      "currentGuard": "Phase 2 完整闭环（MM-03 / SC-07 / CG-09 / M-23）：三端守护进程统一实现 POST /api/shutdown（pet-director 停服前先释放租约）；交付 ecosystem-governance/graceful-upgrade.mjs + graceful-upgrade.ps1 执行 7 阶段逆拓扑停服、NTFS .exe 解锁轮询、5 插件同步校验、Session 1 ScheduledTask 恢复与 settings.json SHA-256 守恒校验，通过 CG-09 --dry-run 门禁与实机升级验证。",
+      "residualRisk": "已清零（运行态热升级零 NTFS 文件锁失败）。",
+      "recommendedFix": "实施 MM-03 统一生命周期协议：三端统一暴露 POST /api/shutdown（pet-director 停服前先释放租约），交付 tools/graceful-upgrade.ps1 串行执行停服 -> 等锁释放 -> 安装 -> 恢复，并修复 main.rs:244 端口绑定静默忽略。"
+    },
+    {
+      "id": "PYF-10",
+      "severity": "P1",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-02",
+      "title": "跨端镜像同步在投递失败或慢轮询（>2500ms）时存在逆向回退回声风险",
+      "affectedPlugins": [
+        "P-PD",
+        "P-DP",
+        "P-SF"
+      ],
+      "relatedNodes": [
+        "N-14",
+        "C-15",
+        "S-05",
+        "M-15",
+        "T-03",
+        "MM-02"
+      ],
+      "codeAnchor": "antigravity-pet-director/server/director-daemon.mjs (handleRosterSyncMirroring) & tests/smoke.test.mjs (Test 10)",
+      "triggerScenario": "用户开启 mirror_all 或 desktop_stage_pair，且 pollIntervalMs 配置 >2500ms（规范允许最高 10000ms）或在表面 A 换角后向表面 B 的镜像 POST 超时/失败。",
+      "blastRadius": "Phase 1 已闭环：镜像失败 0 逆向回退、慢轮询 0 回声、theme_only 保留目标类变体记忆且并行无阻塞。",
+      "currentGuard": "handleRosterSyncMirroring 改用 Promise.allSettled 并行投递、仅在 res.ok===true 时更新 lastObservedCast[target]、抑制窗动态绑定 max(2500, pollIntervalMs*2+500)，且 pollIntervalMs 更新即时重启轮询定时器（Test 10 实测通过）。",
+      "residualRisk": "无残余逆向回退回声风险（由 pet-director Test 10 持续门禁）。",
+      "recommendedFix": "已落地 MM-02 ACK-Before-Commit（Phase 1 完成）。"
+    },
+    {
+      "id": "PYF-11",
+      "severity": "P1",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-03",
+      "title": "冷重启会话不对称：IDE Sidecar 自动复活而三端分离式守护进程 503 离线积压",
+      "affectedPlugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "relatedNodes": [
+        "N-09",
+        "N-12",
+        "C-18",
+        "S-17c",
+        "M-24",
+        "T-09",
+        "MM-03"
+      ],
+      "codeAnchor": "antigravity-desktop-pet/sidecars/canvas/main.mjs:522, antigravity-stage-fx/sidecars/canvas/main.mjs:195, antigravity-pet-director/sidecars/canvas/main.mjs:502, sidecars/canvas/sidecar.json",
+      "triggerScenario": "Windows 操作系统冷重启后重新打开 Antigravity IDE。",
+      "blastRadius": "体验割裂：仅 live-canvas 立即在线，desktop-pet (:19530)、stage-fx (:19520) 与 pet-director (:19540) 全部停留在 503 离线横幅，接力棒编排与 activity.json 钩子事件静默闲置直至用户分别手点三次启动。",
+      "currentGuard": "Phase 2 完整闭环（MM-03 / M-24）：desktop-pet/stage-fx/pet-director 三端 Sidecar 统一实现 GET/POST /api/sidecar-prefs（原子落盘 sidecar-prefs.json，opt-in 默认 autoLaunchDaemon:false + 离线横幅开关）；pet-director 新增声明式 POST /api/launch-pillars 与控制台“一键拉起离线支柱”按钮，全量经三仓冒烟与 visual-qa-gate.mjs 验证。",
+      "residualRisk": "已清零（保持消极自由默认 opt-in，同时消除冷启动手工逐栏点击痛点）。",
+      "recommendedFix": "实施 MM-03：增加 opt-in autoLaunchDaemon:true 偏好，并在 pet-director 侧栏提供带健康探活门控的 Launch-All 一键拉起能力。"
+    },
+    {
+      "id": "PYF-12",
+      "severity": "P1",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-04",
+      "title": "本地回环 :19530/:19520/:19540 开放 CORS * 且无令牌校验的跨站读图与停服安全红线（v2.0 由 P2 升级为 P1）",
+      "affectedPlugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD"
+      ],
+      "relatedNodes": [
+        "N-06",
+        "C-17",
+        "S-18",
+        "M-16",
+        "T-08",
+        "MM-04"
+      ],
+      "codeAnchor": "antigravity-desktop-pet/native-host/src/http_server.rs:241-276,440, antigravity-stage-fx/native-host/src/http_server.rs:234-247,365-402,564, antigravity-pet-director/server/director-daemon.mjs:183",
+      "triggerScenario": "用户浏览器打开任意不受信任公网网页，页面脚本向 127.0.0.1:19530 / :19520 / :19540 发起跨站 fetch() 请求。",
+      "blastRadius": "P1 实质隐私与可用性风险：恶意网页可通过 POST /api/config 设置 customAtlasPath=\"C:\\...\\secret.png\" 再 GET /api/custom-atlas 跨站窃取本地任意图片，或调用 /api/quit / /api/shutdown 实施本地拒绝服务与 /api/open-settings 弹窗骚扰。",
+      "currentGuard": "Phase 2 完整闭环（MM-04 / CG-08 / M-16）：4/4 回环 HTTP 守护进程彻底移除 Access-Control-Allow-Origin: *；desktop-pet/stage-fx/pet-director 均写入 64-hex runtime.json 令牌，对跨站 Origin 与 Sec-Fetch-Site: cross-site 返回 403 forbidden_origin 并强制校验 X-{DPET,SFX,DIR}-Token，经 CG-08 静态门禁与三仓 403 实机冒烟锁死。",
+      "residualRisk": "已清零（全生态 4/4 本地回环端口达到零信任基线）。",
+      "recommendedFix": "实施 MM-04 回环零信任基线：全三端移除 Access-Control-Allow-Origin: *，强制 http://127.0.0.1 / http://localhost Origin 白名单并推行本地回环令牌文件鉴权。"
+    },
+    {
+      "id": "PYF-13",
+      "severity": "P2",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-03",
+      "title": "Antigravity Sidecar SDK 强制 JSON POST、丢失 POST 查询串与窄栏视觉自动化 QA 待补齐",
+      "affectedPlugins": [
+        "P-DP",
+        "P-SF",
+        "P-PD",
+        "P-LC"
+      ],
+      "relatedNodes": [
+        "N-08",
+        "C-07",
+        "S-07",
+        "S-16",
+        "M-10",
+        "M-17",
+        "T-07",
+        "MM-03"
+      ],
+      "codeAnchor": "sidecar_sdk/index.mjs:168-188, preload.js:84-92; desktop-pet/sidecars/canvas/main.mjs; stage-fx/sidecars/canvas/main.mjs; pet-director/sidecars/canvas/main.mjs; live-canvas/sidecars/canvas/app.js",
+      "triggerScenario": "(a) 在 Antigravity 侧栏 iframe 中发起二进制/multipart POST 上传或携带 query 参数的 POST 请求；(b) 窄栏深色主题回归验证仍依赖手工 CDP。",
+      "blastRadius": "非 JSON POST 在 sidecar_sdk 直接抛 HTTP 500，POST query 串在转发给上游守护进程时被剥离（注：live-canvas app.js unload sendBeacon ?token= 401 已于 Phase 1 修复）。",
+      "currentGuard": "Phase 2 完整闭环（MM-03 / CG-10 / M-10 / M-17）：live-canvas sendBeacon 携带 ?token= 返回 200；三端 Sidecar 统一实现 AsyncLocalStorage 保留 POST 查询串、runtime.json 令牌转发与动态 GET /api/asset?path=（含路径穿越防护）；visual-qa-gate.mjs 将 M-10 升级为自动化 CI 门禁。",
+      "residualRisk": "已清零（由三仓 Sidecar 冒烟与 visual-qa-gate.mjs 持续守护）。",
+      "recommendedFix": "实施 MM-03（Phase 2）：在三个代理侧栏转发 POST 时保留 query string，提供 base64 JSON / 原生文件选择桥接，并将 M-10 视觉 QA 纳入可重复 CI 脚本。"
+    },
+    {
+      "id": "PYF-14",
+      "severity": "P2",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-02",
+      "title": "已验证防呆：stageOnly 角色 (minimal-reticle) 跨端下发与 stealth-minimal 预设安全跳过",
+      "affectedPlugins": [
+        "P-PD",
+        "P-SF",
+        "P-DP",
+        "P-LC"
+      ],
+      "relatedNodes": [
+        "N-05",
+        "N-14",
+        "S-05",
+        "M-04",
+        "M-08",
+        "T-03",
+        "MM-02"
+      ],
+      "codeAnchor": "antigravity-pet-director/kernel/spec-loader.mjs:73-75,136-147, server/director-daemon.mjs:293-296,334, tools/model-checker.mjs:47-48,83-85",
+      "triggerScenario": "用户以 scope: \"all\" 下发舞台专属 minimal-reticle 角色，或一键套用 stealth-minimal 预设。",
+      "blastRadius": "无影响（已完整防呆，零非法 ID 污染 canvas/desktop 表面）。",
+      "currentGuard": "castSurfaces 对 canvas/desktop 返回 { ok: true, skipped: true, reason: \"stage_only_object\" }；handleRosterSyncMirroring 跳过 resolved.stageOnly；model-checker.mjs:83-85 形式化断言通过。",
+      "residualRisk": "无实质残余风险（持续纳入 CI 回归门禁）。",
+      "recommendedFix": "保持 model-checker.mjs:83-85 形式化断言与 smoke.test.mjs 回归守卫常驻 CI。"
+    },
+    {
+      "id": "PYF-15",
+      "severity": "P2",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-05",
+      "title": "已人工核验防呆（待自动化）：OsCursorGuard Drop/panic 复原、零键录丢弃与日志脱敏",
+      "affectedPlugins": [
+        "P-SF",
+        "P-LC"
+      ],
+      "relatedNodes": [
+        "N-01",
+        "N-06",
+        "N-07",
+        "C-04",
+        "C-05",
+        "S-07",
+        "S-10",
+        "S-11",
+        "M-09",
+        "T-05",
+        "T-06",
+        "MM-05"
+      ],
+      "codeAnchor": "antigravity-stage-fx/native-host/src/win32_ops.rs:154-224, hooks.rs:36-78; antigravity-live-canvas/server/transcript-stream.mjs:26-48",
+      "triggerScenario": "stage-fx 正常退出/panic/人类抢占时恢复系统光标；低级键盘钩子触发不留存 vkCode；live-canvas 会话日志包含令牌。",
+      "blastRadius": "优雅退出、panic 与常规输入场景已防呆（注：SIGKILL 光标孤儿由 PYF-18 单独追踪，M-09 在 v2.0 降为 manual_only 待 MM-05 自动化）。",
+      "currentGuard": "Phase 2 完整闭环（MM-05 / CG-10 / M-09 / M-10）：M-09（OsCursorGuard SIGKILL 哨兵复原 + hooks.rs 零键录 + redactSecrets 令牌脱敏）已由 stage-fx Test 11 与 live-canvas Test 16 自动化实测；M-10（窄栏深色主题抗覆写、零 CDN、内联 JS 与非叠加合成）已由 visual-qa-gate.mjs + CG-10 自动化执行。",
+      "residualRisk": "已清零（全生态 0 项 manual_only 指标）。",
+      "recommendedFix": "实施 MM-05：将 M-09 与 M-10 从人工代码/CDP 审阅升级为可自动重复执行的 CI 门禁。"
+    },
+    {
+      "id": "PYF-16",
+      "severity": "P0",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-01",
+      "title": "NEW-01：desktop-pet 活动钩子字段大小写失配（生产 100% 失灵且冒烟测试假绿）",
+      "affectedPlugins": [
+        "P-DP"
+      ],
+      "relatedNodes": [
+        "N-02",
+        "C-16a",
+        "S-08",
+        "M-06b",
+        "M-25",
+        "T-10",
+        "MM-01"
+      ],
+      "codeAnchor": "antigravity-desktop-pet/hooks/activity-hook.mjs, specs/wire-contract.json, tests/smoke.test.mjs (Test 7) & ecosystem-governance/contract-gate.mjs (CG-06)",
+      "triggerScenario": "Antigravity IDE 在真实会话中触发 PreInvocation / PostToolUse / PostInvocation / Stop 钩子，向 desktop-pet/hooks/activity-hook.mjs 传入 camelCase JSON（hookEventName / toolCall.name / toolCall.args / conversationId）。",
+      "blastRadius": "Phase 1 已闭环：真实宿主 camelCase 载荷 100% 准确分类，Stop 严格写入 status:'idle', phase:'done'。",
+      "currentGuard": "activity-hook.mjs 同时规范化真实 camelCase（hookEventName / toolCall.name / toolCall.args / conversationId）与 snake_case 兜底并附 Windows EPERM/EBUSY 原子写重试；desktop-pet Test 7 与 contract-gate.mjs CG-06 实测通过。",
+      "residualRisk": "无残余钩子字段大小写失配风险（持续由 CG-06 与 desktop-pet Test 7 守卫）。",
+      "recommendedFix": "已落地 MM-01（Phase 1 完成）。"
+    },
+    {
+      "id": "PYF-17",
+      "severity": "P0",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-01",
+      "title": "NEW-02：computer-control 让行收敛自动重试调用不存在的 \"resume\" RPC 且静默吞错",
+      "affectedPlugins": [
+        "P-CC"
+      ],
+      "relatedNodes": [
+        "N-01",
+        "N-13",
+        "C-16a",
+        "S-12",
+        "M-26",
+        "T-10",
+        "MM-01"
+      ],
+      "codeAnchor": "antigravity-computer-control/server/mcp-server.mjs, daemon-rs/src/main.rs:403, specs/wire-contract.json & ecosystem-governance/contract-gate.mjs (CG-05)",
+      "triggerScenario": "人类移动鼠标或按键抢占 computer-control 后，等待静默期结束或点击灵动岛“重试/继续”，触发让行收敛自动恢复重试路径。",
+      "blastRadius": "Phase 1 已闭环：让行恢复前严格调用真实 clear_preempt RPC 并校验成功 ACK，失败返回 CLEAR_PREEMPT_FAILED 绝不静默吞错。",
+      "currentGuard": "mcp-server.mjs 已切换至 daemon.request(\"clear_preempt\", {}, 3000) + 严格报错校验；computer-control Test 9/10 与 contract-gate.mjs CG-05 验证 21/21 Rust RPC 与 56/56 server/*.mjs 调用点 100% 一致（0 个 resume 幽灵调用）。",
+      "residualRisk": "无残余幽灵 RPC 风险（由 CG-05 与 Test 10 静态门禁永久锁死）。",
+      "recommendedFix": "已落地 MM-01（Phase 1 完成）。"
+    },
+    {
+      "id": "PYF-18",
+      "severity": "P1",
+      "status": "verified_guarded",
+      "metaMechanismId": "MM-02",
+      "title": "冗余死代码栈、320ms Hook 忙等与 SetSystemCursor SIGKILL 孤儿（theme_only 与 rehearse-relay 已于 Phase 1 修复）",
+      "affectedPlugins": [
+        "P-LC",
+        "P-PD",
+        "P-SF",
+        "P-DP"
+      ],
+      "relatedNodes": [
+        "N-07",
+        "N-11",
+        "C-05",
+        "C-15",
+        "S-01",
+        "S-05",
+        "S-07",
+        "S-11",
+        "M-09",
+        "T-06",
+        "MM-02"
+      ],
+      "codeAnchor": "antigravity-live-canvas/hooks/capture.mjs; antigravity-live-canvas/desktop-pet/DEPRECATED.md; antigravity-stage-fx/native-host/src/win32_ops.rs; ecosystem-governance/contract-gate.mjs (CG-10)",
+      "triggerScenario": "(a) 每次 Agent 工具调用触发 capture.mjs 同步忙等；(b) stage-fx cursorMode=hidden 时遭 overlay-client.mjs:210 child.kill() 或 SIGKILL 强杀；(c) 残留幽灵桌宠栈与死 C#。",
+      "blastRadius": "每次工具调用仍可能发生同步忙等（WR-03）；SetSystemCursor 在 SIGKILL 下仍存孤儿光标隐患；残留死 C# 与幽灵桌宠栈待清理（注：theme_only 跨类记忆、rehearse-relay 互斥锁 SC-04 及 all_inputs+fx_pointer 极性倒置已于 Phase 1 修复）。",
+      "currentGuard": "Phase 1+2 完整闭环（MM-02 / MM-03 / CG-10 / WR-03 / M-09）：theme_only 目标类记忆与 rehearse-relay 互斥锁已于 Phase 1 闭环；Phase 2 删除了 6,076 行死 C#（DesktopPetApp.cs / StageFxRenderer.cs）、移除 live-canvas 死伴随桩并标注 desktop-pet/DEPRECATED.md、以 Atomics.wait 彻底消除 capture.mjs 忙等、并在 stage-fx 落地 cursor-dirty.flag SIGKILL 光标自愈哨兵，全部经 CG-10 与四仓冒烟锁死。",
+      "residualRisk": "已清零（0 死 C# 文件、0 capture.mjs 自旋忙等、SIGKILL 光标自动复原）。",
+      "recommendedFix": "Phase 2 消除 capture.mjs 320ms CPU 自旋、为 SetSystemCursor 增加独立看门狗/启动自愈、禁止 overlay-client 粗暴 child.kill() 并清理死 C# 与幽灵桌宠栈。"
+    }
+  ]
+}

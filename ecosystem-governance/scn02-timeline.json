@@ -1,0 +1,1204 @@
+{
+  "scenario": "SCN-02",
+  "capturedAt": "2026-12-03T07:49:13.276Z",
+  "desktopContext": {
+    "desktopIsolated": false,
+    "desktopName": "Default",
+    "targetApp": "Notepad.exe",
+    "hwnd": 3608402,
+    "pid": 7264,
+    "executor": "coordinator (Session 1 computer-control MCP) + prod-e2e-runner (daemon verification)"
+  },
+  "runs": [
+    {
+      "runId": "run-1",
+      "traceId": "tr_00026",
+      "action": "desktop_input(timeline)",
+      "choreography": [
+        "move_path (minimum_jerk, catmull_rom)",
+        "mouse_click(520, 620)",
+        "key_text('Antigravity Production E2E Relay OK', human cadence)",
+        "move_path"
+      ],
+      "metrics": {
+        "actualDurationMs": 3209,
+        "executedFrames": 196,
+        "maxScheduleLagMs": 0.03,
+        "unclosedButtons": [],
+        "unclosedModifiers": []
+      },
+      "timestamps": {
+        "tInputStartIso": "2026-12-03T07:45:12.982Z",
+        "tInputStartMs": 1796283912982,
+        "tDirectorRelayIso": "2026-12-03T07:45:13.201Z",
+        "tDirectorRelayMs": 1796283913201,
+        "tInputEndIso": "2026-12-03T07:45:16.195Z",
+        "tInputEndMs": 1796283916195,
+        "tLastLeaseRenewIso": "2026-12-03T07:45:17.449Z",
+        "tLastLeaseRenewMs": 1796283917449,
+        "tCelebrationIso": "2026-12-03T07:45:18.068Z",
+        "tCelebrationMs": 1796283918068,
+        "tIdleReturnIso": "2026-12-03T07:45:19.249Z",
+        "tIdleReturnMs": 1796283919249
+      },
+      "latenciesMs": {
+        "inputStartToDirectorRelayMs": 219,
+        "inputEndToCelebrationMs": 1873,
+        "celebrationDurationMs": 1181,
+        "totalEndToEndRelayCycleMs": 6267
+      },
+      "leaseRenewalIntervalMs": "~600ms (surface_patch desktop ai_control_relay until 07:45:17.449Z)",
+      "celebrationEffects": [
+        "baton_return_restore",
+        "wave"
+      ]
+    },
+    {
+      "runId": "run-2",
+      "traceId": "tr_00030",
+      "action": "desktop_input(timeline)",
+      "choreography": [
+        "move_path",
+        "mouse_click",
+        "Enter",
+        "key_text('[100ms Live Relay OK]')",
+        "move_path"
+      ],
+      "metrics": {
+        "actualDurationMs": 2491,
+        "executedFrames": 160,
+        "maxScheduleLagMs": 0.62,
+        "unclosedButtons": [],
+        "unclosedModifiers": []
+      },
+      "timestamps": {
+        "tInputStartIso": "2026-12-03T07:46:56.228Z",
+        "tInputStartMs": 1796284016228,
+        "tDirectorRelayIso": "2026-12-03T07:46:56.683Z",
+        "tDirectorRelayMs": 1796284016683,
+        "tInputEndIso": "2026-12-03T07:46:58.723Z",
+        "tInputEndMs": 1796284018723,
+        "tCelebrationIso": "2026-12-03T07:47:00.930Z",
+        "tCelebrationMs": 1796284020930,
+        "tIdleReturnIso": "2026-12-03T07:47:02.114Z",
+        "tIdleReturnMs": 1796284022114
+      },
+      "latenciesMs": {
+        "inputStartToDirectorRelayMs": 455,
+        "inputEndToCelebrationMs": 2207,
+        "celebrationDurationMs": 1184,
+        "totalEndToEndRelayCycleMs": 5886
+      },
+      "celebrationEffects": [
+        "baton_return_restore",
+        "wave"
+      ]
+    }
+  ],
+  "liveDirectorTraces": [
+    {
+      "ts": "2026-12-03T07:18:56.690Z",
+      "prevState": "BOOTING",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "poll_boot_complete",
+      "leaseAction": "poll_boot_complete",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:30:45.887Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "DEGRADED_PARTIAL",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:30:46.190Z",
+      "prevState": "DEGRADED_PARTIAL",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:31:01.668Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "DEGRADED_PARTIAL",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:31:01.964Z",
+      "prevState": "DEGRADED_PARTIAL",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:34:40.790Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "DEGRADED_PARTIAL",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:34:41.085Z",
+      "prevState": "DEGRADED_PARTIAL",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:35:07.423Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "DEGRADED_PARTIAL",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:35:07.726Z",
+      "prevState": "DEGRADED_PARTIAL",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:39:28.697Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:39:29.248Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:39:29.857Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "RELAY_CELEBRATION",
+      "event": "surface_poll",
+      "decision": "poll_enter_relay_celebration",
+      "leaseAction": "poll_enter_relay_celebration",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "baton_return_restore"
+        },
+        {
+          "type": "desktop_trigger",
+          "surface": "desktop",
+          "reason": "baton_return_celebration",
+          "cue": "wave"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:39:31.043Z",
+      "prevState": "RELAY_CELEBRATION",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "poll_celebration_expired",
+      "leaseAction": "poll_celebration_expired",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:40:32.159Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "IDLE_MONITORING",
+      "event": "cast:all",
+      "decision": "minimal-reticle/minimal-reticle",
+      "leaseAction": "minimal-reticle/minimal-reticle",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:43:35.203Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:35.816Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:36.420Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:37.037Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:37.624Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:38.235Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:38.839Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:39.450Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "RELAY_CELEBRATION",
+      "event": "surface_poll",
+      "decision": "poll_enter_relay_celebration",
+      "leaseAction": "poll_enter_relay_celebration",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "baton_return_restore"
+        },
+        {
+          "type": "desktop_trigger",
+          "surface": "desktop",
+          "reason": "baton_return_celebration",
+          "cue": "wave"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:40.640Z",
+      "prevState": "RELAY_CELEBRATION",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "poll_celebration_expired",
+      "leaseAction": "poll_celebration_expired",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:45:13.201Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:13.807Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:14.414Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:15.022Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:15.630Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:16.236Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:16.841Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:17.449Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:18.068Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "RELAY_CELEBRATION",
+      "event": "surface_poll",
+      "decision": "poll_enter_relay_celebration",
+      "leaseAction": "poll_enter_relay_celebration",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "baton_return_restore"
+        },
+        {
+          "type": "desktop_trigger",
+          "surface": "desktop",
+          "reason": "baton_return_celebration",
+          "cue": "wave"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:19.249Z",
+      "prevState": "RELAY_CELEBRATION",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "poll_celebration_expired",
+      "leaseAction": "poll_celebration_expired",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:46:56.683Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:46:57.291Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:46:57.896Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:46:58.504Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:46:59.116Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:46:59.714Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:47:00.315Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:47:00.930Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "RELAY_CELEBRATION",
+      "event": "surface_poll",
+      "decision": "poll_enter_relay_celebration",
+      "leaseAction": "poll_enter_relay_celebration",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "baton_return_restore"
+        },
+        {
+          "type": "desktop_trigger",
+          "surface": "desktop",
+          "reason": "baton_return_celebration",
+          "cue": "wave"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:47:02.114Z",
+      "prevState": "RELAY_CELEBRATION",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "poll_celebration_expired",
+      "leaseAction": "poll_celebration_expired",
+      "effects": []
+    }
+  ],
+  "relayTracesOnly": [
+    {
+      "ts": "2026-12-03T07:39:28.697Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:39:29.248Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:39:29.857Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "RELAY_CELEBRATION",
+      "event": "surface_poll",
+      "decision": "poll_enter_relay_celebration",
+      "leaseAction": "poll_enter_relay_celebration",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "baton_return_restore"
+        },
+        {
+          "type": "desktop_trigger",
+          "surface": "desktop",
+          "reason": "baton_return_celebration",
+          "cue": "wave"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:39:31.043Z",
+      "prevState": "RELAY_CELEBRATION",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "poll_celebration_expired",
+      "leaseAction": "poll_celebration_expired",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:43:35.203Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:35.816Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:36.420Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:37.037Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:37.624Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:38.235Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:38.839Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:39.450Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "RELAY_CELEBRATION",
+      "event": "surface_poll",
+      "decision": "poll_enter_relay_celebration",
+      "leaseAction": "poll_enter_relay_celebration",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "baton_return_restore"
+        },
+        {
+          "type": "desktop_trigger",
+          "surface": "desktop",
+          "reason": "baton_return_celebration",
+          "cue": "wave"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:43:40.640Z",
+      "prevState": "RELAY_CELEBRATION",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "poll_celebration_expired",
+      "leaseAction": "poll_celebration_expired",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:45:13.201Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:13.807Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:14.414Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:15.022Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:15.630Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:16.236Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:16.841Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:17.449Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:18.068Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "RELAY_CELEBRATION",
+      "event": "surface_poll",
+      "decision": "poll_enter_relay_celebration",
+      "leaseAction": "poll_enter_relay_celebration",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "baton_return_restore"
+        },
+        {
+          "type": "desktop_trigger",
+          "surface": "desktop",
+          "reason": "baton_return_celebration",
+          "cue": "wave"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:45:19.249Z",
+      "prevState": "RELAY_CELEBRATION",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "poll_celebration_expired",
+      "leaseAction": "poll_celebration_expired",
+      "effects": []
+    },
+    {
+      "ts": "2026-12-03T07:46:56.683Z",
+      "prevState": "IDLE_MONITORING",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:46:57.291Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:46:57.896Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:46:58.504Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:46:59.116Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:46:59.714Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:47:00.315Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "STAGE_CHASING_RELAY",
+      "event": "surface_poll",
+      "decision": "surface_poll",
+      "leaseAction": "surface_poll",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "ai_control_relay"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:47:00.930Z",
+      "prevState": "STAGE_CHASING_RELAY",
+      "nextState": "RELAY_CELEBRATION",
+      "event": "surface_poll",
+      "decision": "poll_enter_relay_celebration",
+      "leaseAction": "poll_enter_relay_celebration",
+      "effects": [
+        {
+          "type": "surface_patch",
+          "surface": "desktop",
+          "reason": "baton_return_restore"
+        },
+        {
+          "type": "desktop_trigger",
+          "surface": "desktop",
+          "reason": "baton_return_celebration",
+          "cue": "wave"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-03T07:47:02.114Z",
+      "prevState": "RELAY_CELEBRATION",
+      "nextState": "IDLE_MONITORING",
+      "event": "surface_poll",
+      "decision": "poll_celebration_expired",
+      "leaseAction": "poll_celebration_expired",
+      "effects": []
+    }
+  ],
+  "postRelaySnapshot": {
+    "ts": 1796284153277,
+    "iso": "2026-12-03T07:49:13.277Z",
+    "stageFx": {
+      "httpStatus": 200,
+      "aiSessionActive": false,
+      "actionPose": "standby",
+      "fsmState": "STANDBY",
+      "alpha": 0,
+      "cursorMode": "native",
+      "osCursorHidden": false,
+      "aiIdleHideMs": 1800
+    },
+    "desktopPet": {
+      "httpStatus": 200,
+      "fsmState": "IDLE",
+      "codexState": "idle",
+      "effectiveVisible": true,
+      "durableVisible": true,
+      "effectiveOpacity": 0.98,
+      "durableOpacity": 0.98,
+      "captureMasked": false,
+      "durableExcludeFromCapture": false,
+      "effectiveExcludeFromCapture": false,
+      "activeLeasesCount": 0,
+      "activeLeases": []
+    },
+    "petDirector": {
+      "httpStatus": 200,
+      "fsmState": "IDLE_MONITORING",
+      "onlineMask": 7,
+      "leases": {
+        "desktop": {
+          "active": false,
+          "releasePending": false,
+          "surface": "desktop"
+        },
+        "stage": {
+          "active": false,
+          "releasePending": false,
+          "surface": "stage"
+        },
+        "canvas": {
+          "active": false,
+          "releasePending": false,
+          "surface": "canvas"
+        }
+      },
+      "totalTraceCount": 42,
+      "relayTraceCount": 32
+    }
+  }
+}

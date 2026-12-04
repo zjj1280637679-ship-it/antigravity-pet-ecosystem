@@ -1,0 +1,191 @@
+{
+  "$schemaVersion": "1.0.0",
+  "id": "live-canvas.architecture-kg",
+  "description": "Executable Architecture Knowledge Graph modeling modules, API contracts, data-driven specs, decoupling boundaries, and forbidden dependency edges.",
+  "nodes": [
+    {
+      "id": "engine_runtime",
+      "kind": "HostEngine",
+      "path": "server/host-runtime.mjs",
+      "role": "Generic authenticated loopback bridge, presence tracker, atomic ext-prefs store, SSE broadcaster, custom bundle loader"
+    },
+    {
+      "id": "sidecar_server",
+      "kind": "HostEngine",
+      "path": "sidecars/canvas/main.mjs",
+      "role": "Always-on background plugin engine serving /api/scenes, /api/ext-prefs, /api/presence, /api/events, and extension assets"
+    },
+    {
+      "id": "canvas_host_ui",
+      "kind": "HostUI",
+      "path": "sidecars/canvas/app.js",
+      "role": "Pure reverse-waterfall code aperture, unified Settings popover host, deterministic presence reporter, generic extension mount API"
+    },
+    {
+      "id": "spec_policy",
+      "kind": "DataSpec",
+      "path": "extensions/pet-stage-fx/specs/display-policy.json",
+      "role": "Declarative 5-mode visibility rules and explainable reason catalog"
+    },
+    {
+      "id": "spec_fsm",
+      "kind": "DataSpec",
+      "path": "extensions/pet-stage-fx/specs/companion-fsm.json",
+      "role": "Declarative Canvas + Desktop lifecycle states, guarded transitions, timers, and formal invariants"
+    },
+    {
+      "id": "spec_perch",
+      "kind": "DataSpec",
+      "path": "extensions/pet-stage-fx/specs/perch-geometry.json",
+      "role": "Declarative per-pet idle perch margins, drift envelopes, gaze rules, and open-sky horizon thresholds"
+    },
+    {
+      "id": "spec_desktop_fx",
+      "kind": "DataSpec",
+      "path": "extensions/pet-stage-fx/specs/desktop-fx.json",
+      "role": "Declarative standalone SSOT for the Desktop Pet FX engine (stage-bounded ambient styles, handover fade, Codex state choreography, and catalog)"
+    },
+    {
+      "id": "core_policy",
+      "kind": "Microkernel",
+      "path": "extensions/pet-stage-fx/core/display-policy.js",
+      "role": "Pure explainable visibility evaluator driven by spec_policy"
+    },
+    {
+      "id": "core_fsm",
+      "kind": "Microkernel",
+      "path": "extensions/pet-stage-fx/core/companion-fsm.js",
+      "role": "Pure table-driven companion FSM with virtual clock, trace ring-buffer, and runtime invariant assertions"
+    },
+    {
+      "id": "core_perch",
+      "kind": "Microkernel",
+      "path": "extensions/pet-stage-fx/core/perch-solver.js",
+      "role": "Pure explainable idle perch & sky-horizon geometry solver driven by spec_perch"
+    },
+    {
+      "id": "core_probe",
+      "kind": "Probe",
+      "path": "extensions/pet-stage-fx/core/kernel-probe.js",
+      "role": "Passive runtime diagnostic probe, counterfactual event simulator, and optional ?probe=1 inspector HUD"
+    },
+    {
+      "id": "core_engine_client",
+      "kind": "Transport",
+      "path": "extensions/pet-stage-fx/core/engine-client.js",
+      "role": "Resilient HTTP+SSE API client with hot bridge-port rotation reconnect"
+    },
+    {
+      "id": "pet_registry",
+      "kind": "RendererCore",
+      "path": "extensions/pet-stage-fx/registry.js",
+      "role": "Archetype & 2nd-level variant registry + shared drawing/math primitives"
+    },
+    {
+      "id": "canvas_surface",
+      "kind": "DisplaySurface",
+      "path": "extensions/pet-stage-fx/index.js",
+      "role": "Independent Canvas stage surface rendering characters over Live Canvas aperture via Host API + Microkernel"
+    },
+    {
+      "id": "desktop_fx_engine",
+      "kind": "RendererCore",
+      "path": "extensions/pet-stage-fx/desktop-fx-engine.js",
+      "role": "100% standalone, data-driven Desktop Pet FX engine (strictly stage-bounded companion FX, zero reuse of Canvas code-casting pet renderers)"
+    },
+    {
+      "id": "desktop_surface",
+      "kind": "DisplaySurface",
+      "path": "extensions/pet-stage-fx/desktop-stage.js",
+      "role": "Independent Desktop Pet stage rendering Codex 9-state + 16-gaze character via Engine API, Microkernel, and standalone Desktop FX Engine"
+    },
+    {
+      "id": "tauri_shell",
+      "kind": "NativeShell",
+      "path": "desktop-pet/src-tauri/src/main.rs",
+      "role": "Transparent always-on-top native Windows shell with system tray, click-through, single-instance mutex, global cursor emitter"
+    },
+    {
+      "id": "model_checker",
+      "kind": "Verifier",
+      "path": "extensions/pet-stage-fx/tools/model-checker.mjs",
+      "role": "Exhaustive BFS reachable-state verifier, geometry sweeper, KG decoupling auditor, and scenario simulator"
+    }
+  ],
+  "edges": [
+    { "from": "sidecar_server", "to": "engine_runtime", "type": "DEPENDS_ON" },
+    { "from": "canvas_host_ui", "to": "sidecar_server", "type": "CALLS_HTTP_API" },
+    { "from": "core_policy", "to": "spec_policy", "type": "DRIVEN_BY" },
+    { "from": "core_fsm", "to": "spec_fsm", "type": "DRIVEN_BY" },
+    { "from": "core_fsm", "to": "core_policy", "type": "DEPENDS_ON" },
+    { "from": "core_perch", "to": "spec_perch", "type": "DRIVEN_BY" },
+    { "from": "core_probe", "to": "core_fsm", "type": "OBSERVES" },
+    { "from": "core_probe", "to": "core_perch", "type": "OBSERVES" },
+    { "from": "canvas_surface", "to": "canvas_host_ui", "type": "MOUNTS_INTO_API" },
+    { "from": "canvas_surface", "to": "core_fsm", "type": "DEPENDS_ON" },
+    { "from": "canvas_surface", "to": "core_perch", "type": "DEPENDS_ON" },
+    { "from": "canvas_surface", "to": "core_probe", "type": "ATTACHES" },
+    { "from": "canvas_surface", "to": "pet_registry", "type": "DEPENDS_ON" },
+    { "from": "desktop_surface", "to": "core_engine_client", "type": "CALLS_HTTP_API" },
+    { "from": "core_engine_client", "to": "sidecar_server", "type": "CALLS_HTTP_API" },
+    { "from": "desktop_surface", "to": "core_fsm", "type": "DEPENDS_ON" },
+    { "from": "desktop_surface", "to": "core_probe", "type": "ATTACHES" },
+    { "from": "desktop_surface", "to": "desktop_fx_engine", "type": "DEPENDS_ON" },
+    { "from": "desktop_fx_engine", "to": "spec_desktop_fx", "type": "DRIVEN_BY" },
+    { "from": "tauri_shell", "to": "desktop_surface", "type": "HOSTS_WEBVIEW" },
+    { "from": "tauri_shell", "to": "sidecar_server", "type": "CALLS_HTTP_API" },
+    { "from": "model_checker", "to": "core_fsm", "type": "VERIFIES" },
+    { "from": "model_checker", "to": "core_perch", "type": "VERIFIES" },
+    { "from": "model_checker", "to": "core_policy", "type": "VERIFIES" },
+    { "from": "model_checker", "to": "desktop_fx_engine", "type": "VERIFIES" }
+  ],
+  "forbiddenDependencies": [
+    {
+      "id": "FORBID_HOST_TO_SUBPLUGIN",
+      "sourceGlobs": ["sidecars/canvas/*.js", "sidecars/canvas/*.mjs", "server/*.mjs", "hooks/*.mjs"],
+      "forbiddenPattern": "pet-stage-fx|gemini-neon|LiveCanvasPetRegistry|LiveCanvasCompanionFsm",
+      "reason": "Parent plugin engine and host UI must remain 100% decoupled from optional sub-plugins"
+    },
+    {
+      "id": "FORBID_CANVAS_TO_DESKTOP_GLUE",
+      "sourceGlobs": ["extensions/pet-stage-fx/index.js"],
+      "forbiddenPattern": "desktop-stage|__LC_DESKTOP_PET__|__TAURI__|set_pet_visible",
+      "reason": "Canvas surface must never talk directly to Desktop Pet or Tauri IPC; communicate strictly via Engine API"
+    },
+    {
+      "id": "FORBID_DESKTOP_TO_CANVAS_GLUE",
+      "sourceGlobs": ["extensions/pet-stage-fx/desktop-stage.js"],
+      "forbiddenPattern": "LiveCanvasHost|apertureViewport|extStageRoot",
+      "reason": "Desktop surface must never touch Canvas DOM or LiveCanvasHost; communicate strictly via Engine HTTP/SSE API"
+    },
+    {
+      "id": "FORBID_DESKTOP_TO_CANVAS_PET_RENDERERS",
+      "sourceGlobs": [
+        "extensions/pet-stage-fx/desktop.html",
+        "extensions/pet-stage-fx/desktop-stage.js",
+        "extensions/pet-stage-fx/desktop-fx-engine.js"
+      ],
+      "forbiddenPattern": "pets/|LiveCanvasPetRegistry|LiveCanvasSpritePet|drawCurvedBeam",
+      "reason": "Three-pillar strict decoupling (DPET-INV-02): Desktop Pet must run its own independent data-driven Desktop FX Engine and NEVER load or reuse Canvas Code-Pet renderers"
+    },
+    {
+      "id": "FORBID_KERNEL_TO_DOM",
+      "sourceGlobs": [
+        "extensions/pet-stage-fx/core/display-policy.js",
+        "extensions/pet-stage-fx/core/companion-fsm.js",
+        "extensions/pet-stage-fx/core/perch-solver.js"
+      ],
+      "forbiddenPattern": "document\\.|getBoundingClientRect|requestAnimationFrame|setTimeout\\(",
+      "reason": "Pure microkernel modules must stay zero-DOM and deterministic so the BFS model checker verifies exact runtime code"
+    },
+    {
+      "id": "FORBID_RENDERERS_TO_HOST_OR_SHELL",
+      "sourceGlobs": [
+        "extensions/pet-stage-fx/pets/*.js",
+        "extensions/pet-stage-fx/sprite-pet.js"
+      ],
+      "forbiddenPattern": "LiveCanvasHost|__TAURI__|desktop-stage|apertureViewport",
+      "reason": "Shared pet renderers must be 100% surface-agnostic and use only LiveCanvasPetRegistry and LiveCanvasPetAssets"
+    }
+  ]
+}

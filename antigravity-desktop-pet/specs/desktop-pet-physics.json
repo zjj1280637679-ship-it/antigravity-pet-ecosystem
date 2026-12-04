@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "2.0.0",
+  "name": "desktop-pet-physics",
+  "stageGeometry": {
+    "logicalWidthPx": 340,
+    "logicalHeightPx": 310,
+    "safeMarginPx": 16,
+    "maxFxRadiusPx": 86,
+    "spriteBaseHeightPx": 112,
+    "anchorCenterXRatio": 0.5,
+    "anchorBaseYRatio": 0.66,
+    "bubbleMaxWidthPx": 236,
+    "bubbleClearanceAboveHeadPx": 16,
+    "hitHalfWidthPx": 60,
+    "hitTopPx": 70,
+    "hitBottomPx": 56
+  },
+  "layerOrder": [
+    "L1_GROUND_SHADOW_AND_FLOOR_RING",
+    "L2_BACK_HALO_AND_BACK_ORBIT_ARC",
+    "L3_CHARACTER_BODY",
+    "L4_FRONT_ORBIT_ARC_AND_FRONT_STARS",
+    "L5_RIPPLES_AND_SPARKLES",
+    "L6_COMIC_SPEECH_BUBBLE"
+  ],
+  "patrol": {
+    "speedLogicalPxPerSec": 54,
+    "pauseMinMs": 4200,
+    "pauseMaxMs": 8600,
+    "screenMarginRightPx": 20,
+    "screenMarginLeftPx": 20,
+    "taskbarClearancePx": 2
+  },
+  "stateChoreography": {
+    "IDLE":         { "poseKey": "idle",    "bobAmpPx": 3.0, "bobSpeed": 2.2, "orbitSpeed": 0.85, "haloAlpha": 0.48, "toneRole": "primary" },
+    "PATROL_LEFT":  { "poseKey": "idle",    "bobAmpPx": 3.8, "bobSpeed": 6.2, "orbitSpeed": 1.45, "haloAlpha": 0.56, "toneRole": "primary" },
+    "PATROL_RIGHT": { "poseKey": "idle",    "bobAmpPx": 3.8, "bobSpeed": 6.2, "orbitSpeed": 1.45, "haloAlpha": 0.56, "toneRole": "primary" },
+    "WORKING":      { "poseKey": "work",    "bobAmpPx": 4.2, "bobSpeed": 4.8, "orbitSpeed": 2.15, "haloAlpha": 0.78, "toneRole": "working" },
+    "REVIEW":       { "poseKey": "pensive", "bobAmpPx": 2.2, "bobSpeed": 2.6, "orbitSpeed": 1.25, "haloAlpha": 0.62, "toneRole": "review" },
+    "WAITING":      { "poseKey": "pensive", "bobAmpPx": 2.6, "bobSpeed": 2.8, "orbitSpeed": 0.95, "haloAlpha": 0.60, "toneRole": "waiting" },
+    "WAVING":       { "poseKey": "work",    "bobAmpPx": 3.6, "bobSpeed": 6.4, "orbitSpeed": 1.90, "haloAlpha": 0.72, "toneRole": "primary" },
+    "CELEBRATING":  { "poseKey": "work",    "bobAmpPx": 2.0, "bobSpeed": 6.8, "orbitSpeed": 2.75, "haloAlpha": 0.88, "toneRole": "success" },
+    "FAILED":       { "poseKey": "pensive", "bobAmpPx": 1.4, "bobSpeed": 7.5, "orbitSpeed": 0.50, "haloAlpha": 0.72, "toneRole": "error" }
+  }
+}

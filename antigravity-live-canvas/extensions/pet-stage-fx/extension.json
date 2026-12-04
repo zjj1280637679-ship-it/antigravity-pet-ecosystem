@@ -1,0 +1,33 @@
+{
+  "id": "pet-stage-fx",
+  "name": "画布代码宠 · Canvas Pet Stage FX",
+  "version": "2.1.0",
+  "description": "Live Canvas 独立画布代码宠子插件：5 大美术大类 × 22 个活体角色（精修精灵图含铁壁狂战 / 节肢机械虫群 5 形态 / 字符与工程线 / 幻想物理剧场 / 风格化工艺材质 5 工艺 + Codex 精灵图集）。桌面宠物由独立插件 desktop-pet 管理，二者零耦合。",
+  "enabled": true,
+  "styles": [
+    "styles.css"
+  ],
+  "scripts": [
+    "core/specs-bundle.js",
+    "core/display-policy.js",
+    "core/companion-fsm.js",
+    "core/perch-solver.js",
+    "core/kernel-probe.js",
+    "core/asset-resolver.js",
+    "registry.js",
+    "sprite-pet.js",
+    "pets/gemini-neon.js",
+    "pets/sprite-hero.js",
+    "pets/spider.js",
+    "pets/whale.js",
+    "pets/glyph-blueprint.js",
+    "pets/odm.js",
+    "pets/angel.js",
+    "pets/cat.js",
+    "pets/skeleton.js",
+    "pets/gemini.js",
+    "pets/fantasy-actor.js",
+    "pets/stylized-craft.js",
+    "index.js"
+  ]
+}

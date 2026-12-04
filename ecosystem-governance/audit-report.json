@@ -1,0 +1,4321 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-03T18:45:30.560Z",
+  "workspaceRoot": "<WORKSPACE>",
+  "governanceDir": "<WORKSPACE>\\ecosystem-governance",
+  "cliMode": "strict-readiness",
+  "summary": {
+    "structuralIntegrityStatus": "PASS",
+    "productionReadinessStatus": "READY",
+    "structuralPassed": 12,
+    "structuralTotal": 12,
+    "structuralViolations": 0,
+    "readinessPassed": 4,
+    "readinessTotal": 4,
+    "readinessViolations": 0,
+    "totalChecks": 16,
+    "p0Blockers": [],
+    "p0BlockerCount": 0,
+    "p0BlockerDetails": [],
+    "unshieldedP0CoveragePct": 66.7,
+    "unshieldedP0LiveOfNonFormalPct": 100,
+    "rawP0CoveragePct": 100,
+    "shieldingInflationP0Pp": 33.3,
+    "concentrationAlertCount": 0,
+    "defaultExitCode": 0,
+    "strictReadinessExitCode": 0,
+    "v1VsV2Highlights": {
+      "schemaVersion": "1.0.0 -> 2.0.0",
+      "ontologyFiles": "5 -> 6 (+meta-mechanisms.json)",
+      "redundantOwnedByEdges": "136 -> 0",
+      "totalEdges": "366 -> 313",
+      "tensionDriftCount": "2 -> 0",
+      "mLayerJaccardHighPairs": "14 -> 4",
+      "directionalDecoupling": "v1 symmetric FORBIDS_COUPLING contradiction -> v2 directional DAG (0 overlap, P-CC->P-DP allowed)",
+      "auditGateVerdict": "v1 false-green PASS (12/12) -> v2 Structural PASS (12/12) | Readiness READY (4/4)",
+      "p0BlockersSurfaced": "2 -> 0 []",
+      "p0CoverageShieldingDelta": "raw 100% vs unshielded automated_live 66.7% (inflation +33.3pp)"
+    }
+  },
+  "checks": [
+    {
+      "id": "PYR-01",
+      "title": "UTF-8 无 BOM 与 v2.0.0 六文件模式完整性 (UTF-8 No-BOM & 6-File v2.0.0 Schema Integrity)",
+      "gate": "structural",
+      "category": "data_integrity",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "All 6 JSON files exist, lack EF BB BF prefix, declare schemaVersion 2.0.0, parse cleanly, and contain required arrays/fields.",
+      "failureImpact": "Rust serde_json 或下游审计/可视化工具解析崩溃，治理模型底座失效。",
+      "status": "PASS",
+      "summary": "All 6/6 JSON files exist, 0 UTF-8 BOM, schemaVersion 2.0.0, 16/16 SSOT rules & all v2 schemas valid.",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "filesChecked": 6,
+        "filesParsed": 6,
+        "bomFreeFiles": 6,
+        "expectedSchemaVersion": "2.0.0",
+        "ssotRulesLoaded": 16,
+        "fileStats": {
+          "human-needs.json": {
+            "exists": true,
+            "hasBom": false,
+            "parsed": true,
+            "schemaVersion": "2.0.0",
+            "bytes": 15859
+          },
+          "objective-constraints.json": {
+            "exists": true,
+            "hasBom": false,
+            "parsed": true,
+            "schemaVersion": "2.0.0",
+            "bytes": 16628
+          },
+          "current-strategies.json": {
+            "exists": true,
+            "hasBom": false,
+            "parsed": true,
+            "schemaVersion": "2.0.0",
+            "bytes": 42845
+          },
+          "verifiable-metrics.json": {
+            "exists": true,
+            "hasBom": false,
+            "parsed": true,
+            "schemaVersion": "2.0.0",
+            "bytes": 36122
+          },
+          "meta-mechanisms.json": {
+            "exists": true,
+            "hasBom": false,
+            "parsed": true,
+            "schemaVersion": "2.0.0",
+            "bytes": 13744
+          },
+          "relation-map.json": {
+            "exists": true,
+            "hasBom": false,
+            "parsed": true,
+            "schemaVersion": "2.0.0",
+            "bytes": 131447
+          }
+        }
+      }
+    },
+    {
+      "id": "PYR-02",
+      "title": "零冗余引用完整性与单源防漂移 (Zero-Redundancy Referential Integrity & Anti-Drift)",
+      "gate": "structural",
+      "category": "graph_integrity",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "Zero duplicate IDs; 100% refs resolve; 0 OWNED_BY edges; 0 duplicate (S,C) MITIGATES/CONSTRAINED_BY pairs; 0 duplicated arrays inside tensions[].",
+      "failureImpact": "悬空引用或冗余边扭曲节点度统计，双源张力数组产生静默自漂移。",
+      "status": "PASS",
+      "summary": "0 duplicate IDs across 472 entities/edges; 0 OWNED_BY edges (down from 136); 0 duplicate (S,C) pairs; 0 tension drift arrays; 100% refs valid (313 edges).",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "totalUniqueIds": 472,
+        "totalEdgesChecked": 313,
+        "ownedByEdgesCount": 0,
+        "duplicateScPairs": 0,
+        "tensionDuplicateFieldsCount": 0,
+        "invalidEdgeTypes": 0,
+        "danglingEdgeRefs": 0,
+        "endpointTypingErrors": 0
+      }
+    },
+    {
+      "id": "PYR-03",
+      "title": "人类需求完备性与缺陷-指标可达性一致 (Need Traceability & Finding-Metric Reachability Consistency)",
+      "gate": "structural",
+      "category": "traceability",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "Every N-* has >= 1 incoming SATISFIES and reaches >= 1 M-*; for every active PYF-* listing N-* and M-* in relatedNodes, M-* is reachable from N-*.",
+      "failureImpact": "出现纸面承诺需求，或高危缺陷指标在拓扑上与所属需求脱节导致需求假绿 100%。",
+      "status": "PASS",
+      "summary": "All 14/14 needs satisfy N->S->M; 100% of 0/0 active PYF (N,M) pairs are transitively reachable (0 disconnect bugs).",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "totalNeeds": 14,
+        "minSatisfyingStrategies": 2,
+        "minReachableMetrics": 3,
+        "findingNeedMetricPairsChecked": 0,
+        "disconnectedPairsCount": 0,
+        "perNeed": [
+          {
+            "id": "N-01",
+            "priority": "P0",
+            "satisfyingStrategies": 5,
+            "reachableMetrics": 12
+          },
+          {
+            "id": "N-02",
+            "priority": "P0",
+            "satisfyingStrategies": 4,
+            "reachableMetrics": 12
+          },
+          {
+            "id": "N-03",
+            "priority": "P2",
+            "satisfyingStrategies": 3,
+            "reachableMetrics": 9
+          },
+          {
+            "id": "N-04",
+            "priority": "P2",
+            "satisfyingStrategies": 2,
+            "reachableMetrics": 5
+          },
+          {
+            "id": "N-05",
+            "priority": "P1",
+            "satisfyingStrategies": 5,
+            "reachableMetrics": 12
+          },
+          {
+            "id": "N-06",
+            "priority": "P0",
+            "satisfyingStrategies": 5,
+            "reachableMetrics": 9
+          },
+          {
+            "id": "N-07",
+            "priority": "P0",
+            "satisfyingStrategies": 3,
+            "reachableMetrics": 6
+          },
+          {
+            "id": "N-08",
+            "priority": "P1",
+            "satisfyingStrategies": 2,
+            "reachableMetrics": 8
+          },
+          {
+            "id": "N-09",
+            "priority": "P1",
+            "satisfyingStrategies": 5,
+            "reachableMetrics": 8
+          },
+          {
+            "id": "N-10",
+            "priority": "P1",
+            "satisfyingStrategies": 5,
+            "reachableMetrics": 10
+          },
+          {
+            "id": "N-11",
+            "priority": "P0",
+            "satisfyingStrategies": 5,
+            "reachableMetrics": 10
+          },
+          {
+            "id": "N-12",
+            "priority": "P1",
+            "satisfyingStrategies": 3,
+            "reachableMetrics": 3
+          },
+          {
+            "id": "N-13",
+            "priority": "P0",
+            "satisfyingStrategies": 2,
+            "reachableMetrics": 5
+          },
+          {
+            "id": "N-14",
+            "priority": "P1",
+            "satisfyingStrategies": 3,
+            "reachableMetrics": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "PYR-04",
+      "title": "客观条件约束强制覆盖（零无缓解约束） (Objective Constraint Enforcement)",
+      "gate": "structural",
+      "category": "traceability",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "Every C-* has >= 1 incoming MITIGATES from S-* AND reaches >= 1 M-* via S -> M.",
+      "failureImpact": "真实物理、宿主或跨语言契约约束被忽视，必然在生产环境爆发静默故障。",
+      "status": "PASS",
+      "summary": "All 20/20 constraints have >= 1 MITIGATES strategy and reach >= 1 M-* metric.",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "totalConstraints": 20,
+        "minMitigatingStrategies": 1,
+        "minReachableMetrics": 1,
+        "perConstraint": [
+          {
+            "id": "C-01",
+            "severity": "hard_physical",
+            "mitigatingStrategies": 4,
+            "reachableMetrics": 9
+          },
+          {
+            "id": "C-02",
+            "severity": "hard_physical",
+            "mitigatingStrategies": 1,
+            "reachableMetrics": 1
+          },
+          {
+            "id": "C-03",
+            "severity": "hard_physical",
+            "mitigatingStrategies": 2,
+            "reachableMetrics": 3
+          },
+          {
+            "id": "C-04",
+            "severity": "security_redline",
+            "mitigatingStrategies": 2,
+            "reachableMetrics": 6
+          },
+          {
+            "id": "C-05",
+            "severity": "hard_physical",
+            "mitigatingStrategies": 1,
+            "reachableMetrics": 2
+          },
+          {
+            "id": "C-06",
+            "severity": "host_contract",
+            "mitigatingStrategies": 1,
+            "reachableMetrics": 3
+          },
+          {
+            "id": "C-07",
+            "severity": "host_contract",
+            "mitigatingStrategies": 1,
+            "reachableMetrics": 3
+          },
+          {
+            "id": "C-08",
+            "severity": "hard_physical",
+            "mitigatingStrategies": 2,
+            "reachableMetrics": 6
+          },
+          {
+            "id": "C-09",
+            "severity": "architectural_invariant",
+            "mitigatingStrategies": 2,
+            "reachableMetrics": 3
+          },
+          {
+            "id": "C-10",
+            "severity": "hard_physical",
+            "mitigatingStrategies": 2,
+            "reachableMetrics": 4
+          },
+          {
+            "id": "C-11",
+            "severity": "architectural_invariant",
+            "mitigatingStrategies": 2,
+            "reachableMetrics": 8
+          },
+          {
+            "id": "C-12",
+            "severity": "hard_physical",
+            "mitigatingStrategies": 1,
+            "reachableMetrics": 1
+          },
+          {
+            "id": "C-13",
+            "severity": "host_contract",
+            "mitigatingStrategies": 3,
+            "reachableMetrics": 5
+          },
+          {
+            "id": "C-14",
+            "severity": "hard_physical",
+            "mitigatingStrategies": 1,
+            "reachableMetrics": 2
+          },
+          {
+            "id": "C-15",
+            "severity": "hard_physical",
+            "mitigatingStrategies": 1,
+            "reachableMetrics": 4
+          },
+          {
+            "id": "C-16a",
+            "severity": "architectural_invariant",
+            "mitigatingStrategies": 3,
+            "reachableMetrics": 9
+          },
+          {
+            "id": "C-16b",
+            "severity": "architectural_invariant",
+            "mitigatingStrategies": 1,
+            "reachableMetrics": 3
+          },
+          {
+            "id": "C-16c",
+            "severity": "architectural_invariant",
+            "mitigatingStrategies": 1,
+            "reachableMetrics": 2
+          },
+          {
+            "id": "C-17",
+            "severity": "security_redline",
+            "mitigatingStrategies": 2,
+            "reachableMetrics": 3
+          },
+          {
+            "id": "C-18",
+            "severity": "host_contract",
+            "mitigatingStrategies": 2,
+            "reachableMetrics": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "PYR-05",
+      "title": "反镀金、反裸奔与插件成熟度透明 (Anti-Gold-Plating, Anti-Untested & pluginMaturity Transparency)",
+      "gate": "structural",
+      "category": "efficiency",
+      "severity": "P1",
+      "canFail": true,
+      "assertionRule": "Every S-* has >= 1 SATISFIES/MITIGATES and >= 1 VERIFIED_BY; declares valid pluginMaturity for every plugin in plugins[]; any S-* with a gap plugin must have >= 1 non-verified metric.",
+      "failureImpact": "不对称策略（如仅 1/4 鉴权的 S-18 或漏扫 Rust 的 S-21）借局部绿灯掩盖其他插件缺口。",
+      "status": "PASS",
+      "summary": "All 27/27 strategies justified & verified; 100% valid pluginMaturity (0 asymmetric strategies transparently exposed, 0 gap-hiding claims).",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "totalStrategies": 27,
+        "goldPlatedStrategies": 0,
+        "untestedStrategies": 0,
+        "maturityErrors": 0,
+        "hiddenGapStrategies": 0,
+        "asymmetricStrategiesCount": 0,
+        "asymmetricStrategies": []
+      }
+    },
+    {
+      "id": "PYR-06",
+      "title": "反虚荣指标与禁止人工审阅冒充已验证 (Anti-Vanity Metric & No Fake-Verified Manual Prose)",
+      "gate": "structural",
+      "category": "efficiency",
+      "severity": "P1",
+      "canFail": true,
+      "assertionRule": "Every M-* has >= 1 incoming VERIFIED_BY and valid verificationTier; verificationTier === manual_review implies status === manual_only (never verified).",
+      "failureImpact": "不可执行的自然语言审阅混入 verified 计数，虚抬自动化验证覆盖率。",
+      "status": "PASS",
+      "summary": "All 30/30 metrics anchored (>=1 VERIFIED_BY), valid 4-state status & verificationTier, 0 fake-verified manual prose.",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "totalMetrics": 30,
+        "vanityMetrics": 0,
+        "fakeVerifiedManualCount": 0,
+        "tierStatusMismatchCount": 0,
+        "minIncomingVerifications": 1
+      }
+    },
+    {
+      "id": "PYR-07",
+      "title": "4+1 支柱真实四层覆盖（无强行涂抹） (Realistic 4+1 Pillar Coverage Without Forced Smearing)",
+      "gate": "structural",
+      "category": "coverage",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "Each of P-LC, P-DP, P-SF, P-PD, P-CC appears legitimately across N, C, S, M layers; N-12 excludes P-LC.",
+      "failureImpact": "支柱脱离治理闭环，或被强行塞入不适用需求扭曲优先级与范围分析。",
+      "status": "PASS",
+      "summary": "All 4+1 plugins (P-LC, P-DP, P-SF, P-PD, P-CC) participate legitimately across N, C, S, M; anti-smearing verified (N-12 excludes P-LC).",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "expectedPlugins": [
+          "P-LC",
+          "P-DP",
+          "P-SF",
+          "P-PD",
+          "P-CC"
+        ],
+        "corePillars": [
+          "P-LC",
+          "P-DP",
+          "P-SF",
+          "P-PD"
+        ],
+        "n12ExcludesPlc": true,
+        "pillarMatrix": {
+          "P-LC": {
+            "name": "live-canvas",
+            "pillar": 1,
+            "N": 12,
+            "C": 9,
+            "S": 14,
+            "M": 10,
+            "findings": 6,
+            "p0Findings": 0,
+            "strategyMaturity": {
+              "enforced": 14,
+              "partial": 0,
+              "gap": 0
+            },
+            "fullStack": true
+          },
+          "P-DP": {
+            "name": "desktop-pet",
+            "pillar": 2,
+            "N": 13,
+            "C": 18,
+            "S": 19,
+            "M": 16,
+            "findings": 13,
+            "p0Findings": 2,
+            "strategyMaturity": {
+              "enforced": 19,
+              "partial": 0,
+              "gap": 0
+            },
+            "fullStack": true
+          },
+          "P-SF": {
+            "name": "stage-fx",
+            "pillar": 3,
+            "N": 13,
+            "C": 18,
+            "S": 21,
+            "M": 17,
+            "findings": 14,
+            "p0Findings": 1,
+            "strategyMaturity": {
+              "enforced": 21,
+              "partial": 0,
+              "gap": 0
+            },
+            "fullStack": true
+          },
+          "P-PD": {
+            "name": "pet-director",
+            "pillar": 4,
+            "N": 12,
+            "C": 15,
+            "S": 18,
+            "M": 17,
+            "findings": 14,
+            "p0Findings": 2,
+            "strategyMaturity": {
+              "enforced": 18,
+              "partial": 0,
+              "gap": 0
+            },
+            "fullStack": true
+          },
+          "P-CC": {
+            "name": "computer-control",
+            "pillar": "external_boundary",
+            "N": 6,
+            "C": 7,
+            "S": 8,
+            "M": 5,
+            "findings": 2,
+            "p0Findings": 1,
+            "strategyMaturity": {
+              "enforced": 8,
+              "partial": 0,
+              "gap": 0
+            },
+            "fullStack": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PYR-08",
+      "title": "单源辩证张力调和完备性 (Single-Source Dialectical Tension Reconciliation)",
+      "gate": "structural",
+      "category": "dialectics",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "Every T-* has matching CONFLICTS_WITH edge, >= 1 RECONCILED_BY -> S-*, and reaches >= 1 M-* via S -> M; includes C-09 vs C-16* tension.",
+      "failureImpact": "核心架构矛盾被掩盖而非显式权衡，或张力派生列表失步漂移。",
+      "status": "PASS",
+      "summary": "All 10/10 single-source tensions (incl. C-09 vs C-16a) map 1:1 to 10 CONFLICTS_WITH edges, reconciled by S-* and verified by M-*.",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "totalTensions": 10,
+        "totalConflictEdges": 10,
+        "totalReconciledByEdges": 27,
+        "hasC09VsC16Tension": true,
+        "derivedTensions": [
+          {
+            "id": "T-01",
+            "sideA": "N-02",
+            "sideB": "N-01",
+            "status": "reconciled",
+            "conflictEdgeIds": [
+              "E-194"
+            ],
+            "reconcilingStrategies": [
+              "S-03",
+              "S-09",
+              "S-10",
+              "S-12"
+            ],
+            "derivedMetrics": [
+              "M-03",
+              "M-04",
+              "M-05",
+              "M-06c",
+              "M-06d",
+              "M-09",
+              "M-18",
+              "M-21",
+              "M-26"
+            ]
+          },
+          {
+            "id": "T-02",
+            "sideA": "N-04",
+            "sideB": "N-06",
+            "status": "reconciled",
+            "conflictEdgeIds": [
+              "E-195"
+            ],
+            "reconcilingStrategies": [
+              "S-03",
+              "S-13"
+            ],
+            "derivedMetrics": [
+              "M-04",
+              "M-06d",
+              "M-13",
+              "M-18"
+            ]
+          },
+          {
+            "id": "T-03",
+            "sideA": "N-14",
+            "sideB": "N-09",
+            "status": "reconciled",
+            "conflictEdgeIds": [
+              "E-196"
+            ],
+            "reconcilingStrategies": [
+              "S-01",
+              "S-02",
+              "S-05",
+              "S-06"
+            ],
+            "derivedMetrics": [
+              "M-04",
+              "M-06a",
+              "M-06d",
+              "M-08",
+              "M-11",
+              "M-14",
+              "M-15",
+              "M-16",
+              "M-20",
+              "M-21"
+            ]
+          },
+          {
+            "id": "T-04",
+            "sideA": "N-05",
+            "sideB": "N-07",
+            "status": "reconciled",
+            "conflictEdgeIds": [
+              "E-197"
+            ],
+            "reconcilingStrategies": [
+              "S-04"
+            ],
+            "derivedMetrics": [
+              "M-04",
+              "M-12"
+            ]
+          },
+          {
+            "id": "T-05",
+            "sideA": "N-13",
+            "sideB": "C-04",
+            "status": "reconciled",
+            "conflictEdgeIds": [
+              "E-198"
+            ],
+            "reconcilingStrategies": [
+              "S-10",
+              "S-21"
+            ],
+            "derivedMetrics": [
+              "M-03",
+              "M-09",
+              "M-11",
+              "M-21"
+            ]
+          },
+          {
+            "id": "T-06",
+            "sideA": "N-04",
+            "sideB": "C-05",
+            "status": "reconciled",
+            "conflictEdgeIds": [
+              "E-199"
+            ],
+            "reconcilingStrategies": [
+              "S-09",
+              "S-11"
+            ],
+            "derivedMetrics": [
+              "M-03",
+              "M-06c",
+              "M-09"
+            ]
+          },
+          {
+            "id": "T-07",
+            "sideA": "N-08",
+            "sideB": "C-06",
+            "status": "reconciled",
+            "conflictEdgeIds": [
+              "E-200"
+            ],
+            "reconcilingStrategies": [
+              "S-16"
+            ],
+            "derivedMetrics": [
+              "M-10",
+              "M-17",
+              "M-22"
+            ]
+          },
+          {
+            "id": "T-08",
+            "sideA": "N-10",
+            "sideB": "C-17",
+            "status": "reconciled",
+            "conflictEdgeIds": [
+              "E-201"
+            ],
+            "reconcilingStrategies": [
+              "S-06",
+              "S-18"
+            ],
+            "derivedMetrics": [
+              "M-06a",
+              "M-14",
+              "M-16"
+            ]
+          },
+          {
+            "id": "T-09",
+            "sideA": "N-12",
+            "sideB": "C-02",
+            "status": "reconciled",
+            "conflictEdgeIds": [
+              "E-202"
+            ],
+            "reconcilingStrategies": [
+              "S-17a",
+              "S-17b",
+              "S-17c",
+              "S-19"
+            ],
+            "derivedMetrics": [
+              "M-07",
+              "M-14",
+              "M-19",
+              "M-23",
+              "M-24"
+            ]
+          },
+          {
+            "id": "T-10",
+            "sideA": "C-09",
+            "sideB": "C-16a",
+            "status": "reconciled",
+            "conflictEdgeIds": [
+              "E-203"
+            ],
+            "reconcilingStrategies": [
+              "S-01",
+              "S-03",
+              "S-08",
+              "S-12",
+              "S-14"
+            ],
+            "derivedMetrics": [
+              "M-02",
+              "M-03",
+              "M-04",
+              "M-05",
+              "M-06a",
+              "M-06b",
+              "M-06d",
+              "M-10",
+              "M-11",
+              "M-18",
+              "M-20",
+              "M-21",
+              "M-25",
+              "M-26"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "PYR-09",
+      "title": "方向解耦互斥与单向协议无环性 (Directional Decoupling & Protocol Acyclicity)",
+      "gate": "structural",
+      "category": "architecture_boundary",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "Zero directional (a->b) overlap between ALLOWS_ONEWAY_PROTOCOL and FORBIDS_RUNTIME_CALL; ALLOWS_ONEWAY_PROTOCOL is strict DAG; P-LC/P-DP/P-SF inter-out-degree === 0.",
+      "failureImpact": "架构退化为循环依赖泥潭，或对称规则反噬合法单向安全协议修复。",
+      "status": "PASS",
+      "summary": "0 directional overlaps (5 ALLOWS_ONEWAY_PROTOCOL vs 15 FORBIDS_RUNTIME_CALL); 10 FORBIDS_SOURCE_COUPLING shields; strict DAG [P-CC -> P-PD -> P-DP -> P-LC -> P-SF]; Pillars 1–3 inter-out-degree = 0.",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "allowsOnewayProtocol": [
+          "P-PD -> P-LC",
+          "P-PD -> P-DP",
+          "P-PD -> P-SF",
+          "P-CC -> P-SF",
+          "P-CC -> P-DP"
+        ],
+        "forbidsRuntimeCall": [
+          "P-DP -> P-CC",
+          "P-SF -> P-CC",
+          "P-LC -> P-CC",
+          "P-PD -> P-CC",
+          "P-LC -> P-DP",
+          "P-DP -> P-LC",
+          "P-LC -> P-SF",
+          "P-SF -> P-LC",
+          "P-DP -> P-SF",
+          "P-SF -> P-DP",
+          "P-LC -> P-PD",
+          "P-DP -> P-PD",
+          "P-SF -> P-PD",
+          "P-CC -> P-LC",
+          "P-CC -> P-PD"
+        ],
+        "forbidsSourceCoupling": [
+          "P-LC <-> P-DP",
+          "P-LC <-> P-SF",
+          "P-DP <-> P-SF",
+          "P-PD <-> P-LC",
+          "P-PD <-> P-DP",
+          "P-PD <-> P-SF",
+          "P-CC <-> P-LC",
+          "P-CC <-> P-DP",
+          "P-CC <-> P-SF",
+          "P-CC <-> P-PD"
+        ],
+        "directionalOverlaps": 0,
+        "isStrictDag": true,
+        "topologicalOrder": [
+          "P-CC",
+          "P-PD",
+          "P-DP",
+          "P-LC",
+          "P-SF"
+        ],
+        "pillar1to3CrossEdges": 0
+      }
+    },
+    {
+      "id": "PYR-10",
+      "title": "真实文件系统证据锚点核验 (Real Filesystem Evidence Anchor Verification)",
+      "gate": "structural",
+      "category": "ground_truth",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "100% of evidencePaths across S-* and M-* exist on disk under <WORKSPACE>\\.",
+      "failureImpact": "治理文档与真实仓库脱节产生幻觉锚点，破坏审计公信力。",
+      "status": "PASS",
+      "summary": "100% filesystem anchors verified: 290/290 refs (108/108 unique paths) exist under workspace root.",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "totalEvidenceRefs": 290,
+        "uniqueEvidencePaths": 108,
+        "uniqueVerifiedPaths": 108,
+        "uniqueMissingPaths": 0
+      }
+    },
+    {
+      "id": "PYR-11",
+      "title": "诚实缺陷闭环与元机制归因完整性 (Honest Gap & Meta-Mechanism MM-01..MM-06 Linkage)",
+      "gate": "structural",
+      "category": "honesty",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "100% of partial/gap/manual_only M-* appear in >= 1 PYF-* relatedNodes; 100% of PYF-* link to MM-* via ROOT_CAUSED_BY matching meta-mechanisms.json.",
+      "failureImpact": "已知缺口游离在治理台账之外，或零散缺陷无法收敛为系统性元机制改造。",
+      "status": "PASS",
+      "summary": "All 0/0 partial/gap/manual_only metrics link to active PYF-*; 100% (18/18) PYF-* link to MM-* via ROOT_CAUSED_BY matching meta-mechanisms.json.",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "nonVerifiedMetricsCount": 0,
+        "totalFindingsChecked": 18,
+        "rootCausedByEdgesCount": 18,
+        "linkageSummary": []
+      }
+    },
+    {
+      "id": "PYR-12",
+      "title": "去冗余效果、Jaccard 重叠度与架构枢纽集中度遥测 (De-Duplication, Jaccard & Hub Concentration Telemetry)",
+      "gate": "structural",
+      "category": "telemetry",
+      "severity": "P1",
+      "canFail": false,
+      "assertionRule": "Compute node degree, Jaccard overlap delta vs v1, hub concentration alerts (>=4 MITIGATES or SATISFIES), and per-MM absorption distribution.",
+      "failureImpact": "无法及时观测模型膨胀趋势、单点职责过度集中与元机制收敛分布。",
+      "status": "PASS",
+      "summary": "OWNED_BY 136->0; M-layer Jaccard>=0.5 pairs 14->4; automated_live verified=25/30 (83.3%); Hubs=0; MM absorption [MM-01:5, MM-02:4, MM-03:5, MM-04:2, MM-05:2, MM-06:0].",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "ownedByEdges": 0,
+        "mLayerHighJaccardPairs": 4,
+        "metricsVerifiedRaw": 30,
+        "metricsAutomatedLiveVerified": 25,
+        "metricsManualOnly": 0,
+        "metricsPartial": 0,
+        "metricsGap": 0,
+        "concentrationAlertCount": 0,
+        "mmAbsorption": {
+          "MM-01": 5,
+          "MM-02": 4,
+          "MM-03": 5,
+          "MM-04": 2,
+          "MM-05": 2,
+          "MM-06": 0
+        }
+      }
+    },
+    {
+      "id": "PYR-13",
+      "title": "反传递洗绿门禁（剔除抽象 BFS/Mock/人工后的真实自动化率） (Anti-Transitive-Shielding Gate)",
+      "gate": "readiness",
+      "category": "readiness_anti_shielding",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "FAIL if any P0 Need has liveCount < 1 OR unshieldedLiveOfNonFormalPct < 50% OR (hasActiveGaps AND shieldingInflationOfNonFormalPp > 25pp).",
+      "failureImpact": "单仓抽象 BFS 或假 Mock 持续替真实生产故障洗绿，误导发布决策。",
+      "status": "PASS",
+      "summary": "All 6/6 P0 Needs have liveCount>=1 (min=3) & unshieldedLiveOfNonFormalPct>=50% (avg=100%; liveOfAll avg=66%, non-formal inflation=0pp).",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "p0Summary": {
+          "count": 6,
+          "avgRawVerifiedPct": 100,
+          "avgUnshieldedAutomatedPct": 66,
+          "avgUnshieldedLiveOfAllPct": 66,
+          "avgUnshieldedLiveOfNonFormalPct": 100,
+          "avgShieldingInflationPp": 34,
+          "avgShieldingInflationOfNonFormalPp": 0,
+          "minLiveCount": 3,
+          "flaggedNeeds": []
+        },
+        "criticalConstraintsSummary": {
+          "count": 11,
+          "avgRawVerifiedPct": 100,
+          "avgUnshieldedAutomatedPct": 75,
+          "avgUnshieldedLiveOfNonFormalPct": 100,
+          "flaggedConstraints": []
+        },
+        "flaggedP0NeedIds": []
+      }
+    },
+    {
+      "id": "PYR-14",
+      "title": "价值权重倒挂门禁（P0 vs P1/P2 与运行态遥测基线） (Value-Weight Inversion Gate)",
+      "gate": "readiness",
+      "category": "readiness_value_weight",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "FAIL if P0.unshieldedLiveOfNonFormalPct < P1.unshieldedLiveOfNonFormalPct OR runtime_telemetry automated_live verified % === 0% OR P0 findings verified_guarded % < 100%.",
+      "failureImpact": "工程资源持续倒挂——低价值装饰项全绿而高价值核心安全与实时观测裸奔。",
+      "status": "PASS",
+      "summary": "No value-weight inversion: P0 nonFormal=100% >= P1=100% (live/all: P0=66.7%, P1=86%, P2=57.1%), runtime_telemetry=100%, P0 guarded=100%.",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "p0UnshieldedAutomatedPct": 66.7,
+        "p1UnshieldedAutomatedPct": 86,
+        "p2UnshieldedAutomatedPct": 57.1,
+        "p0LiveOfNonFormalPct": 100,
+        "p1LiveOfNonFormalPct": 100,
+        "p2LiveOfNonFormalPct": 100,
+        "runtimeTelemetryAutomatedLivePct": 100,
+        "staticAuditAutomatedLivePct": 100,
+        "p0FindingsVerifiedGuardedPct": 100,
+        "inversionCount": 0
+      }
+    },
+    {
+      "id": "PYR-15",
+      "title": "必串行链断裂与弱关系过串行门禁 (Serial-Chain & Over-Serialized Weak-Link Gate)",
+      "gate": "readiness",
+      "category": "readiness_causal_concurrency",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "FAIL if any serialChains[] has enforcementStatus === broken OR any weakRelations[] has serializationStatus === over_serialized.",
+      "failureImpact": "租约先删账、重试调错 RPC、镜像先写快照等强时序断裂与队头阻塞带病上线。",
+      "status": "PASS",
+      "summary": "All 8 mandatory serial chains enforced/partial (0 broken) and 0/5 weak relations over-serialized.",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "totalSerialChains": 8,
+        "brokenSerialChains": [],
+        "partialSerialChains": [],
+        "totalWeakRelations": 5,
+        "overSerializedWeakRelations": []
+      }
+    },
+    {
+      "id": "PYR-16",
+      "title": "P0 阻断缺陷零容忍门禁 (Zero-Tolerance P0 Blocker Gate)",
+      "gate": "readiness",
+      "category": "readiness_p0_blocker",
+      "severity": "P0",
+      "canFail": true,
+      "assertionRule": "FAIL with productionReadinessStatus = BLOCKED_P0 if any P0 PYF-* has status !== verified_guarded.",
+      "failureImpact": "包含已知生产级静默断裂的版本在 CI 中拿绿灯放行。",
+      "status": "PASS",
+      "summary": "0 P0 blockers (4/4 P0 findings verified_guarded).",
+      "violationCount": 0,
+      "violations": [],
+      "metrics": {
+        "totalP0Findings": 4,
+        "p0BlockerCount": 0,
+        "p0Blockers": [],
+        "p0BlockerDetails": []
+      }
+    }
+  ],
+  "telemetry": {
+    "counts": {
+      "plugins": 5,
+      "needs": 14,
+      "constraints": 20,
+      "strategies": 27,
+      "metrics": 30,
+      "metaMechanisms": 6,
+      "edges": 313,
+      "tensions": 10,
+      "serialChains": 8,
+      "weakRelations": 5,
+      "pokaYokeRules": 16,
+      "pokaYokeFindings": 18
+    },
+    "edgesByType": {
+      "OWNED_BY": 0,
+      "SATISFIES": 52,
+      "CONSTRAINED_BY": 33,
+      "MITIGATES": 35,
+      "VERIFIED_BY": 73,
+      "CONFLICTS_WITH": 10,
+      "RECONCILED_BY": 27,
+      "FORBIDS_SOURCE_COUPLING": 10,
+      "ALLOWS_ONEWAY_PROTOCOL": 5,
+      "FORBIDS_RUNTIME_CALL": 15,
+      "MUST_ACK_BEFORE": 8,
+      "WEAK_OPTIONAL_DEP": 5,
+      "ROOT_CAUSED_BY": 18,
+      "ELEVATED_TO_MM": 22
+    },
+    "metricsCoverage": {
+      "total": 30,
+      "byStatus": {
+        "verified": {
+          "count": 30,
+          "percent": 100,
+          "ids": [
+            "M-01",
+            "M-02",
+            "M-03",
+            "M-04",
+            "M-05",
+            "M-06a",
+            "M-06b",
+            "M-06c",
+            "M-06d",
+            "M-06e",
+            "M-07",
+            "M-08",
+            "M-09",
+            "M-10",
+            "M-11",
+            "M-12",
+            "M-13",
+            "M-14",
+            "M-15",
+            "M-16",
+            "M-17",
+            "M-18",
+            "M-19",
+            "M-20",
+            "M-21",
+            "M-22",
+            "M-23",
+            "M-24",
+            "M-25",
+            "M-26"
+          ]
+        },
+        "partial": {
+          "count": 0,
+          "percent": 0,
+          "ids": []
+        },
+        "manual_only": {
+          "count": 0,
+          "percent": 0,
+          "ids": []
+        },
+        "gap": {
+          "count": 0,
+          "percent": 0,
+          "ids": []
+        }
+      },
+      "byVerificationTier": {
+        "automated_live": {
+          "count": 25,
+          "percent": 83.3,
+          "ids": [
+            "M-06a",
+            "M-06b",
+            "M-06c",
+            "M-06d",
+            "M-06e",
+            "M-07",
+            "M-08",
+            "M-09",
+            "M-10",
+            "M-11",
+            "M-12",
+            "M-13",
+            "M-14",
+            "M-15",
+            "M-16",
+            "M-17",
+            "M-18",
+            "M-19",
+            "M-20",
+            "M-21",
+            "M-22",
+            "M-23",
+            "M-24",
+            "M-25",
+            "M-26"
+          ]
+        },
+        "automated_mock": {
+          "count": 0,
+          "percent": 0,
+          "ids": []
+        },
+        "formal_abstract": {
+          "count": 5,
+          "percent": 16.7,
+          "ids": [
+            "M-01",
+            "M-02",
+            "M-03",
+            "M-04",
+            "M-05"
+          ]
+        },
+        "manual_review": {
+          "count": 0,
+          "percent": 0,
+          "ids": []
+        },
+        "missing": {
+          "count": 0,
+          "percent": 0,
+          "ids": []
+        }
+      },
+      "automatedLiveVerified": {
+        "count": 25,
+        "percent": 83.3,
+        "ids": [
+          "M-06a",
+          "M-06b",
+          "M-06c",
+          "M-06d",
+          "M-06e",
+          "M-07",
+          "M-08",
+          "M-09",
+          "M-10",
+          "M-11",
+          "M-12",
+          "M-13",
+          "M-14",
+          "M-15",
+          "M-16",
+          "M-17",
+          "M-18",
+          "M-19",
+          "M-20",
+          "M-21",
+          "M-22",
+          "M-23",
+          "M-24",
+          "M-25",
+          "M-26"
+        ]
+      },
+      "byKind": {
+        "formal_verification": {
+          "total": 5,
+          "rawVerifiedCount": 5,
+          "rawVerifiedPct": 100,
+          "automatedLiveVerifiedCount": 0,
+          "automatedLiveVerifiedPct": 0,
+          "ids": [
+            "M-01",
+            "M-02",
+            "M-03",
+            "M-04",
+            "M-05"
+          ]
+        },
+        "static_audit": {
+          "total": 5,
+          "rawVerifiedCount": 5,
+          "rawVerifiedPct": 100,
+          "automatedLiveVerifiedCount": 5,
+          "automatedLiveVerifiedPct": 100,
+          "ids": [
+            "M-11",
+            "M-16",
+            "M-20",
+            "M-21",
+            "M-22"
+          ]
+        },
+        "automated_test": {
+          "total": 11,
+          "rawVerifiedCount": 11,
+          "rawVerifiedPct": 100,
+          "automatedLiveVerifiedCount": 11,
+          "automatedLiveVerifiedPct": 100,
+          "ids": [
+            "M-06a",
+            "M-06b",
+            "M-06c",
+            "M-06d",
+            "M-06e",
+            "M-08",
+            "M-15",
+            "M-18",
+            "M-19",
+            "M-25",
+            "M-26"
+          ]
+        },
+        "runtime_telemetry": {
+          "total": 4,
+          "rawVerifiedCount": 4,
+          "rawVerifiedPct": 100,
+          "automatedLiveVerifiedCount": 4,
+          "automatedLiveVerifiedPct": 100,
+          "ids": [
+            "M-12",
+            "M-13",
+            "M-17",
+            "M-24"
+          ]
+        },
+        "visual_qa": {
+          "total": 1,
+          "rawVerifiedCount": 1,
+          "rawVerifiedPct": 100,
+          "automatedLiveVerifiedCount": 1,
+          "automatedLiveVerifiedPct": 100,
+          "ids": [
+            "M-10"
+          ]
+        },
+        "integrity_oracle": {
+          "total": 4,
+          "rawVerifiedCount": 4,
+          "rawVerifiedPct": 100,
+          "automatedLiveVerifiedCount": 4,
+          "automatedLiveVerifiedPct": 100,
+          "ids": [
+            "M-07",
+            "M-09",
+            "M-14",
+            "M-23"
+          ]
+        }
+      }
+    },
+    "findingsBreakdown": {
+      "total": 18,
+      "byStatus": {
+        "verified_guarded": {
+          "count": 18,
+          "percent": 100,
+          "ids": [
+            "PYF-01",
+            "PYF-02",
+            "PYF-03",
+            "PYF-04",
+            "PYF-05",
+            "PYF-06",
+            "PYF-07",
+            "PYF-08",
+            "PYF-09",
+            "PYF-10",
+            "PYF-11",
+            "PYF-12",
+            "PYF-13",
+            "PYF-14",
+            "PYF-15",
+            "PYF-16",
+            "PYF-17",
+            "PYF-18"
+          ]
+        },
+        "partial_guard": {
+          "count": 0,
+          "percent": 0,
+          "ids": []
+        },
+        "open_gap": {
+          "count": 0,
+          "percent": 0,
+          "ids": []
+        }
+      },
+      "bySeverity": {
+        "P0": {
+          "count": 4,
+          "verifiedGuarded": 4,
+          "verifiedGuardedPct": 100,
+          "ids": [
+            "PYF-01",
+            "PYF-02",
+            "PYF-16",
+            "PYF-17"
+          ]
+        },
+        "P1": {
+          "count": 11,
+          "verifiedGuarded": 11,
+          "verifiedGuardedPct": 100,
+          "ids": [
+            "PYF-03",
+            "PYF-04",
+            "PYF-05",
+            "PYF-06",
+            "PYF-07",
+            "PYF-08",
+            "PYF-09",
+            "PYF-10",
+            "PYF-11",
+            "PYF-12",
+            "PYF-18"
+          ]
+        },
+        "P2": {
+          "count": 3,
+          "verifiedGuarded": 3,
+          "verifiedGuardedPct": 100,
+          "ids": [
+            "PYF-13",
+            "PYF-14",
+            "PYF-15"
+          ]
+        }
+      },
+      "severityStatusMatrix": {
+        "P0": {
+          "verified_guarded": 4,
+          "partial_guard": 0,
+          "open_gap": 0
+        },
+        "P1": {
+          "verified_guarded": 11,
+          "partial_guard": 0,
+          "open_gap": 0
+        },
+        "P2": {
+          "verified_guarded": 3,
+          "partial_guard": 0,
+          "open_gap": 0
+        }
+      },
+      "byMetaMechanism": {
+        "MM-01": {
+          "id": "MM-01",
+          "title": "声明式跨边界协议契约 & 黄金快照回放 (Declarative Cross-Boundary Protocol Contracts & Golden Snapshot Replay)",
+          "phase": "Phase 1: Contracts, State & Meta-Audit",
+          "status": "implemented_phase1",
+          "absorbedCount": 5,
+          "absorbedFindings": [
+            "PYF-01",
+            "PYF-04",
+            "PYF-08",
+            "PYF-16",
+            "PYF-17"
+          ],
+          "p0Count": 3,
+          "p1Count": 2,
+          "p2Count": 0,
+          "openGapCount": 0,
+          "partialGuardCount": 0,
+          "verifiedGuardedCount": 5,
+          "elevatedMetricsCount": 5,
+          "elevatedMetrics": [
+            "M-18",
+            "M-20",
+            "M-22",
+            "M-25",
+            "M-26"
+          ]
+        },
+        "MM-02": {
+          "id": "MM-02",
+          "title": "二层状态代数（DurableBase ⊕ VolatileOverlay(TTL)）+ ACK 先于提交 (Two-Layer State Algebra & ACK-Before-Commit)",
+          "phase": "Phase 1: Contracts, State & Meta-Audit",
+          "status": "implemented_phase1",
+          "absorbedCount": 4,
+          "absorbedFindings": [
+            "PYF-02",
+            "PYF-10",
+            "PYF-14",
+            "PYF-18"
+          ],
+          "p0Count": 1,
+          "p1Count": 2,
+          "p2Count": 1,
+          "openGapCount": 0,
+          "partialGuardCount": 0,
+          "verifiedGuardedCount": 4,
+          "elevatedMetricsCount": 2,
+          "elevatedMetrics": [
+            "M-12",
+            "M-15"
+          ]
+        },
+        "MM-03": {
+          "id": "MM-03",
+          "title": "单一控制面、统一生命周期协议与并发隔离 (Single Control Plane, Unified Lifecycle Protocol & Concurrency Isolation)",
+          "phase": "Phase 2: Lifecycle & Security",
+          "status": "implemented_phase2",
+          "absorbedCount": 5,
+          "absorbedFindings": [
+            "PYF-03",
+            "PYF-07",
+            "PYF-09",
+            "PYF-11",
+            "PYF-13"
+          ],
+          "p0Count": 0,
+          "p1Count": 4,
+          "p2Count": 1,
+          "openGapCount": 0,
+          "partialGuardCount": 0,
+          "verifiedGuardedCount": 5,
+          "elevatedMetricsCount": 5,
+          "elevatedMetrics": [
+            "M-14",
+            "M-17",
+            "M-19",
+            "M-23",
+            "M-24"
+          ]
+        },
+        "MM-04": {
+          "id": "MM-04",
+          "title": "本地回环零信任安全基线 & 截屏管线统一中间件 (Localhost Zero-Trust Security Baseline & Unified Capture-Mask Middleware)",
+          "phase": "Phase 2: Lifecycle & Security",
+          "status": "implemented_phase2",
+          "absorbedCount": 2,
+          "absorbedFindings": [
+            "PYF-06",
+            "PYF-12"
+          ],
+          "p0Count": 0,
+          "p1Count": 2,
+          "p2Count": 0,
+          "openGapCount": 0,
+          "partialGuardCount": 0,
+          "verifiedGuardedCount": 2,
+          "elevatedMetricsCount": 2,
+          "elevatedMetrics": [
+            "M-13",
+            "M-16"
+          ]
+        },
+        "MM-05": {
+          "id": "MM-05",
+          "title": "审计器 Fail-Closed 元防呆（排除法全量扫描 + 最小命中率门禁） (Fail-Closed Meta-Auditor Poka-Yoke)",
+          "phase": "Phase 1: Contracts, State & Meta-Audit",
+          "status": "implemented_phase1",
+          "absorbedCount": 2,
+          "absorbedFindings": [
+            "PYF-05",
+            "PYF-15"
+          ],
+          "p0Count": 0,
+          "p1Count": 1,
+          "p2Count": 1,
+          "openGapCount": 0,
+          "partialGuardCount": 0,
+          "verifiedGuardedCount": 2,
+          "elevatedMetricsCount": 3,
+          "elevatedMetrics": [
+            "M-09",
+            "M-10",
+            "M-21"
+          ]
+        },
+        "MM-06": {
+          "id": "MM-06",
+          "title": "因果拓扑分级与双门禁价值加权治理底座 (Causal-Topology Tiered & Dual-Gate Value-Weighted Governance Base)",
+          "phase": "Phase 0: Governance",
+          "status": "active_v2",
+          "absorbedCount": 0,
+          "absorbedFindings": [],
+          "p0Count": 0,
+          "p1Count": 0,
+          "p2Count": 0,
+          "openGapCount": 0,
+          "partialGuardCount": 0,
+          "verifiedGuardedCount": 0,
+          "elevatedMetricsCount": 5,
+          "elevatedMetrics": [
+            "M-06b",
+            "M-06c",
+            "M-06d",
+            "M-09",
+            "M-10"
+          ]
+        }
+      }
+    },
+    "pillarMatrix": {
+      "P-LC": {
+        "name": "live-canvas",
+        "pillar": 1,
+        "N": 12,
+        "C": 9,
+        "S": 14,
+        "M": 10,
+        "findings": 6,
+        "p0Findings": 0,
+        "strategyMaturity": {
+          "enforced": 14,
+          "partial": 0,
+          "gap": 0
+        },
+        "fullStack": true
+      },
+      "P-DP": {
+        "name": "desktop-pet",
+        "pillar": 2,
+        "N": 13,
+        "C": 18,
+        "S": 19,
+        "M": 16,
+        "findings": 13,
+        "p0Findings": 2,
+        "strategyMaturity": {
+          "enforced": 19,
+          "partial": 0,
+          "gap": 0
+        },
+        "fullStack": true
+      },
+      "P-SF": {
+        "name": "stage-fx",
+        "pillar": 3,
+        "N": 13,
+        "C": 18,
+        "S": 21,
+        "M": 17,
+        "findings": 14,
+        "p0Findings": 1,
+        "strategyMaturity": {
+          "enforced": 21,
+          "partial": 0,
+          "gap": 0
+        },
+        "fullStack": true
+      },
+      "P-PD": {
+        "name": "pet-director",
+        "pillar": 4,
+        "N": 12,
+        "C": 15,
+        "S": 18,
+        "M": 17,
+        "findings": 14,
+        "p0Findings": 2,
+        "strategyMaturity": {
+          "enforced": 18,
+          "partial": 0,
+          "gap": 0
+        },
+        "fullStack": true
+      },
+      "P-CC": {
+        "name": "computer-control",
+        "pillar": "external_boundary",
+        "N": 6,
+        "C": 7,
+        "S": 8,
+        "M": 5,
+        "findings": 2,
+        "p0Findings": 1,
+        "strategyMaturity": {
+          "enforced": 8,
+          "partial": 0,
+          "gap": 0
+        },
+        "fullStack": true
+      }
+    },
+    "evidenceAnchors": {
+      "totalEvidenceRefs": 290,
+      "uniqueEvidencePaths": 108,
+      "uniqueVerifiedPaths": 108,
+      "uniqueMissingPaths": 0
+    },
+    "jaccardOverlap": {
+      "threshold": 0.5,
+      "byLayer": {
+        "N": {
+          "nodeCount": 14,
+          "pairsEvaluated": 91,
+          "highOverlapPairsCount": 0,
+          "maxJaccard": 0.4,
+          "avgJaccard": 0.046,
+          "topPairs": []
+        },
+        "C": {
+          "nodeCount": 20,
+          "pairsEvaluated": 190,
+          "highOverlapPairsCount": 1,
+          "maxJaccard": 1,
+          "avgJaccard": 0.04,
+          "topPairs": [
+            {
+              "a": "C-06",
+              "b": "C-07",
+              "jaccard": 1,
+              "sharedNeighbors": 2,
+              "unionSize": 2
+            }
+          ]
+        },
+        "S": {
+          "nodeCount": 27,
+          "pairsEvaluated": 351,
+          "highOverlapPairsCount": 0,
+          "maxJaccard": 0.455,
+          "avgJaccard": 0.044,
+          "topPairs": []
+        },
+        "M": {
+          "nodeCount": 30,
+          "pairsEvaluated": 435,
+          "highOverlapPairsCount": 4,
+          "maxJaccard": 0.6,
+          "avgJaccard": 0.051,
+          "topPairs": [
+            {
+              "a": "M-06b",
+              "b": "M-06c",
+              "jaccard": 0.6,
+              "sharedNeighbors": 3,
+              "unionSize": 5
+            },
+            {
+              "a": "M-06b",
+              "b": "M-06d",
+              "jaccard": 0.5,
+              "sharedNeighbors": 3,
+              "unionSize": 6
+            },
+            {
+              "a": "M-06c",
+              "b": "M-06d",
+              "jaccard": 0.5,
+              "sharedNeighbors": 3,
+              "unionSize": 6
+            },
+            {
+              "a": "M-08",
+              "b": "M-15",
+              "jaccard": 0.5,
+              "sharedNeighbors": 1,
+              "unionSize": 2
+            }
+          ]
+        }
+      },
+      "v1Comparison": {
+        "v1OwnedByEdges": 136,
+        "v2OwnedByEdges": 0,
+        "v1MLayerHighOverlapPairs": 14,
+        "v2MLayerHighOverlapPairs": 4,
+        "mLayerOverlapReducedByPct": 71.4
+      }
+    },
+    "causalTopology": {
+      "directionalDecoupling": {
+        "allowsOnewayProtocol": [
+          "P-PD -> P-LC",
+          "P-PD -> P-DP",
+          "P-PD -> P-SF",
+          "P-CC -> P-SF",
+          "P-CC -> P-DP"
+        ],
+        "forbidsRuntimeCall": [
+          "P-DP -> P-CC",
+          "P-SF -> P-CC",
+          "P-LC -> P-CC",
+          "P-PD -> P-CC",
+          "P-LC -> P-DP",
+          "P-DP -> P-LC",
+          "P-LC -> P-SF",
+          "P-SF -> P-LC",
+          "P-DP -> P-SF",
+          "P-SF -> P-DP",
+          "P-LC -> P-PD",
+          "P-DP -> P-PD",
+          "P-SF -> P-PD",
+          "P-CC -> P-LC",
+          "P-CC -> P-PD"
+        ],
+        "forbidsSourceCoupling": [
+          "P-LC <-> P-DP",
+          "P-LC <-> P-SF",
+          "P-DP <-> P-SF",
+          "P-PD <-> P-LC",
+          "P-PD <-> P-DP",
+          "P-PD <-> P-SF",
+          "P-CC <-> P-LC",
+          "P-CC <-> P-DP",
+          "P-CC <-> P-SF",
+          "P-CC <-> P-PD"
+        ],
+        "directionalOverlaps": 0,
+        "isStrictDag": true,
+        "topologicalOrder": [
+          "P-CC",
+          "P-PD",
+          "P-DP",
+          "P-LC",
+          "P-SF"
+        ],
+        "pillar1to3CrossEdges": 0
+      },
+      "serialChains": {
+        "total": 8,
+        "enforced": 8,
+        "partial": 0,
+        "broken": 0,
+        "items": [
+          {
+            "id": "SC-01",
+            "title": "租约复原 HTTP 200 ACK → 租约账本销账",
+            "steps": [
+              "pet-director 发送 desktop-pet 复原 PATCH (persist:false)",
+              "等待 desktop-pet 返回 HTTP 200 ACK",
+              "确认远端生效后从 lease-ledger 删除租约记录"
+            ],
+            "fromNode": "P-DP",
+            "toNode": "P-PD",
+            "edgeId": "E-261",
+            "plugins": [
+              "P-DP",
+              "P-PD"
+            ],
+            "enforcementStatus": "enforced",
+            "linkedFindings": [
+              "PYF-02"
+            ],
+            "codeAnchor": "antigravity-pet-director/kernel/lease-ledger.mjs; antigravity-pet-director/server/director-daemon.mjs; antigravity-pet-director/tests/smoke.test.mjs (Test 8)",
+            "failureImpact": "Phase 1 已闭环：两阶段 markReleasePending -> HTTP 200 ACK 后才销账，500 失败保留租约并自动重试。"
+          },
+          {
+            "id": "SC-02",
+            "title": "恢复桌宠可见 + UI 线程 set_visible(true) → 触发返场 wave（尊重原隐身态）",
+            "steps": [
+              "校验 preLeaseState.visible === true",
+              "desktop-pet UI 线程完成 set_visible(true) 并回传同步 ACK",
+              "仅在原可见态且复原 ACK 成功后发送 batonReturnCue wave"
+            ],
+            "fromNode": "S-04",
+            "toNode": "S-03",
+            "edgeId": "E-262",
+            "plugins": [
+              "P-PD",
+              "P-DP"
+            ],
+            "enforcementStatus": "enforced",
+            "linkedFindings": [
+              "PYF-02",
+              "PYF-01"
+            ],
+            "codeAnchor": "antigravity-pet-director/server/director-daemon.mjs; antigravity-desktop-pet/native-host/src/config.rs; antigravity-pet-director/tests/smoke.test.mjs (Test 9)",
+            "failureImpact": "Phase 1 已闭环：仅在复原 ACK 成功且 preLeaseState.visible!==false 时发送 wave，desktop-pet apply_trigger(preserveVisibility:true) 永不改写 durable_cfg.visible。"
+          },
+          {
+            "id": "SC-03",
+            "title": "镜像 cast() HTTP 200 ACK → 更新 lastObservedCast 快照",
+            "steps": [
+              "向目标表面发送跨端选角镜像 POST",
+              "严格校验 res.ok === true",
+              "仅在投递成功 ACK 后更新 lastObservedCast[target]"
+            ],
+            "fromNode": "S-05",
+            "toNode": "S-02",
+            "edgeId": "E-263",
+            "plugins": [
+              "P-PD",
+              "P-DP",
+              "P-SF",
+              "P-LC"
+            ],
+            "enforcementStatus": "enforced",
+            "linkedFindings": [
+              "PYF-10"
+            ],
+            "codeAnchor": "antigravity-pet-director/server/director-daemon.mjs; antigravity-pet-director/tests/smoke.test.mjs (Test 10)",
+            "failureImpact": "Phase 1 已闭环：Promise.allSettled 并行镜像且仅在 res.ok===true 时提交 lastObservedCast[target]，动态抑制窗 >= max(2500, pollIntervalMs*2+500)。"
+          },
+          {
+            "id": "SC-04",
+            "title": "rehearse-relay 串行互斥锁 → pollAll → 调度 Timer1 → 校验取消态 → Timer2",
+            "steps": [
+              "获取 rehearse-relay 独占并发互斥锁",
+              "执行受保护的 pollAll 快照基线同步",
+              "调度阶段 1 定时演练并检查取消令牌后再调度阶段 2"
+            ],
+            "fromNode": "S-03",
+            "toNode": "S-02",
+            "edgeId": "E-264",
+            "plugins": [
+              "P-PD"
+            ],
+            "enforcementStatus": "enforced",
+            "linkedFindings": [
+              "PYF-18"
+            ],
+            "codeAnchor": "antigravity-pet-director/server/director-daemon.mjs; antigravity-pet-director/tests/smoke.test.mjs (Test 11)",
+            "failureImpact": "Phase 1 已闭环：新增 rehearsalInFlight 并发互斥锁与 rehearsalRunId 取消校验，并发排练零定时器踩踏。"
+          },
+          {
+            "id": "SC-05",
+            "title": "mask_begin + DWM Flush ACK → capture_frame → mask_end",
+            "steps": [
+              "截屏中间件对 stage-fx 与 desktop-pet 发送 mask_begin 并等待 DWM Flush ACK",
+              "执行底层视觉捕获（PrintWindow / GDI 回退 / compound_eye / watch_diff）",
+              "finally 块发送 mask_end 立即恢复叠层可见"
+            ],
+            "fromNode": "S-13",
+            "toNode": "S-23",
+            "edgeId": "E-265",
+            "plugins": [
+              "P-CC",
+              "P-SF",
+              "P-DP"
+            ],
+            "enforcementStatus": "enforced",
+            "linkedFindings": [
+              "PYF-06"
+            ],
+            "codeAnchor": "antigravity-computer-control/server/telemetry-bus.mjs; antigravity-computer-control/server/mcp-server.mjs (withVisualCaptureMask); antigravity-desktop-pet/native-host/src/http_server.rs; antigravity-stage-fx/native-host/src/http_server.rs",
+            "failureImpact": "Phase 2 已闭环（PYF-06 verified_guarded）：默认双端点 [:19520,:19530] + withVisualCaptureMask 统一保护 4 类截屏通道并执行 DwmFlush ACK -> capture -> end 与 fail-closed 回滚。"
+          },
+          {
+            "id": "SC-06",
+            "title": "clear_preempt RPC ACK → handleInput 让行恢复重试",
+            "steps": [
+              "人类静默等待期结束后向 cua-engine.exe 发送 \"clear_preempt\" RPC",
+              "严格校验 RPC 返回成功 ACK（严禁 .catch 吞错）",
+              "确认 Rust 侧 PREEMPTED=false 后再执行 handleInput 重试"
+            ],
+            "fromNode": "S-12",
+            "toNode": "S-23",
+            "edgeId": "E-266",
+            "plugins": [
+              "P-CC"
+            ],
+            "enforcementStatus": "enforced",
+            "linkedFindings": [
+              "PYF-17"
+            ],
+            "codeAnchor": "antigravity-computer-control/server/mcp-server.mjs; daemon-rs/src/main.rs:403; ecosystem-governance/contract-gate.mjs (CG-05)",
+            "failureImpact": "Phase 1 已闭环：已替换为真实 clear_preempt RPC 并严格校验 ACK（失败返回 CLEAR_PREEMPT_FAILED），CG-05 确认 0 个 resume 幽灵调用。"
+          },
+          {
+            "id": "SC-07",
+            "title": "释放租约 → 统一优雅停服 → 等待 NTFS .exe 解锁 → 覆盖安装 → 拉起恢复",
+            "steps": [
+              "pet-director 释放全部活跃租约并优雅停止",
+              "调用统一 POST /api/shutdown 关停 desktop-pet 与 stage-fx",
+              "轮询等待 Windows NTFS .exe 写锁彻底释放",
+              "执行 agy plugin install 覆盖并按需恢复运行"
+            ],
+            "fromNode": "S-17b",
+            "toNode": "S-19",
+            "edgeId": "E-267",
+            "plugins": [
+              "P-DP",
+              "P-SF",
+              "P-PD"
+            ],
+            "enforcementStatus": "enforced",
+            "linkedFindings": [
+              "PYF-09"
+            ],
+            "codeAnchor": "ecosystem-governance/graceful-upgrade.mjs; ecosystem-governance/graceful-upgrade.ps1; antigravity-pet-director/server/director-daemon.mjs (/api/shutdown); antigravity-desktop-pet/native-host/src/http_server.rs (/api/shutdown); antigravity-stage-fx/native-host/src/http_server.rs (/api/shutdown)",
+            "failureImpact": "Phase 2 已闭环（PYF-09 verified_guarded）：7 阶段逆拓扑停服、端口与 NTFS .exe 解锁轮询、5 插件同步与 strict 校验、Session 1 ScheduledTask 恢复与 settings.json SHA-256 守恒校验全部自动化。"
+          },
+          {
+            "id": "SC-08",
+            "title": "bridge.json PID 活性快检 → HTTP 探活 / 跨进程文件锁 + rev CAS",
+            "steps": [
+              "读取 bridge.json 后先以 process.kill(pid, 0) 毫秒级校验进程存活",
+              "存活则带 X-LC-Token 请求 HTTP，已死则立即跳过避免 900ms 超时",
+              "离线回退写 ext_prefs 时持有短重试锁并以单调 rev + 毫秒整数 updatedAt 执行 CAS 落盘"
+            ],
+            "fromNode": "S-17d",
+            "toNode": "S-06",
+            "edgeId": "E-268",
+            "plugins": [
+              "P-LC",
+              "P-PD"
+            ],
+            "enforcementStatus": "enforced",
+            "linkedFindings": [
+              "PYF-07"
+            ],
+            "codeAnchor": "antigravity-pet-director/server/surface-adapters.mjs; antigravity-live-canvas/server/host-runtime.mjs; antigravity-pet-director/tests/smoke.test.mjs (Test 12)",
+            "failureImpact": "Phase 1 已闭环：isPidAlive(bridge.pid) <50ms 跳过死桥，两端统一整数毫秒 updatedAt + 单调 rev CAS + Windows EPERM/EBUSY 原子写重试。"
+          }
+        ]
+      },
+      "weakRelations": {
+        "total": 5,
+        "parallelSafe": 5,
+        "overSerialized": 0,
+        "items": [
+          {
+            "id": "WR-01",
+            "title": "pet-director pollAll() / canvas.poll() 队头阻塞无关的 stage-fx 接力轮询",
+            "fromNode": "S-02",
+            "toNode": "S-06",
+            "edgeId": "E-269",
+            "plugins": [
+              "P-PD",
+              "P-LC",
+              "P-SF"
+            ],
+            "serializationStatus": "parallel_safe",
+            "linkedFindings": [
+              "PYF-07",
+              "PYF-18"
+            ],
+            "codeAnchor": "antigravity-pet-director/server/surface-adapters.mjs; director-daemon.mjs",
+            "currentBottleneck": "Phase 1 已并行化 canvas.poll()（Promise.all）并引入 isPidAlive(bridge.pid) <50ms 判死跳过，消除陈旧 bridge.json 900–1800ms 阻塞。",
+            "recommendedParallelism": "已落地 Promise.all 并行探活 + 死 PID 毫秒级跳过。"
+          },
+          {
+            "id": "WR-02",
+            "title": "handleRosterSyncMirroring 与 executeEffects 对互不依赖表面串行 for...await",
+            "fromNode": "S-05",
+            "toNode": "S-03",
+            "edgeId": "E-270",
+            "plugins": [
+              "P-PD",
+              "P-LC",
+              "P-DP",
+              "P-SF"
+            ],
+            "serializationStatus": "parallel_safe",
+            "linkedFindings": [
+              "PYF-10",
+              "PYF-18"
+            ],
+            "codeAnchor": "antigravity-pet-director/server/director-daemon.mjs",
+            "currentBottleneck": "Phase 1 已将 handleRosterSyncMirroring 与独立表面 executeEffects 全面切换为 Promise.allSettled 并行派发。",
+            "recommendedParallelism": "已落地 Promise.allSettled 并行派发。"
+          },
+          {
+            "id": "WR-03",
+            "title": "live-canvas/hooks/capture.mjs 320ms 同步 CPU 忙等自旋循环阻塞 Agent 回合",
+            "fromNode": "S-07",
+            "toNode": "S-19",
+            "edgeId": "E-271",
+            "plugins": [
+              "P-LC"
+            ],
+            "serializationStatus": "parallel_safe",
+            "linkedFindings": [
+              "PYF-18"
+            ],
+            "codeAnchor": "antigravity-live-canvas/hooks/capture.mjs:60-108",
+            "currentBottleneck": "Phase 2 已消除（PYF-18 verified_guarded / CG-10）：live-canvas/hooks/capture.mjs 已将 while(Date.now()) 自旋忙等替换为零 CPU 自旋的 Atomics.wait 有界退避。",
+            "recommendedParallelism": "改为非阻塞异步队列或轻量追加日志 + 异步通知，彻底消除同步 CPU 自旋忙等。"
+          },
+          {
+            "id": "WR-04",
+            "title": "stage-fx 短暂 MCP stdio 子进程通过 --parent-pid 强绑常驻全屏叠层寿命",
+            "fromNode": "S-24",
+            "toNode": "S-17a",
+            "edgeId": "E-272",
+            "plugins": [
+              "P-SF"
+            ],
+            "serializationStatus": "parallel_safe",
+            "linkedFindings": [
+              "PYF-03"
+            ],
+            "codeAnchor": "antigravity-stage-fx/server/overlay-client.mjs:54-61",
+            "currentBottleneck": "Phase 2 已消除（PYF-03 verified_guarded / CG-09）：stage-fx-overlay.exe 启用全局身份互斥锁，overlay-client.mjs / mcp-server.mjs 消除 --parent-pid 强绑，复用 :19520 并在 MCP 退出时 detach()。",
+            "recommendedParallelism": "MCP 客户端解耦为无状态控制面客户端，优先探活复用常驻 :19520 实例而非随进程启停绑定。"
+          },
+          {
+            "id": "WR-05",
+            "title": "Sidecar 静态只读图鉴浏览强绑实时守护进程在线 & /assets/* 仅启动枚举一次",
+            "fromNode": "S-16",
+            "toNode": "S-14",
+            "edgeId": "E-273",
+            "plugins": [
+              "P-SF",
+              "P-PD",
+              "P-DP"
+            ],
+            "serializationStatus": "parallel_safe",
+            "linkedFindings": [
+              "PYF-08",
+              "PYF-11"
+            ],
+            "codeAnchor": "antigravity-stage-fx/sidecars/canvas/main.mjs; antigravity-pet-director/sidecars/canvas/main.mjs",
+            "currentBottleneck": "Phase 2 已消除（PYF-13 verified_guarded）：三端 Sidecar 全面支持离线本地 /api/catalog 回退及受路径穿越保护的动态 GET /api/asset?path= 读取。",
+            "recommendedParallelism": "为 /api/catalog 与静态资产提供本地只读 spec 回退与按需安全文件读取，解耦静态浏览与守护进程在线态。"
+          }
+        ]
+      }
+    },
+    "degreeDistribution": {
+      "totalGraphNodes": 112,
+      "minDegree": 1,
+      "maxDegree": 13,
+      "avgDegree": 5.43,
+      "medianDegree": 5,
+      "byLayer": {
+        "P": {
+          "nodeCount": 5,
+          "min": 12,
+          "max": 13,
+          "avg": 12.4,
+          "median": 12
+        },
+        "N": {
+          "nodeCount": 14,
+          "min": 4,
+          "max": 9,
+          "avg": 7,
+          "median": 7
+        },
+        "C": {
+          "nodeCount": 20,
+          "min": 2,
+          "max": 6,
+          "avg": 3.75,
+          "median": 3.5
+        },
+        "S": {
+          "nodeCount": 27,
+          "min": 4,
+          "max": 13,
+          "avg": 7.81,
+          "median": 8
+        },
+        "M": {
+          "nodeCount": 30,
+          "min": 1,
+          "max": 6,
+          "avg": 3.17,
+          "median": 3
+        },
+        "MM": {
+          "nodeCount": 6,
+          "min": 4,
+          "max": 10,
+          "avg": 6.67,
+          "median": 5.5
+        },
+        "T": {
+          "nodeCount": 10,
+          "min": 1,
+          "max": 5,
+          "avg": 2.7,
+          "median": 2
+        }
+      },
+      "nodes": {
+        "P-LC": {
+          "id": "P-LC",
+          "layer": "P",
+          "title": "live-canvas",
+          "inDegree": 6,
+          "outDegree": 6,
+          "totalDegree": 12
+        },
+        "P-DP": {
+          "id": "P-DP",
+          "layer": "P",
+          "title": "desktop-pet",
+          "inDegree": 7,
+          "outDegree": 6,
+          "totalDegree": 13
+        },
+        "P-SF": {
+          "id": "P-SF",
+          "layer": "P",
+          "title": "stage-fx",
+          "inDegree": 8,
+          "outDegree": 4,
+          "totalDegree": 12
+        },
+        "P-PD": {
+          "id": "P-PD",
+          "layer": "P",
+          "title": "pet-director",
+          "inDegree": 6,
+          "outDegree": 7,
+          "totalDegree": 13
+        },
+        "P-CC": {
+          "id": "P-CC",
+          "layer": "P",
+          "title": "computer-control",
+          "inDegree": 4,
+          "outDegree": 8,
+          "totalDegree": 12
+        },
+        "N-01": {
+          "id": "N-01",
+          "layer": "N",
+          "title": "人类绝对主权与消极自由 (Human Sovereignty & Negative Liberty)",
+          "inDegree": 6,
+          "outDegree": 2,
+          "totalDegree": 8
+        },
+        "N-02": {
+          "id": "N-02",
+          "layer": "N",
+          "title": "AI 实时行动可观测性与跨端接力连贯性 (Real-Time AI Observability & Baton Continuity)",
+          "inDegree": 4,
+          "outDegree": 3,
+          "totalDegree": 7
+        },
+        "N-03": {
+          "id": "N-03",
+          "layer": "N",
+          "title": "低打扰情感陪伴与认知减负 (Distraction-Free Emotional Companionship)",
+          "inDegree": 3,
+          "outDegree": 1,
+          "totalDegree": 4
+        },
+        "N-04": {
+          "id": "N-04",
+          "layer": "N",
+          "title": "审美工艺与个性化自我表达 (Aesthetic Craft & Self-Expression)",
+          "inDegree": 2,
+          "outDegree": 5,
+          "totalDegree": 7
+        },
+        "N-05": {
+          "id": "N-05",
+          "layer": "N",
+          "title": "零视觉污染与单层清晰合成 (Zero Visual Pollution & Non-Stacking Clarity)",
+          "inDegree": 5,
+          "outDegree": 2,
+          "totalDegree": 7
+        },
+        "N-06": {
+          "id": "N-06",
+          "layer": "N",
+          "title": "截图洁净度与隐私边界保护 (Screenshot Cleanliness & Privacy Boundary)",
+          "inDegree": 6,
+          "outDegree": 3,
+          "totalDegree": 9
+        },
+        "N-07": {
+          "id": "N-07",
+          "layer": "N",
+          "title": "无损可逆与用户偏好绝对安全 (Non-Destructive Reversibility & Preference Safety)",
+          "inDegree": 4,
+          "outDegree": 3,
+          "totalDegree": 7
+        },
+        "N-08": {
+          "id": "N-08",
+          "layer": "N",
+          "title": "IDE 原生零摩擦配置体验 (Zero-Friction IDE-Native Configuration)",
+          "inDegree": 2,
+          "outDegree": 3,
+          "totalDegree": 5
+        },
+        "N-09": {
+          "id": "N-09",
+          "layer": "N",
+          "title": "任意子集独立运行与优雅降级 (Graceful Partial-Surface Independence)",
+          "inDegree": 6,
+          "outDegree": 3,
+          "totalDegree": 9
+        },
+        "N-10": {
+          "id": "N-10",
+          "layer": "N",
+          "title": "零胶水可维护性与长期演化性 (Zero-Glue Maintainability & Architectural Evolvability)",
+          "inDegree": 5,
+          "outDegree": 4,
+          "totalDegree": 9
+        },
+        "N-11": {
+          "id": "N-11",
+          "layer": "N",
+          "title": "确定性可预测行为与异常/退出安全 (Deterministic Predictability & Crash/Exit Safety)",
+          "inDegree": 5,
+          "outDegree": 2,
+          "totalDegree": 7
+        },
+        "N-12": {
+          "id": "N-12",
+          "layer": "N",
+          "title": "无痛冷启动、单实例与平滑升级运维 (Frictionless Cold-Start, Single-Instance & Safe Upgrade)",
+          "inDegree": 3,
+          "outDegree": 5,
+          "totalDegree": 8
+        },
+        "N-13": {
+          "id": "N-13",
+          "layer": "N",
+          "title": "人机协作让行与礼貌重试沟通 (Polite Human-AI Yield & Retry Dialogue)",
+          "inDegree": 2,
+          "outDegree": 3,
+          "totalDegree": 5
+        },
+        "N-14": {
+          "id": "N-14",
+          "layer": "N",
+          "title": "跨端名册语义一致与按需同步 (Cross-Surface Roster Semantic Consistency & Optional Sync)",
+          "inDegree": 3,
+          "outDegree": 3,
+          "totalDegree": 6
+        },
+        "C-01": {
+          "id": "C-01",
+          "layer": "C",
+          "title": "Win32 交互桌面会话隔离 (Win32 Session 1 Interactive Desktop Boundary)",
+          "inDegree": 6,
+          "outDegree": 0,
+          "totalDegree": 6
+        },
+        "C-02": {
+          "id": "C-02",
+          "layer": "C",
+          "title": "Windows NTFS 运行态 .exe 二进制文件独占锁 (Windows Running .exe File Lock)",
+          "inDegree": 3,
+          "outDegree": 0,
+          "totalDegree": 3
+        },
+        "C-03": {
+          "id": "C-03",
+          "layer": "C",
+          "title": "DWM 透明分层穿透与 WDA_EXCLUDEFROMCAPTURE 截屏边界 (DWM Layered Click-Through & Capture Exclusion)",
+          "inDegree": 4,
+          "outDegree": 0,
+          "totalDegree": 4
+        },
+        "C-04": {
+          "id": "C-04",
+          "layer": "C",
+          "title": "注入标志识别与零键录/零 OS 注入安全红线 (LLMHF_INJECTED/LLKHF_INJECTED vs Zero Keylog & Zero Injection)",
+          "inDegree": 6,
+          "outDegree": 0,
+          "totalDegree": 6
+        },
+        "C-05": {
+          "id": "C-05",
+          "layer": "C",
+          "title": "Win32 全局系统光标替换的崩溃/SIGKILL 粘滞风险 (Global OS Cursor Replacement Crash & SIGKILL Risk)",
+          "inDegree": 5,
+          "outDegree": 0,
+          "totalDegree": 5
+        },
+        "C-06": {
+          "id": "C-06",
+          "layer": "C",
+          "title": "Antigravity sidecar_sdk 精确路径 Map 路由限制 (sidecar_sdk Exact-Path Map Routing)",
+          "inDegree": 3,
+          "outDegree": 0,
+          "totalDegree": 3
+        },
+        "C-07": {
+          "id": "C-07",
+          "layer": "C",
+          "title": "sidecar_sdk 认证令牌、仅 JSON POST 与 preload.js 窄栏样式覆写 (sidecar_sdk Token, JSON-Only POST & #fafafa / ~480px Aux-Pane)",
+          "inDegree": 2,
+          "outDegree": 0,
+          "totalDegree": 2
+        },
+        "C-08": {
+          "id": "C-08",
+          "layer": "C",
+          "title": "WebView2 透明 Canvas2D 帧率预算与非叠加合成约束 (WebView2 30/60fps Canvas Compositing & Non-Stacking FX)",
+          "inDegree": 5,
+          "outDegree": 0,
+          "totalDegree": 5
+        },
+        "C-09": {
+          "id": "C-09",
+          "layer": "C",
+          "title": "范畴论零源码耦合与纯内核边界不变量 (Category-Theoretic Zero Source Coupling Across Pillars 1–4)",
+          "inDegree": 4,
+          "outDegree": 1,
+          "totalDegree": 5
+        },
+        "C-10": {
+          "id": "C-10",
+          "layer": "C",
+          "title": "UTF-8 无 BOM 跨语言读写与 NTFS 无锁写竞争约束 (UTF-8 No-BOM & Cross-Process Preference Write Contention)",
+          "inDegree": 3,
+          "outDegree": 0,
+          "totalDegree": 3
+        },
+        "C-11": {
+          "id": "C-11",
+          "layer": "C",
+          "title": "零外部 npm 运行时依赖约束 (Zero External npm Dependencies)",
+          "inDegree": 3,
+          "outDegree": 0,
+          "totalDegree": 3
+        },
+        "C-12": {
+          "id": "C-12",
+          "layer": "C",
+          "title": "本地回环固定端口冲突与多入口分脑约束 (Loopback Single-Instance Port Collision & Multi-Entrypoint Split-Brain)",
+          "inDegree": 2,
+          "outDegree": 0,
+          "totalDegree": 2
+        },
+        "C-13": {
+          "id": "C-13",
+          "layer": "C",
+          "title": "live-canvas 临时端口发现与离线桥接失效约束 (Ephemeral live-canvas Bridge Absence & Stale bridge.json)",
+          "inDegree": 4,
+          "outDegree": 0,
+          "totalDegree": 4
+        },
+        "C-14": {
+          "id": "C-14",
+          "layer": "C",
+          "title": "SIGKILL 不可捕获终止与跨进程租约孤儿约束 (Non-Trappable SIGKILL & Orphaned In-Memory Leases)",
+          "inDegree": 3,
+          "outDegree": 0,
+          "totalDegree": 3
+        },
+        "C-15": {
+          "id": "C-15",
+          "layer": "C",
+          "title": "多端轮询镜像同步下的分布式回声与延迟振荡约束 (Polling Mirror Echo & Latency Oscillation)",
+          "inDegree": 2,
+          "outDegree": 0,
+          "totalDegree": 2
+        },
+        "C-16a": {
+          "id": "C-16a",
+          "layer": "C",
+          "title": "跨语言实时线缆/Hook/RPC 协议契约漂移 (Cross-Language Live Wire, Hook & RPC Schema Drift)",
+          "inDegree": 6,
+          "outDegree": 0,
+          "totalDegree": 6
+        },
+        "C-16b": {
+          "id": "C-16b",
+          "layer": "C",
+          "title": "多仓名册分类法、传统别名与预设枚举规范漂移 (Multi-Repo Taxonomy, Alias & Preset Spec Drift)",
+          "inDegree": 3,
+          "outDegree": 0,
+          "totalDegree": 3
+        },
+        "C-16c": {
+          "id": "C-16c",
+          "layer": "C",
+          "title": "跨语言静态红线审计范围与目录盲区漂移 (Static Audit Scope & Language Coverage Drift)",
+          "inDegree": 2,
+          "outDegree": 0,
+          "totalDegree": 2
+        },
+        "C-17": {
+          "id": "C-17",
+          "layer": "C",
+          "title": "本地回环未鉴权 HTTP 跨站攻击面 (Localhost Unauthenticated CORS Wildcard Surface)",
+          "inDegree": 4,
+          "outDegree": 0,
+          "totalDegree": 4
+        },
+        "C-18": {
+          "id": "C-18",
+          "layer": "C",
+          "title": "冷启动会话解耦：IDE Sidecar 自动复活与 Session 1 原生守护进程离线不对称 (Cold-Boot Session Asymmetry)",
+          "inDegree": 4,
+          "outDegree": 0,
+          "totalDegree": 4
+        },
+        "S-01": {
+          "id": "S-01",
+          "layer": "S",
+          "title": "四支柱零源码耦合、零外部 npm 依赖与单向回环态射架构 (Four-Pillar Zero Coupling & One-Way Loopback Morphisms)",
+          "inDegree": 2,
+          "outDegree": 7,
+          "totalDegree": 9
+        },
+        "S-02": {
+          "id": "S-02",
+          "layer": "S",
+          "title": "8 子集优雅降级与声明式 9 态导演状态机 (8-Subset Graceful Degradation & 9-State Director FSM)",
+          "inDegree": 3,
+          "outDegree": 7,
+          "totalDegree": 10
+        },
+        "S-03": {
+          "id": "S-03",
+          "layer": "S",
+          "title": "AI 操控接力棒协同策略与回归挥手反馈 (AI Control Baton Relay & Return Wave Cue)",
+          "inDegree": 5,
+          "outDegree": 7,
+          "totalDegree": 12
+        },
+        "S-04": {
+          "id": "S-04",
+          "layer": "S",
+          "title": "无污染临时租约账本与二层状态代数 DurableBase ⊕ VolatileOverlay(TTL) (Non-Contaminating Lease Ledger & Two-Layer State Algebra)",
+          "inDegree": 1,
+          "outDegree": 7,
+          "totalDegree": 8
+        },
+        "S-05": {
+          "id": "S-05",
+          "layer": "S",
+          "title": "按需跨端选角镜像、动态回声抑制窗与 stageOnly 安全跳过 (Opt-In Roster Mirroring, Dynamic Echo Suppression & stageOnly Skip)",
+          "inDegree": 1,
+          "outDegree": 10,
+          "totalDegree": 11
+        },
+        "S-06": {
+          "id": "S-06",
+          "layer": "S",
+          "title": "live-canvas 临时回环桥接、64-Hex 令牌认证与离线偏好单调 rev CAS (Ephemeral bridge.json, X-LC-Token & Offline ext_prefs CAS)",
+          "inDegree": 4,
+          "outDegree": 9,
+          "totalDegree": 13
+        },
+        "S-07": {
+          "id": "S-07",
+          "layer": "S",
+          "title": "IDE 实时画布 12 态伴随状态机、会话钩子流与日志脱敏 (Live-Canvas 12-State FSM, Hooks & Secret Redaction)",
+          "inDegree": 0,
+          "outDegree": 8,
+          "totalDegree": 8
+        },
+        "S-08": {
+          "id": "S-08",
+          "layer": "S",
+          "title": "桌面常驻桌宠原生 WebView2 宿主、10 态 FSM 与 camelCase 350ms 活动钩子 (Desktop-Pet Native Host, 10-State FSM & camelCase Activity Hook)",
+          "inDegree": 1,
+          "outDegree": 8,
+          "totalDegree": 9
+        },
+        "S-09": {
+          "id": "S-09",
+          "layer": "S",
+          "title": "全屏零焦点穿透特效叠层与 9 态追随动力学状态机 (Full-Screen Click-Through Overlay & 9-State Chasing FSM)",
+          "inDegree": 2,
+          "outDegree": 7,
+          "totalDegree": 9
+        },
+        "S-10": {
+          "id": "S-10",
+          "layer": "S",
+          "title": "被动注入标志位钩子与零键录隐私屏障 (Passive LLMHF_INJECTED/LLKHF_INJECTED Hooks & Zero-Keylog Shield)",
+          "inDegree": 2,
+          "outDegree": 6,
+          "totalDegree": 8
+        },
+        "S-11": {
+          "id": "S-11",
+          "layer": "S",
+          "title": "系统光标 RAII 守卫（OsCursorGuard + Panic/Drop SPI_SETCURSORS） (OS Cursor RAII Guard)",
+          "inDegree": 1,
+          "outDegree": 5,
+          "totalDegree": 6
+        },
+        "S-12": {
+          "id": "S-12",
+          "layer": "S",
+          "title": "人机让行灵动岛与 clear_preempt ACK 重试收敛协议 (Human-AI Yield Dynamic Island & clear_preempt Convergence)",
+          "inDegree": 2,
+          "outDegree": 7,
+          "totalDegree": 9
+        },
+        "S-13": {
+          "id": "S-13",
+          "layer": "S",
+          "title": "WDA_EXCLUDEFROMCAPTURE 与 DWM 刷新 /api/capture-mask 截图屏蔽契约 (Capture Exclusion & DWM-Flushed Capture Mask)",
+          "inDegree": 1,
+          "outDegree": 4,
+          "totalDegree": 5
+        },
+        "S-14": {
+          "id": "S-14",
+          "layer": "S",
+          "title": "5 大艺术流派 × 22 生命体开放名册、跨仓别名契约与自定义图集管线 (5×22 Open Art Roster, Cross-Repo Alias Parity & Custom Atlas)",
+          "inDegree": 2,
+          "outDegree": 6,
+          "totalDegree": 8
+        },
+        "S-15": {
+          "id": "S-15",
+          "layer": "S",
+          "title": "单层非叠加特效合成与几何边界约束 (Non-Stacking FX Composition: shadowMode, actorFxPolicy & Stage Bounds)",
+          "inDegree": 0,
+          "outDegree": 8,
+          "totalDegree": 8
+        },
+        "S-16": {
+          "id": "S-16",
+          "layer": "S",
+          "title": "Antigravity Sidecar 精确代理路由、离线图鉴回退与深色窄栏画布 (Sidecar Exact-Map Proxy, Offline Fallback & Dark Aux-Pane UI)",
+          "inDegree": 1,
+          "outDegree": 7,
+          "totalDegree": 8
+        },
+        "S-17a": {
+          "id": "S-17a",
+          "layer": "S",
+          "title": "单实例全局身份互斥与控制面复用 (Single-Instance Identity Mutex & Control-Plane Reuse)",
+          "inDegree": 2,
+          "outDegree": 3,
+          "totalDegree": 5
+        },
+        "S-17b": {
+          "id": "S-17b",
+          "layer": "S",
+          "title": "统一优雅停服与 Windows .exe 升级锁屏障 (Unified Graceful Shutdown & Windows .exe Upgrade Barrier)",
+          "inDegree": 1,
+          "outDegree": 4,
+          "totalDegree": 5
+        },
+        "S-17c": {
+          "id": "S-17c",
+          "layer": "S",
+          "title": "冷启动 / Session 1 按需守护进程唤醒 (Cold-Start / Session 1 Opt-In Daemon Wake)",
+          "inDegree": 1,
+          "outDegree": 5,
+          "totalDegree": 6
+        },
+        "S-17d": {
+          "id": "S-17d",
+          "layer": "S",
+          "title": "运行态桥接发现与 PID 活性快检探针 (Runtime Bridge/Discovery PID Liveness Probe)",
+          "inDegree": 0,
+          "outDegree": 4,
+          "totalDegree": 4
+        },
+        "S-18": {
+          "id": "S-18",
+          "layer": "S",
+          "title": "127.0.0.1 回环隔离、图片扩展名白名单与回环令牌鉴权 (Loopback Binding, Extension Allowlist & Token Auth)",
+          "inDegree": 1,
+          "outDegree": 3,
+          "totalDegree": 4
+        },
+        "S-19": {
+          "id": "S-19",
+          "layer": "S",
+          "title": "UTF-8 无 BOM 原子写盘与规范同步校验 (UTF-8 No-BOM Atomic Writes & Spec Sync Check)",
+          "inDegree": 3,
+          "outDegree": 5,
+          "totalDegree": 8
+        },
+        "S-20": {
+          "id": "S-20",
+          "layer": "S",
+          "title": "单仓抽象形式化 BFS 状态机与几何/动力学穷举模型检测 (Single-Repo Formal Abstract BFS & Kinematics Checkers)",
+          "inDegree": 0,
+          "outDegree": 6,
+          "totalDegree": 6
+        },
+        "S-21": {
+          "id": "S-21",
+          "layer": "S",
+          "title": "Fail-Closed 全栈排除法架构知识图谱静态红线审计门禁 (Fail-Closed Full-Stack Static KG Redline Audit Gates)",
+          "inDegree": 1,
+          "outDegree": 5,
+          "totalDegree": 6
+        },
+        "S-22": {
+          "id": "S-22",
+          "layer": "S",
+          "title": "零依赖原生节点冒烟测试套件、黄金快照契约与严格插件清单校验 (Zero-Dep Smoke Suites, Golden Contracts & Strict Manifests)",
+          "inDegree": 0,
+          "outDegree": 8,
+          "totalDegree": 8
+        },
+        "S-23": {
+          "id": "S-23",
+          "layer": "S",
+          "title": "唯一合法 OS 键鼠执行边界与原子按键锁存回收 (Single Legal OS-Input Executor & Atomic Latch Cleanup)",
+          "inDegree": 2,
+          "outDegree": 8,
+          "totalDegree": 10
+        },
+        "S-24": {
+          "id": "S-24",
+          "layer": "S",
+          "title": "声明式 Eager MCP 工具面与 rules/AGENTS.md 代理红线护栏 (Eager MCP Tool Surface & AGENTS.md Guardrails)",
+          "inDegree": 0,
+          "outDegree": 8,
+          "totalDegree": 8
+        },
+        "M-01": {
+          "id": "M-01",
+          "layer": "M",
+          "title": "live-canvas 12 态伴随 FSM 穷举 BFS 与 3528 组栖息/边界几何验证",
+          "inDegree": 3,
+          "outDegree": 0,
+          "totalDegree": 3
+        },
+        "M-02": {
+          "id": "M-02",
+          "layer": "M",
+          "title": "desktop-pet 10 态 FSM、5×22 名册与 144 组舞台边界模型检测",
+          "inDegree": 4,
+          "outDegree": 0,
+          "totalDegree": 4
+        },
+        "M-03": {
+          "id": "M-03",
+          "layer": "M",
+          "title": "stage-fx 9 态 FSM、12 不变量与 200 目标追随动力学精度验证",
+          "inDegree": 6,
+          "outDegree": 0,
+          "totalDegree": 6
+        },
+        "M-04": {
+          "id": "M-04",
+          "layer": "M",
+          "title": "pet-director 9 态 FSM 与 8/8 在线子集优雅降级完备性检测",
+          "inDegree": 5,
+          "outDegree": 0,
+          "totalDegree": 5
+        },
+        "M-05": {
+          "id": "M-05",
+          "layer": "M",
+          "title": "computer-control 动作生命周期、按键锁存与让行收敛双 BFS 验证",
+          "inDegree": 3,
+          "outDegree": 0,
+          "totalDegree": 3
+        },
+        "M-06a": {
+          "id": "M-06a",
+          "layer": "M",
+          "title": "live-canvas 真实本地回环、零忙等与扩展集成冒烟测试 (16/16)",
+          "inDegree": 4,
+          "outDegree": 0,
+          "totalDegree": 4
+        },
+        "M-06b": {
+          "id": "M-06b",
+          "layer": "M",
+          "title": "desktop-pet 真实二进制、camelCase 钩子、二层租约、捕获遮罩与零信任冒烟测试 (12/12)",
+          "inDegree": 3,
+          "outDegree": 1,
+          "totalDegree": 4
+        },
+        "M-06c": {
+          "id": "M-06c",
+          "layer": "M",
+          "title": "stage-fx 真实 Rust 二进制、单实例互斥、零信任与 SIGKILL 光标复原冒烟测试 (12/12)",
+          "inDegree": 3,
+          "outDegree": 1,
+          "totalDegree": 4
+        },
+        "M-06d": {
+          "id": "M-06d",
+          "layer": "M",
+          "title": "pet-director 黄金快照、ACK 租约、零信任令牌、一键拉起与路由一致冒烟测试 (16/16)",
+          "inDegree": 4,
+          "outDegree": 1,
+          "totalDegree": 5
+        },
+        "M-06e": {
+          "id": "M-06e",
+          "layer": "M",
+          "title": "computer-control 规范、真实 Win32 GUI、统一截屏遮罩与 RPC 一致性冒烟测试 (11/11)",
+          "inDegree": 3,
+          "outDegree": 0,
+          "totalDegree": 3
+        },
+        "M-07": {
+          "id": "M-07",
+          "layer": "M",
+          "title": "规范副本同步与 UTF-8 无 BOM 清单完整性校验",
+          "inDegree": 2,
+          "outDegree": 0,
+          "totalDegree": 2
+        },
+        "M-08": {
+          "id": "M-08",
+          "layer": "M",
+          "title": "stageOnly 跨端安全跳过守卫 (minimal-reticle / stealth-minimal)",
+          "inDegree": 1,
+          "outDegree": 0,
+          "totalDegree": 1
+        },
+        "M-09": {
+          "id": "M-09",
+          "layer": "M",
+          "title": "系统光标 SIGKILL 哨兵复原、零键录丢弃与敏感日志脱敏自动化门禁",
+          "inDegree": 3,
+          "outDegree": 2,
+          "totalDegree": 5
+        },
+        "M-10": {
+          "id": "M-10",
+          "layer": "M",
+          "title": "窄栏 Aux-Pane 深色主题抗覆写、零 CDN、内联 JS 与非叠加合成自动化视觉 QA 门禁",
+          "inDegree": 3,
+          "outDegree": 2,
+          "totalDegree": 5
+        },
+        "M-11": {
+          "id": "M-11",
+          "layer": "M",
+          "title": "computer-control 含 Rust 源码静态知识图谱红线审计 (4/4 Redlines)",
+          "inDegree": 3,
+          "outDegree": 0,
+          "totalDegree": 3
+        },
+        "M-12": {
+          "id": "M-12",
+          "layer": "M",
+          "title": "无污染租约还原与 SIGKILL / 并发存盘防污染覆盖率",
+          "inDegree": 1,
+          "outDegree": 1,
+          "totalDegree": 2
+        },
+        "M-13": {
+          "id": "M-13",
+          "layer": "M",
+          "title": "视觉截屏防污染与 GDI / compound_eye / watch_diff Mask-ACK 覆盖率",
+          "inDegree": 1,
+          "outDegree": 1,
+          "totalDegree": 2
+        },
+        "M-14": {
+          "id": "M-14",
+          "layer": "M",
+          "title": "live-canvas 离线偏好写盘一致性与 bridge.json 陈旧活性检测",
+          "inDegree": 3,
+          "outDegree": 1,
+          "totalDegree": 4
+        },
+        "M-15": {
+          "id": "M-15",
+          "layer": "M",
+          "title": "跨端名册镜像同步回声抑制与投递失败稳定性",
+          "inDegree": 1,
+          "outDegree": 1,
+          "totalDegree": 2
+        },
+        "M-16": {
+          "id": "M-16",
+          "layer": "M",
+          "title": "本地回环 HTTP 跨站防护（Origin 白名单与回环令牌覆盖度）",
+          "inDegree": 2,
+          "outDegree": 1,
+          "totalDegree": 3
+        },
+        "M-17": {
+          "id": "M-17",
+          "layer": "M",
+          "title": "Antigravity Sidecar SDK 载荷、查询转发与卸载信标契约完整度",
+          "inDegree": 2,
+          "outDegree": 1,
+          "totalDegree": 3
+        },
+        "M-18": {
+          "id": "M-18",
+          "layer": "M",
+          "title": "实机 pet-director ↔ stage-fx-overlay.exe AI 操控接力棒在线契约测试",
+          "inDegree": 1,
+          "outDegree": 1,
+          "totalDegree": 2
+        },
+        "M-19": {
+          "id": "M-19",
+          "layer": "M",
+          "title": "stage-fx Sidecar 与 MCP 跨入口单实例收敛验证",
+          "inDegree": 2,
+          "outDegree": 1,
+          "totalDegree": 3
+        },
+        "M-20": {
+          "id": "M-20",
+          "layer": "M",
+          "title": "四支柱 5×22 名册别名与 6 套导演预设跨仓契约一致门禁",
+          "inDegree": 2,
+          "outDegree": 1,
+          "totalDegree": 3
+        },
+        "M-21": {
+          "id": "M-21",
+          "layer": "M",
+          "title": "全栈语言与目录静态 KG 红线扫描覆盖率（.rs / sidecars / ui / server）",
+          "inDegree": 3,
+          "outDegree": 1,
+          "totalDegree": 4
+        },
+        "M-22": {
+          "id": "M-22",
+          "layer": "M",
+          "title": "ui/*.html ↔ 守护进程 ↔ sidecars/canvas/main.mjs 精确路由一致性静态门禁",
+          "inDegree": 1,
+          "outDegree": 1,
+          "totalDegree": 2
+        },
+        "M-23": {
+          "id": "M-23",
+          "layer": "M",
+          "title": "Windows 零文件锁优雅停服升级生命周期门禁",
+          "inDegree": 1,
+          "outDegree": 1,
+          "totalDegree": 2
+        },
+        "M-24": {
+          "id": "M-24",
+          "layer": "M",
+          "title": "系统冷重启后分离式守护进程就绪度与一键编排拉起验证",
+          "inDegree": 1,
+          "outDegree": 1,
+          "totalDegree": 2
+        },
+        "M-25": {
+          "id": "M-25",
+          "layer": "M",
+          "title": "desktop-pet 真实 Antigravity camelCase activity-hook.mjs 契约神谕 (NEW-01)",
+          "inDegree": 1,
+          "outDegree": 1,
+          "totalDegree": 2
+        },
+        "M-26": {
+          "id": "M-26",
+          "layer": "M",
+          "title": "computer-control 真实让行收敛 clear_preempt -> 重试端到端神谕 (NEW-02)",
+          "inDegree": 1,
+          "outDegree": 1,
+          "totalDegree": 2
+        },
+        "MM-01": {
+          "id": "MM-01",
+          "layer": "MM",
+          "title": "声明式跨边界协议契约 & 黄金快照回放 (Declarative Cross-Boundary Protocol Contracts & Golden Snapshot Replay)",
+          "inDegree": 10,
+          "outDegree": 0,
+          "totalDegree": 10
+        },
+        "MM-02": {
+          "id": "MM-02",
+          "layer": "MM",
+          "title": "二层状态代数（DurableBase ⊕ VolatileOverlay(TTL)）+ ACK 先于提交 (Two-Layer State Algebra & ACK-Before-Commit)",
+          "inDegree": 6,
+          "outDegree": 0,
+          "totalDegree": 6
+        },
+        "MM-03": {
+          "id": "MM-03",
+          "layer": "MM",
+          "title": "单一控制面、统一生命周期协议与并发隔离 (Single Control Plane, Unified Lifecycle Protocol & Concurrency Isolation)",
+          "inDegree": 10,
+          "outDegree": 0,
+          "totalDegree": 10
+        },
+        "MM-04": {
+          "id": "MM-04",
+          "layer": "MM",
+          "title": "本地回环零信任安全基线 & 截屏管线统一中间件 (Localhost Zero-Trust Security Baseline & Unified Capture-Mask Middleware)",
+          "inDegree": 4,
+          "outDegree": 0,
+          "totalDegree": 4
+        },
+        "MM-05": {
+          "id": "MM-05",
+          "layer": "MM",
+          "title": "审计器 Fail-Closed 元防呆（排除法全量扫描 + 最小命中率门禁） (Fail-Closed Meta-Auditor Poka-Yoke)",
+          "inDegree": 5,
+          "outDegree": 0,
+          "totalDegree": 5
+        },
+        "MM-06": {
+          "id": "MM-06",
+          "layer": "MM",
+          "title": "因果拓扑分级与双门禁价值加权治理底座 (Causal-Topology Tiered & Dual-Gate Value-Weighted Governance Base)",
+          "inDegree": 5,
+          "outDegree": 0,
+          "totalDegree": 5
+        },
+        "T-01": {
+          "id": "T-01",
+          "layer": "T",
+          "title": "AI 实时行动可视化 (N-02) ⚔️ 人类零抢焦静默主权 (N-01)",
+          "inDegree": 0,
+          "outDegree": 4,
+          "totalDegree": 4
+        },
+        "T-02": {
+          "id": "T-02",
+          "layer": "T",
+          "title": "鲜活审美陪伴与全屏特效 (N-04) ⚔️ 视觉截屏零像素污染 (N-06)",
+          "inDegree": 0,
+          "outDegree": 2,
+          "totalDegree": 2
+        },
+        "T-03": {
+          "id": "T-03",
+          "layer": "T",
+          "title": "跨端统一编排与选角联动 (N-14) ⚔️ 零源码耦合与任意子集自治 (N-09)",
+          "inDegree": 0,
+          "outDegree": 4,
+          "totalDegree": 4
+        },
+        "T-04": {
+          "id": "T-04",
+          "layer": "T",
+          "title": "AI 接管期间动态隐匿桌宠 (N-05) ⚔️ 用户持久配置无损不可污染 (N-07)",
+          "inDegree": 0,
+          "outDegree": 1,
+          "totalDegree": 1
+        },
+        "T-05": {
+          "id": "T-05",
+          "layer": "T",
+          "title": "毫秒级人机让行感知 (N-13) ⚔️ 零键录隐私红线 (C-04)",
+          "inDegree": 0,
+          "outDegree": 2,
+          "totalDegree": 2
+        },
+        "T-06": {
+          "id": "T-06",
+          "layer": "T",
+          "title": "自定义纯净 FX 指针美学 (N-04) ⚔️ Win32 全局光标崩溃/SIGKILL 粘滞风险 (C-05)",
+          "inDegree": 0,
+          "outDegree": 2,
+          "totalDegree": 2
+        },
+        "T-07": {
+          "id": "T-07",
+          "layer": "T",
+          "title": "IDE 侧栏零摩擦原生控制台 (N-08) ⚔️ sidecar_sdk 精确 Map 路由限制 (C-06)",
+          "inDegree": 0,
+          "outDegree": 1,
+          "totalDegree": 1
+        },
+        "T-08": {
+          "id": "T-08",
+          "layer": "T",
+          "title": "开放零胶水本地回环协作 (N-10) ⚔️ 浏览器跨站回环攻击面 (C-17)",
+          "inDegree": 0,
+          "outDegree": 2,
+          "totalDegree": 2
+        },
+        "T-09": {
+          "id": "T-09",
+          "layer": "T",
+          "title": "无痛冷启动与平滑热升级 (N-12) ⚔️ Windows 运行态 .exe 文件独占锁 (C-02)",
+          "inDegree": 0,
+          "outDegree": 4,
+          "totalDegree": 4
+        },
+        "T-10": {
+          "id": "T-10",
+          "layer": "T",
+          "title": "范畴论零源码耦合 (C-09) ⚔️ 跨仓线缆/Hook/RPC 与规范契约漂移 (C-16a / C-16b)",
+          "inDegree": 0,
+          "outDegree": 5,
+          "totalDegree": 5
+        }
+      }
+    },
+    "topHubs": [
+      {
+        "id": "S-06",
+        "layer": "S",
+        "title": "live-canvas 临时回环桥接、64-Hex 令牌认证与离线偏好单调 rev CAS (Ephemeral bridge.json, X-LC-Token & Offline ext_prefs CAS)",
+        "inDegree": 4,
+        "outDegree": 9,
+        "totalDegree": 13
+      },
+      {
+        "id": "S-03",
+        "layer": "S",
+        "title": "AI 操控接力棒协同策略与回归挥手反馈 (AI Control Baton Relay & Return Wave Cue)",
+        "inDegree": 5,
+        "outDegree": 7,
+        "totalDegree": 12
+      },
+      {
+        "id": "S-05",
+        "layer": "S",
+        "title": "按需跨端选角镜像、动态回声抑制窗与 stageOnly 安全跳过 (Opt-In Roster Mirroring, Dynamic Echo Suppression & stageOnly Skip)",
+        "inDegree": 1,
+        "outDegree": 10,
+        "totalDegree": 11
+      },
+      {
+        "id": "MM-01",
+        "layer": "MM",
+        "title": "声明式跨边界协议契约 & 黄金快照回放 (Declarative Cross-Boundary Protocol Contracts & Golden Snapshot Replay)",
+        "inDegree": 10,
+        "outDegree": 0,
+        "totalDegree": 10
+      },
+      {
+        "id": "MM-03",
+        "layer": "MM",
+        "title": "单一控制面、统一生命周期协议与并发隔离 (Single Control Plane, Unified Lifecycle Protocol & Concurrency Isolation)",
+        "inDegree": 10,
+        "outDegree": 0,
+        "totalDegree": 10
+      },
+      {
+        "id": "S-02",
+        "layer": "S",
+        "title": "8 子集优雅降级与声明式 9 态导演状态机 (8-Subset Graceful Degradation & 9-State Director FSM)",
+        "inDegree": 3,
+        "outDegree": 7,
+        "totalDegree": 10
+      },
+      {
+        "id": "S-23",
+        "layer": "S",
+        "title": "唯一合法 OS 键鼠执行边界与原子按键锁存回收 (Single Legal OS-Input Executor & Atomic Latch Cleanup)",
+        "inDegree": 2,
+        "outDegree": 8,
+        "totalDegree": 10
+      },
+      {
+        "id": "N-06",
+        "layer": "N",
+        "title": "截图洁净度与隐私边界保护 (Screenshot Cleanliness & Privacy Boundary)",
+        "inDegree": 6,
+        "outDegree": 3,
+        "totalDegree": 9
+      },
+      {
+        "id": "N-09",
+        "layer": "N",
+        "title": "任意子集独立运行与优雅降级 (Graceful Partial-Surface Independence)",
+        "inDegree": 6,
+        "outDegree": 3,
+        "totalDegree": 9
+      },
+      {
+        "id": "N-10",
+        "layer": "N",
+        "title": "零胶水可维护性与长期演化性 (Zero-Glue Maintainability & Architectural Evolvability)",
+        "inDegree": 5,
+        "outDegree": 4,
+        "totalDegree": 9
+      }
+    ],
+    "concentrationAlerts": [],
+    "secondaryWatchHubs": [
+      {
+        "strategyId": "S-06",
+        "title": "live-canvas 临时回环桥接、64-Hex 令牌认证与离线偏好单调 rev CAS (Ephemeral bridge.json, X-LC-Token & Offline ext_prefs CAS)",
+        "layer": "protocol_ipc",
+        "plugins": [
+          "P-LC",
+          "P-PD"
+        ],
+        "satisfiesCount": 3,
+        "satisfiesTargets": [
+          "N-06",
+          "N-09",
+          "N-14"
+        ],
+        "mitigatesCount": 3,
+        "mitigatesTargets": [
+          "C-10",
+          "C-13",
+          "C-17"
+        ],
+        "combinedResponsibilities": 6,
+        "verifiedByCount": 3,
+        "linkedFindings": [
+          {
+            "id": "PYF-07",
+            "severity": "P1",
+            "status": "verified_guarded",
+            "metaMechanismId": "MM-03"
+          }
+        ]
+      },
+      {
+        "strategyId": "S-08",
+        "title": "桌面常驻桌宠原生 WebView2 宿主、10 态 FSM 与 camelCase 350ms 活动钩子 (Desktop-Pet Native Host, 10-State FSM & camelCase Activity Hook)",
+        "layer": "kernel_fsm",
+        "plugins": [
+          "P-DP"
+        ],
+        "satisfiesCount": 2,
+        "satisfiesTargets": [
+          "N-02",
+          "N-03"
+        ],
+        "mitigatesCount": 3,
+        "mitigatesTargets": [
+          "C-01",
+          "C-08",
+          "C-16a"
+        ],
+        "combinedResponsibilities": 5,
+        "verifiedByCount": 3,
+        "linkedFindings": [
+          {
+            "id": "PYF-06",
+            "severity": "P1",
+            "status": "verified_guarded",
+            "metaMechanismId": "MM-04"
+          },
+          {
+            "id": "PYF-16",
+            "severity": "P0",
+            "status": "verified_guarded",
+            "metaMechanismId": "MM-01"
+          }
+        ]
+      },
+      {
+        "strategyId": "S-09",
+        "title": "全屏零焦点穿透特效叠层与 9 态追随动力学状态机 (Full-Screen Click-Through Overlay & 9-State Chasing FSM)",
+        "layer": "kernel_fsm",
+        "plugins": [
+          "P-SF"
+        ],
+        "satisfiesCount": 3,
+        "satisfiesTargets": [
+          "N-01",
+          "N-02",
+          "N-05"
+        ],
+        "mitigatesCount": 2,
+        "mitigatesTargets": [
+          "C-01",
+          "C-03"
+        ],
+        "combinedResponsibilities": 5,
+        "verifiedByCount": 2,
+        "linkedFindings": []
+      },
+      {
+        "strategyId": "S-23",
+        "title": "唯一合法 OS 键鼠执行边界与原子按键锁存回收 (Single Legal OS-Input Executor & Atomic Latch Cleanup)",
+        "layer": "architecture",
+        "plugins": [
+          "P-CC"
+        ],
+        "satisfiesCount": 3,
+        "satisfiesTargets": [
+          "N-01",
+          "N-11",
+          "N-13"
+        ],
+        "mitigatesCount": 2,
+        "mitigatesTargets": [
+          "C-01",
+          "C-04"
+        ],
+        "combinedResponsibilities": 5,
+        "verifiedByCount": 3,
+        "linkedFindings": [
+          {
+            "id": "PYF-06",
+            "severity": "P1",
+            "status": "verified_guarded",
+            "metaMechanismId": "MM-04"
+          }
+        ]
+      }
+    ],
+    "antiShielding": {
+      "perNeed": [
+        {
+          "id": "N-01",
+          "priority": "P0",
+          "title": "人类绝对主权与消极自由 (Human Sovereignty & Negative Liberty)",
+          "reachableMetricsCount": 12,
+          "nonFormalMetricsCount": 9,
+          "formalAbstractMetricsCount": 3,
+          "rawVerifiedCount": 12,
+          "rawVerifiedPct": 100,
+          "liveCount": 9,
+          "unshieldedAutomatedCount": 9,
+          "unshieldedLiveOfAllPct": 75,
+          "unshieldedAutomatedPct": 75,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 25,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 3,
+            "automated_live": 9
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-02",
+          "priority": "P0",
+          "title": "AI 实时行动可观测性与跨端接力连贯性 (Real-Time AI Observability & Baton Continuity)",
+          "reachableMetricsCount": 12,
+          "nonFormalMetricsCount": 8,
+          "formalAbstractMetricsCount": 4,
+          "rawVerifiedCount": 12,
+          "rawVerifiedPct": 100,
+          "liveCount": 8,
+          "unshieldedAutomatedCount": 8,
+          "unshieldedLiveOfAllPct": 66.7,
+          "unshieldedAutomatedPct": 66.7,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 33.3,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 4,
+            "automated_live": 8
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-03",
+          "priority": "P2",
+          "title": "低打扰情感陪伴与认知减负 (Distraction-Free Emotional Companionship)",
+          "reachableMetricsCount": 9,
+          "nonFormalMetricsCount": 6,
+          "formalAbstractMetricsCount": 3,
+          "rawVerifiedCount": 9,
+          "rawVerifiedPct": 100,
+          "liveCount": 6,
+          "unshieldedAutomatedCount": 6,
+          "unshieldedLiveOfAllPct": 66.7,
+          "unshieldedAutomatedPct": 66.7,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 33.3,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 3,
+            "automated_live": 6
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-04",
+          "priority": "P2",
+          "title": "审美工艺与个性化自我表达 (Aesthetic Craft & Self-Expression)",
+          "reachableMetricsCount": 5,
+          "nonFormalMetricsCount": 2,
+          "formalAbstractMetricsCount": 3,
+          "rawVerifiedCount": 5,
+          "rawVerifiedPct": 100,
+          "liveCount": 2,
+          "unshieldedAutomatedCount": 2,
+          "unshieldedLiveOfAllPct": 40,
+          "unshieldedAutomatedPct": 40,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 60,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 3,
+            "automated_live": 2
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-05",
+          "priority": "P1",
+          "title": "零视觉污染与单层清晰合成 (Zero Visual Pollution & Non-Stacking Clarity)",
+          "reachableMetricsCount": 12,
+          "nonFormalMetricsCount": 8,
+          "formalAbstractMetricsCount": 4,
+          "rawVerifiedCount": 12,
+          "rawVerifiedPct": 100,
+          "liveCount": 8,
+          "unshieldedAutomatedCount": 8,
+          "unshieldedLiveOfAllPct": 66.7,
+          "unshieldedAutomatedPct": 66.7,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 33.3,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 4,
+            "automated_live": 8
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-06",
+          "priority": "P0",
+          "title": "截图洁净度与隐私边界保护 (Screenshot Cleanliness & Privacy Boundary)",
+          "reachableMetricsCount": 9,
+          "nonFormalMetricsCount": 7,
+          "formalAbstractMetricsCount": 2,
+          "rawVerifiedCount": 9,
+          "rawVerifiedPct": 100,
+          "liveCount": 7,
+          "unshieldedAutomatedCount": 7,
+          "unshieldedLiveOfAllPct": 77.8,
+          "unshieldedAutomatedPct": 77.8,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 22.2,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 7,
+            "formal_abstract": 2
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-07",
+          "priority": "P0",
+          "title": "无损可逆与用户偏好绝对安全 (Non-Destructive Reversibility & Preference Safety)",
+          "reachableMetricsCount": 6,
+          "nonFormalMetricsCount": 4,
+          "formalAbstractMetricsCount": 2,
+          "rawVerifiedCount": 6,
+          "rawVerifiedPct": 100,
+          "liveCount": 4,
+          "unshieldedAutomatedCount": 4,
+          "unshieldedLiveOfAllPct": 66.7,
+          "unshieldedAutomatedPct": 66.7,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 33.3,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 2,
+            "automated_live": 4
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-08",
+          "priority": "P1",
+          "title": "IDE 原生零摩擦配置体验 (Zero-Friction IDE-Native Configuration)",
+          "reachableMetricsCount": 8,
+          "nonFormalMetricsCount": 8,
+          "formalAbstractMetricsCount": 0,
+          "rawVerifiedCount": 8,
+          "rawVerifiedPct": 100,
+          "liveCount": 8,
+          "unshieldedAutomatedCount": 8,
+          "unshieldedLiveOfAllPct": 100,
+          "unshieldedAutomatedPct": 100,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 0,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 8
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-09",
+          "priority": "P1",
+          "title": "任意子集独立运行与优雅降级 (Graceful Partial-Surface Independence)",
+          "reachableMetricsCount": 8,
+          "nonFormalMetricsCount": 7,
+          "formalAbstractMetricsCount": 1,
+          "rawVerifiedCount": 8,
+          "rawVerifiedPct": 100,
+          "liveCount": 7,
+          "unshieldedAutomatedCount": 7,
+          "unshieldedLiveOfAllPct": 87.5,
+          "unshieldedAutomatedPct": 87.5,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 12.5,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 7,
+            "formal_abstract": 1
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-10",
+          "priority": "P1",
+          "title": "零胶水可维护性与长期演化性 (Zero-Glue Maintainability & Architectural Evolvability)",
+          "reachableMetricsCount": 10,
+          "nonFormalMetricsCount": 10,
+          "formalAbstractMetricsCount": 0,
+          "rawVerifiedCount": 10,
+          "rawVerifiedPct": 100,
+          "liveCount": 10,
+          "unshieldedAutomatedCount": 10,
+          "unshieldedLiveOfAllPct": 100,
+          "unshieldedAutomatedPct": 100,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 0,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 10
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-11",
+          "priority": "P0",
+          "title": "确定性可预测行为与异常/退出安全 (Deterministic Predictability & Crash/Exit Safety)",
+          "reachableMetricsCount": 10,
+          "nonFormalMetricsCount": 5,
+          "formalAbstractMetricsCount": 5,
+          "rawVerifiedCount": 10,
+          "rawVerifiedPct": 100,
+          "liveCount": 5,
+          "unshieldedAutomatedCount": 5,
+          "unshieldedLiveOfAllPct": 50,
+          "unshieldedAutomatedPct": 50,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 50,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 5,
+            "automated_live": 5
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-12",
+          "priority": "P1",
+          "title": "无痛冷启动、单实例与平滑升级运维 (Frictionless Cold-Start, Single-Instance & Safe Upgrade)",
+          "reachableMetricsCount": 3,
+          "nonFormalMetricsCount": 3,
+          "formalAbstractMetricsCount": 0,
+          "rawVerifiedCount": 3,
+          "rawVerifiedPct": 100,
+          "liveCount": 3,
+          "unshieldedAutomatedCount": 3,
+          "unshieldedLiveOfAllPct": 100,
+          "unshieldedAutomatedPct": 100,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 0,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 3
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-13",
+          "priority": "P0",
+          "title": "人机协作让行与礼貌重试沟通 (Polite Human-AI Yield & Retry Dialogue)",
+          "reachableMetricsCount": 5,
+          "nonFormalMetricsCount": 3,
+          "formalAbstractMetricsCount": 2,
+          "rawVerifiedCount": 5,
+          "rawVerifiedPct": 100,
+          "liveCount": 3,
+          "unshieldedAutomatedCount": 3,
+          "unshieldedLiveOfAllPct": 60,
+          "unshieldedAutomatedPct": 60,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 40,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 2,
+            "automated_live": 3
+          },
+          "flagged": false
+        },
+        {
+          "id": "N-14",
+          "priority": "P1",
+          "title": "跨端名册语义一致与按需同步 (Cross-Surface Roster Semantic Consistency & Optional Sync)",
+          "reachableMetricsCount": 9,
+          "nonFormalMetricsCount": 7,
+          "formalAbstractMetricsCount": 2,
+          "rawVerifiedCount": 9,
+          "rawVerifiedPct": 100,
+          "liveCount": 7,
+          "unshieldedAutomatedCount": 7,
+          "unshieldedLiveOfAllPct": 77.8,
+          "unshieldedAutomatedPct": 77.8,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 22.2,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 2,
+            "automated_live": 7
+          },
+          "flagged": false
+        }
+      ],
+      "perConstraint": [
+        {
+          "id": "C-01",
+          "severity": "hard_physical",
+          "title": "Win32 交互桌面会话隔离 (Win32 Session 1 Interactive Desktop Boundary)",
+          "reachableMetricsCount": 9,
+          "nonFormalMetricsCount": 6,
+          "formalAbstractMetricsCount": 3,
+          "rawVerifiedCount": 9,
+          "rawVerifiedPct": 100,
+          "liveCount": 6,
+          "unshieldedAutomatedCount": 6,
+          "unshieldedLiveOfAllPct": 66.7,
+          "unshieldedAutomatedPct": 66.7,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 33.3,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 3,
+            "automated_live": 6
+          },
+          "isCritical": true,
+          "flagged": false
+        },
+        {
+          "id": "C-02",
+          "severity": "hard_physical",
+          "title": "Windows NTFS 运行态 .exe 二进制文件独占锁 (Windows Running .exe File Lock)",
+          "reachableMetricsCount": 1,
+          "nonFormalMetricsCount": 1,
+          "formalAbstractMetricsCount": 0,
+          "rawVerifiedCount": 1,
+          "rawVerifiedPct": 100,
+          "liveCount": 1,
+          "unshieldedAutomatedCount": 1,
+          "unshieldedLiveOfAllPct": 100,
+          "unshieldedAutomatedPct": 100,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 0,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 1
+          },
+          "isCritical": true,
+          "flagged": false
+        },
+        {
+          "id": "C-03",
+          "severity": "hard_physical",
+          "title": "DWM 透明分层穿透与 WDA_EXCLUDEFROMCAPTURE 截屏边界 (DWM Layered Click-Through & Capture Exclusion)",
+          "reachableMetricsCount": 3,
+          "nonFormalMetricsCount": 2,
+          "formalAbstractMetricsCount": 1,
+          "rawVerifiedCount": 3,
+          "rawVerifiedPct": 100,
+          "liveCount": 2,
+          "unshieldedAutomatedCount": 2,
+          "unshieldedLiveOfAllPct": 66.7,
+          "unshieldedAutomatedPct": 66.7,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 33.3,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 1,
+            "automated_live": 2
+          },
+          "isCritical": true,
+          "flagged": false
+        },
+        {
+          "id": "C-04",
+          "severity": "security_redline",
+          "title": "注入标志识别与零键录/零 OS 注入安全红线 (LLMHF_INJECTED/LLKHF_INJECTED vs Zero Keylog & Zero Injection)",
+          "reachableMetricsCount": 6,
+          "nonFormalMetricsCount": 4,
+          "formalAbstractMetricsCount": 2,
+          "rawVerifiedCount": 6,
+          "rawVerifiedPct": 100,
+          "liveCount": 4,
+          "unshieldedAutomatedCount": 4,
+          "unshieldedLiveOfAllPct": 66.7,
+          "unshieldedAutomatedPct": 66.7,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 33.3,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 2,
+            "automated_live": 4
+          },
+          "isCritical": true,
+          "flagged": false
+        },
+        {
+          "id": "C-05",
+          "severity": "hard_physical",
+          "title": "Win32 全局系统光标替换的崩溃/SIGKILL 粘滞风险 (Global OS Cursor Replacement Crash & SIGKILL Risk)",
+          "reachableMetricsCount": 2,
+          "nonFormalMetricsCount": 1,
+          "formalAbstractMetricsCount": 1,
+          "rawVerifiedCount": 2,
+          "rawVerifiedPct": 100,
+          "liveCount": 1,
+          "unshieldedAutomatedCount": 1,
+          "unshieldedLiveOfAllPct": 50,
+          "unshieldedAutomatedPct": 50,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 50,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 1,
+            "automated_live": 1
+          },
+          "isCritical": true,
+          "flagged": false
+        },
+        {
+          "id": "C-06",
+          "severity": "host_contract",
+          "title": "Antigravity sidecar_sdk 精确路径 Map 路由限制 (sidecar_sdk Exact-Path Map Routing)",
+          "reachableMetricsCount": 3,
+          "nonFormalMetricsCount": 3,
+          "formalAbstractMetricsCount": 0,
+          "rawVerifiedCount": 3,
+          "rawVerifiedPct": 100,
+          "liveCount": 3,
+          "unshieldedAutomatedCount": 3,
+          "unshieldedLiveOfAllPct": 100,
+          "unshieldedAutomatedPct": 100,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 0,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 3
+          },
+          "isCritical": false,
+          "flagged": false
+        },
+        {
+          "id": "C-07",
+          "severity": "host_contract",
+          "title": "sidecar_sdk 认证令牌、仅 JSON POST 与 preload.js 窄栏样式覆写 (sidecar_sdk Token, JSON-Only POST & #fafafa / ~480px Aux-Pane)",
+          "reachableMetricsCount": 3,
+          "nonFormalMetricsCount": 3,
+          "formalAbstractMetricsCount": 0,
+          "rawVerifiedCount": 3,
+          "rawVerifiedPct": 100,
+          "liveCount": 3,
+          "unshieldedAutomatedCount": 3,
+          "unshieldedLiveOfAllPct": 100,
+          "unshieldedAutomatedPct": 100,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 0,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 3
+          },
+          "isCritical": false,
+          "flagged": false
+        },
+        {
+          "id": "C-08",
+          "severity": "hard_physical",
+          "title": "WebView2 透明 Canvas2D 帧率预算与非叠加合成约束 (WebView2 30/60fps Canvas Compositing & Non-Stacking FX)",
+          "reachableMetricsCount": 6,
+          "nonFormalMetricsCount": 3,
+          "formalAbstractMetricsCount": 3,
+          "rawVerifiedCount": 6,
+          "rawVerifiedPct": 100,
+          "liveCount": 3,
+          "unshieldedAutomatedCount": 3,
+          "unshieldedLiveOfAllPct": 50,
+          "unshieldedAutomatedPct": 50,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 50,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 3,
+            "automated_live": 3
+          },
+          "isCritical": true,
+          "flagged": false
+        },
+        {
+          "id": "C-09",
+          "severity": "architectural_invariant",
+          "title": "范畴论零源码耦合与纯内核边界不变量 (Category-Theoretic Zero Source Coupling Across Pillars 1–4)",
+          "reachableMetricsCount": 3,
+          "nonFormalMetricsCount": 3,
+          "formalAbstractMetricsCount": 0,
+          "rawVerifiedCount": 3,
+          "rawVerifiedPct": 100,
+          "liveCount": 3,
+          "unshieldedAutomatedCount": 3,
+          "unshieldedLiveOfAllPct": 100,
+          "unshieldedAutomatedPct": 100,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 0,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 3
+          },
+          "isCritical": false,
+          "flagged": false
+        },
+        {
+          "id": "C-10",
+          "severity": "hard_physical",
+          "title": "UTF-8 无 BOM 跨语言读写与 NTFS 无锁写竞争约束 (UTF-8 No-BOM & Cross-Process Preference Write Contention)",
+          "reachableMetricsCount": 4,
+          "nonFormalMetricsCount": 4,
+          "formalAbstractMetricsCount": 0,
+          "rawVerifiedCount": 4,
+          "rawVerifiedPct": 100,
+          "liveCount": 4,
+          "unshieldedAutomatedCount": 4,
+          "unshieldedLiveOfAllPct": 100,
+          "unshieldedAutomatedPct": 100,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 0,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 4
+          },
+          "isCritical": true,
+          "flagged": false
+        },
+        {
+          "id": "C-11",
+          "severity": "architectural_invariant",
+          "title": "零外部 npm 运行时依赖约束 (Zero External npm Dependencies)",
+          "reachableMetricsCount": 8,
+          "nonFormalMetricsCount": 8,
+          "formalAbstractMetricsCount": 0,
+          "rawVerifiedCount": 8,
+          "rawVerifiedPct": 100,
+          "liveCount": 8,
+          "unshieldedAutomatedCount": 8,
+          "unshieldedLiveOfAllPct": 100,
+          "unshieldedAutomatedPct": 100,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 0,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 8
+          },
+          "isCritical": false,
+          "flagged": false
+        },
+        {
+          "id": "C-12",
+          "severity": "hard_physical",
+          "title": "本地回环固定端口冲突与多入口分脑约束 (Loopback Single-Instance Port Collision & Multi-Entrypoint Split-Brain)",
+          "reachableMetricsCount": 1,
+          "nonFormalMetricsCount": 1,
+          "formalAbstractMetricsCount": 0,
+          "rawVerifiedCount": 1,
+          "rawVerifiedPct": 100,
+          "liveCount": 1,
+          "unshieldedAutomatedCount": 1,
+          "unshieldedLiveOfAllPct": 100,
+          "unshieldedAutomatedPct": 100,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 0,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 1
+          },
+          "isCritical": true,
+          "flagged": false
+        },
+        {
+          "id": "C-13",
+          "severity": "host_contract",
+          "title": "live-canvas 临时端口发现与离线桥接失效约束 (Ephemeral live-canvas Bridge Absence & Stale bridge.json)",
+          "reachableMetricsCount": 5,
+          "nonFormalMetricsCount": 4,
+          "formalAbstractMetricsCount": 1,
+          "rawVerifiedCount": 5,
+          "rawVerifiedPct": 100,
+          "liveCount": 4,
+          "unshieldedAutomatedCount": 4,
+          "unshieldedLiveOfAllPct": 80,
+          "unshieldedAutomatedPct": 80,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 20,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 1,
+            "automated_live": 4
+          },
+          "isCritical": false,
+          "flagged": false
+        },
+        {
+          "id": "C-14",
+          "severity": "hard_physical",
+          "title": "SIGKILL 不可捕获终止与跨进程租约孤儿约束 (Non-Trappable SIGKILL & Orphaned In-Memory Leases)",
+          "reachableMetricsCount": 2,
+          "nonFormalMetricsCount": 1,
+          "formalAbstractMetricsCount": 1,
+          "rawVerifiedCount": 2,
+          "rawVerifiedPct": 100,
+          "liveCount": 1,
+          "unshieldedAutomatedCount": 1,
+          "unshieldedLiveOfAllPct": 50,
+          "unshieldedAutomatedPct": 50,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 50,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 1,
+            "automated_live": 1
+          },
+          "isCritical": true,
+          "flagged": false
+        },
+        {
+          "id": "C-15",
+          "severity": "hard_physical",
+          "title": "多端轮询镜像同步下的分布式回声与延迟振荡约束 (Polling Mirror Echo & Latency Oscillation)",
+          "reachableMetricsCount": 4,
+          "nonFormalMetricsCount": 3,
+          "formalAbstractMetricsCount": 1,
+          "rawVerifiedCount": 4,
+          "rawVerifiedPct": 100,
+          "liveCount": 3,
+          "unshieldedAutomatedCount": 3,
+          "unshieldedLiveOfAllPct": 75,
+          "unshieldedAutomatedPct": 75,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 25,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 1,
+            "automated_live": 3
+          },
+          "isCritical": true,
+          "flagged": false
+        },
+        {
+          "id": "C-16a",
+          "severity": "architectural_invariant",
+          "title": "跨语言实时线缆/Hook/RPC 协议契约漂移 (Cross-Language Live Wire, Hook & RPC Schema Drift)",
+          "reachableMetricsCount": 9,
+          "nonFormalMetricsCount": 5,
+          "formalAbstractMetricsCount": 4,
+          "rawVerifiedCount": 9,
+          "rawVerifiedPct": 100,
+          "liveCount": 5,
+          "unshieldedAutomatedCount": 5,
+          "unshieldedLiveOfAllPct": 55.6,
+          "unshieldedAutomatedPct": 55.6,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 44.4,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 4,
+            "automated_live": 5
+          },
+          "isCritical": false,
+          "flagged": false
+        },
+        {
+          "id": "C-16b",
+          "severity": "architectural_invariant",
+          "title": "多仓名册分类法、传统别名与预设枚举规范漂移 (Multi-Repo Taxonomy, Alias & Preset Spec Drift)",
+          "reachableMetricsCount": 3,
+          "nonFormalMetricsCount": 2,
+          "formalAbstractMetricsCount": 1,
+          "rawVerifiedCount": 3,
+          "rawVerifiedPct": 100,
+          "liveCount": 2,
+          "unshieldedAutomatedCount": 2,
+          "unshieldedLiveOfAllPct": 66.7,
+          "unshieldedAutomatedPct": 66.7,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 33.3,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 1,
+            "automated_live": 2
+          },
+          "isCritical": false,
+          "flagged": false
+        },
+        {
+          "id": "C-16c",
+          "severity": "architectural_invariant",
+          "title": "跨语言静态红线审计范围与目录盲区漂移 (Static Audit Scope & Language Coverage Drift)",
+          "reachableMetricsCount": 2,
+          "nonFormalMetricsCount": 2,
+          "formalAbstractMetricsCount": 0,
+          "rawVerifiedCount": 2,
+          "rawVerifiedPct": 100,
+          "liveCount": 2,
+          "unshieldedAutomatedCount": 2,
+          "unshieldedLiveOfAllPct": 100,
+          "unshieldedAutomatedPct": 100,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 0,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 2
+          },
+          "isCritical": false,
+          "flagged": false
+        },
+        {
+          "id": "C-17",
+          "severity": "security_redline",
+          "title": "本地回环未鉴权 HTTP 跨站攻击面 (Localhost Unauthenticated CORS Wildcard Surface)",
+          "reachableMetricsCount": 3,
+          "nonFormalMetricsCount": 3,
+          "formalAbstractMetricsCount": 0,
+          "rawVerifiedCount": 3,
+          "rawVerifiedPct": 100,
+          "liveCount": 3,
+          "unshieldedAutomatedCount": 3,
+          "unshieldedLiveOfAllPct": 100,
+          "unshieldedAutomatedPct": 100,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 0,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "automated_live": 3
+          },
+          "isCritical": true,
+          "flagged": false
+        },
+        {
+          "id": "C-18",
+          "severity": "host_contract",
+          "title": "冷启动会话解耦：IDE Sidecar 自动复活与 Session 1 原生守护进程离线不对称 (Cold-Boot Session Asymmetry)",
+          "reachableMetricsCount": 3,
+          "nonFormalMetricsCount": 2,
+          "formalAbstractMetricsCount": 1,
+          "rawVerifiedCount": 3,
+          "rawVerifiedPct": 100,
+          "liveCount": 2,
+          "unshieldedAutomatedCount": 2,
+          "unshieldedLiveOfAllPct": 66.7,
+          "unshieldedAutomatedPct": 66.7,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "rawVerifiedOfNonFormalPct": 100,
+          "shieldingInflationPp": 33.3,
+          "shieldingInflationOfNonFormalPp": 0,
+          "hasActiveGaps": false,
+          "activeFindingsCount": 0,
+          "activeFindingIds": [],
+          "metricsByTier": {
+            "formal_abstract": 1,
+            "automated_live": 2
+          },
+          "isCritical": false,
+          "flagged": false
+        }
+      ],
+      "p0Summary": {
+        "count": 6,
+        "avgRawVerifiedPct": 100,
+        "avgUnshieldedAutomatedPct": 66,
+        "avgUnshieldedLiveOfAllPct": 66,
+        "avgUnshieldedLiveOfNonFormalPct": 100,
+        "avgShieldingInflationPp": 34,
+        "avgShieldingInflationOfNonFormalPp": 0,
+        "minLiveCount": 3,
+        "flaggedNeeds": []
+      },
+      "criticalConstraintsSummary": {
+        "count": 11,
+        "avgRawVerifiedPct": 100,
+        "avgUnshieldedAutomatedPct": 75,
+        "avgUnshieldedLiveOfNonFormalPct": 100,
+        "flaggedConstraints": []
+      }
+    },
+    "valueWeightMatrix": {
+      "byNeedPriority": {
+        "P0": {
+          "needCount": 6,
+          "needIds": [
+            "N-01",
+            "N-02",
+            "N-06",
+            "N-07",
+            "N-11",
+            "N-13"
+          ],
+          "totalReachableLinks": 54,
+          "totalNonFormalLinks": 36,
+          "rawVerifiedPct": 100,
+          "unshieldedLiveOfAllPct": 66.7,
+          "unshieldedAutomatedPct": 66.7,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "avgRawVerifiedPct": 100,
+          "avgUnshieldedAutomatedPct": 66,
+          "avgUnshieldedLiveOfNonFormalPct": 100,
+          "shieldingInflationPp": 33.3,
+          "activeP0P1FindingsCount": 0,
+          "activeP0P1FindingIds": []
+        },
+        "P1": {
+          "needCount": 6,
+          "needIds": [
+            "N-05",
+            "N-08",
+            "N-09",
+            "N-10",
+            "N-12",
+            "N-14"
+          ],
+          "totalReachableLinks": 50,
+          "totalNonFormalLinks": 43,
+          "rawVerifiedPct": 100,
+          "unshieldedLiveOfAllPct": 86,
+          "unshieldedAutomatedPct": 86,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "avgRawVerifiedPct": 100,
+          "avgUnshieldedAutomatedPct": 88.7,
+          "avgUnshieldedLiveOfNonFormalPct": 100,
+          "shieldingInflationPp": 14,
+          "activeP0P1FindingsCount": 0,
+          "activeP0P1FindingIds": []
+        },
+        "P2": {
+          "needCount": 2,
+          "needIds": [
+            "N-03",
+            "N-04"
+          ],
+          "totalReachableLinks": 14,
+          "totalNonFormalLinks": 8,
+          "rawVerifiedPct": 100,
+          "unshieldedLiveOfAllPct": 57.1,
+          "unshieldedAutomatedPct": 57.1,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "avgRawVerifiedPct": 100,
+          "avgUnshieldedAutomatedPct": 53.4,
+          "avgUnshieldedLiveOfNonFormalPct": 100,
+          "shieldingInflationPp": 42.9,
+          "activeP0P1FindingsCount": 0,
+          "activeP0P1FindingIds": []
+        }
+      },
+      "byConstraintSeverity": {
+        "hard_physical": {
+          "constraintCount": 9,
+          "totalReachableLinks": 32,
+          "totalNonFormalLinks": 22,
+          "rawVerifiedPct": 100,
+          "unshieldedLiveOfAllPct": 68.8,
+          "unshieldedAutomatedPct": 68.8,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "avgRawVerifiedPct": 100,
+          "avgUnshieldedAutomatedPct": 73.2,
+          "avgUnshieldedLiveOfNonFormalPct": 100
+        },
+        "security_redline": {
+          "constraintCount": 2,
+          "totalReachableLinks": 9,
+          "totalNonFormalLinks": 7,
+          "rawVerifiedPct": 100,
+          "unshieldedLiveOfAllPct": 77.8,
+          "unshieldedAutomatedPct": 77.8,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "avgRawVerifiedPct": 100,
+          "avgUnshieldedAutomatedPct": 83.3,
+          "avgUnshieldedLiveOfNonFormalPct": 100
+        },
+        "host_contract": {
+          "constraintCount": 4,
+          "totalReachableLinks": 14,
+          "totalNonFormalLinks": 12,
+          "rawVerifiedPct": 100,
+          "unshieldedLiveOfAllPct": 85.7,
+          "unshieldedAutomatedPct": 85.7,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "avgRawVerifiedPct": 100,
+          "avgUnshieldedAutomatedPct": 86.7,
+          "avgUnshieldedLiveOfNonFormalPct": 100
+        },
+        "architectural_invariant": {
+          "constraintCount": 5,
+          "totalReachableLinks": 25,
+          "totalNonFormalLinks": 20,
+          "rawVerifiedPct": 100,
+          "unshieldedLiveOfAllPct": 80,
+          "unshieldedAutomatedPct": 80,
+          "unshieldedLiveOfNonFormalPct": 100,
+          "avgRawVerifiedPct": 100,
+          "avgUnshieldedAutomatedPct": 84.5,
+          "avgUnshieldedLiveOfNonFormalPct": 100
+        }
+      },
+      "byMetricKind": {
+        "formal_verification": {
+          "total": 5,
+          "rawVerifiedCount": 5,
+          "rawVerifiedPct": 100,
+          "automatedLiveVerifiedCount": 0,
+          "automatedLiveVerifiedPct": 0,
+          "ids": [
+            "M-01",
+            "M-02",
+            "M-03",
+            "M-04",
+            "M-05"
+          ]
+        },
+        "static_audit": {
+          "total": 5,
+          "rawVerifiedCount": 5,
+          "rawVerifiedPct": 100,
+          "automatedLiveVerifiedCount": 5,
+          "automatedLiveVerifiedPct": 100,
+          "ids": [
+            "M-11",
+            "M-16",
+            "M-20",
+            "M-21",
+            "M-22"
+          ]
+        },
+        "automated_test": {
+          "total": 11,
+          "rawVerifiedCount": 11,
+          "rawVerifiedPct": 100,
+          "automatedLiveVerifiedCount": 11,
+          "automatedLiveVerifiedPct": 100,
+          "ids": [
+            "M-06a",
+            "M-06b",
+            "M-06c",
+            "M-06d",
+            "M-06e",
+            "M-08",
+            "M-15",
+            "M-18",
+            "M-19",
+            "M-25",
+            "M-26"
+          ]
+        },
+        "runtime_telemetry": {
+          "total": 4,
+          "rawVerifiedCount": 4,
+          "rawVerifiedPct": 100,
+          "automatedLiveVerifiedCount": 4,
+          "automatedLiveVerifiedPct": 100,
+          "ids": [
+            "M-12",
+            "M-13",
+            "M-17",
+            "M-24"
+          ]
+        },
+        "visual_qa": {
+          "total": 1,
+          "rawVerifiedCount": 1,
+          "rawVerifiedPct": 100,
+          "automatedLiveVerifiedCount": 1,
+          "automatedLiveVerifiedPct": 100,
+          "ids": [
+            "M-10"
+          ]
+        },
+        "integrity_oracle": {
+          "total": 4,
+          "rawVerifiedCount": 4,
+          "rawVerifiedPct": 100,
+          "automatedLiveVerifiedCount": 4,
+          "automatedLiveVerifiedPct": 100,
+          "ids": [
+            "M-07",
+            "M-09",
+            "M-14",
+            "M-23"
+          ]
+        }
+      },
+      "runtimeTelemetryAutomatedLivePct": 100,
+      "staticAuditAutomatedLivePct": 100,
+      "p0FindingsVerifiedGuardedPct": 100,
+      "inversions": []
+    },
+    "v1VsV2Highlights": {
+      "schemaVersion": "1.0.0 -> 2.0.0",
+      "ontologyFiles": "5 -> 6 (+meta-mechanisms.json)",
+      "redundantOwnedByEdges": "136 -> 0",
+      "totalEdges": "366 -> 313",
+      "tensionDriftCount": "2 -> 0",
+      "mLayerJaccardHighPairs": "14 -> 4",
+      "directionalDecoupling": "v1 symmetric FORBIDS_COUPLING contradiction -> v2 directional DAG (0 overlap, P-CC->P-DP allowed)",
+      "auditGateVerdict": "v1 false-green PASS (12/12) -> v2 Structural PASS (12/12) | Readiness READY (4/4)",
+      "p0BlockersSurfaced": "2 -> 0 []",
+      "p0CoverageShieldingDelta": "raw 100% vs unshielded automated_live 66.7% (inflation +33.3pp)"
+    }
+  }
+}

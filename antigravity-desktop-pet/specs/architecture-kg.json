@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.1.0",
+  "name": "antigravity-desktop-pet-kg",
+  "nodes": [
+    { "id": "spec.ssot",         "layer": "data",      "glob": "specs/*.json" },
+    { "id": "spec.wireContract", "layer": "data",      "path": "specs/wire-contract.json" },
+    { "id": "kernel.specs",      "layer": "kernel",    "path": "kernel/spec-loader.mjs" },
+    { "id": "kernel.bounds",     "layer": "kernel",    "path": "kernel/stage-bounds.mjs" },
+    { "id": "kernel.fsm",        "layer": "kernel",    "path": "kernel/desktop-pet-fsm.mjs" },
+    { "id": "hooks.activity",    "layer": "transport", "path": "hooks/activity-hook.mjs" },
+    { "id": "server.client",     "layer": "transport", "path": "server/pet-client.mjs" },
+    { "id": "server.mcp",        "layer": "transport", "path": "server/mcp-server.mjs" },
+    { "id": "sidecar.canvas",    "layer": "transport", "path": "sidecars/canvas/main.mjs" },
+    { "id": "ui.settings",       "layer": "transport", "path": "ui/settings.html" },
+    { "id": "ui.stage",          "layer": "transport", "path": "ui/stage.html" },
+    { "id": "native.host",       "layer": "native",    "glob": "native-host/src/*.rs" }
+  ],
+  "allowedLayerEdges": {
+    "kernel": ["data", "kernel"],
+    "transport": ["data", "kernel", "transport", "native"],
+    "native": ["data", "native"]
+  },
+  "scanPolicy": {
+    "mode": "exclusion-recursive",
+    "excludeDirs": ["target", "node_modules", ".git", "bin"],
+    "excludeFiles": [],
+    "extensions": [".rs", ".mjs", ".js", ".html", ".json"],
+    "requiredDirs": ["native-host/src", "sidecars", "ui", "hooks", "server", "kernel", "specs"],
+    "failClosedThresholds": {
+      "minScannedFiles": 20,
+      "minRustFilesScanned": 5,
+      "minSidecarFilesScanned": 1
+    }
+  },
+  "forbiddenImportPatterns": [
+    {
+      "id": "REDLINE-01-ZERO_GLUE_OTHER_PLUGINS",
+      "scope": "all",
+      "appliesToDirs": ["native-host/src", "sidecars", "ui", "hooks", "server", "kernel", "specs"],
+      "pattern": "antigravity-live-canvas|live-canvas|LiveCanvasHost|pet-stage-fx|antigravity-stage-fx|stage-fx-overlay|antigravity-computer-control|cua-engine",
+      "reason": "三支柱严格隔离（DPET-INV-02）：独立桌宠插件严禁导入、引用或读写画布宠物 (live-canvas) 或电脑控制化身 (stage-fx / computer-control) 的任何代码、桥接端口或配置文件。"
+    },
+    {
+      "id": "REDLINE-02-ZERO_OS_INPUT_INJECTION",
+      "scope": "all",
+      "appliesToDirs": ["native-host/src", "sidecars", "ui", "hooks", "server", "kernel", "specs"],
+      "pattern": "\\bSendInput\\b|\\bSetCursorPos\\b|\\bmouse_event\\b|\\bkeybd_event\\b",
+      "reason": "DPET-INV-07：桌宠仅作桌面陪伴与用户手动拖拽交互，严禁注入任何 OS 模拟键鼠事件。"
+    },
+    {
+      "id": "REDLINE-03-KERNEL_PURE",
+      "scope": "kernel",
+      "appliesToDirs": ["kernel"],
+      "pattern": "node:child_process|node:http|node:net",
+      "reason": "微核心保持零 OS IO 纯确定性逻辑，确保离线 BFS 模型校验与运行时 100% 同构。"
+    },
+    {
+      "id": "REDLINE-04-PRIVACY_ZERO_KEYLOG",
+      "scope": "all",
+      "appliesToDirs": ["native-host/src", "sidecars", "ui", "hooks", "server", "kernel", "specs"],
+      "pattern": "SetWindowsHookEx|ToUnicode|ToAscii|GetKeyboardState|GetAsyncKeyState",
+      "reason": "桌宠绝不挂键盘钩子、绝不记录按键内容；仅通过标准插件钩子接收匿名工具活动摘要。"
+    }
+  ]
+}

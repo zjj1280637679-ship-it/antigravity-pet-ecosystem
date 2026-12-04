@@ -1,0 +1,207 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-03T06:55:00+08:00",
+  "scope": "Antigravity 四支柱生态及 computer-control 外部边界所面对的 20 项原子化客观物理、宿主契约、安全红线与架构边界约束（拆分原混装 C-16 为 C-16a / C-16b / C-16c）",
+  "constraints": [
+    {
+      "id": "C-01",
+      "title": "Win32 交互桌面会话隔离 (Win32 Session 1 Interactive Desktop Boundary)",
+      "category": "os_win32",
+      "severity": "hard_physical",
+      "immutable": true,
+      "description": "Windows 原生透明置顶窗口、系统托盘图标、WebView2 渲染以及全局低级键鼠钩子（WH_MOUSE_LL / WH_KEYBOARD_LL）和 SendInput 均必须运行于交互式桌面会话 WinSta0\\Default（Session 1）；无界面后台会话或受限沙箱子进程无法承载视觉叠层或接收全局桌面输入。",
+      "failureMode": "守护进程在非交互会话启动后窗口不可见、低级钩子零事件、或 SendInput 被 UIPI/桌面隔离静默拒绝。",
+      "affectedPlugins": ["P-DP", "P-SF", "P-CC"]
+    },
+    {
+      "id": "C-02",
+      "title": "Windows NTFS 运行态 .exe 二进制文件独占锁 (Windows Running .exe File Lock)",
+      "category": "os_win32",
+      "severity": "hard_physical",
+      "immutable": true,
+      "description": "Windows 内核对正在执行的 PE 可执行映像（desktop-pet.exe、stage-fx-overlay.exe、cua-engine.exe）持有写排他锁，在进程优雅退出并释放句柄之前，文件复制或插件覆盖安装必然失败。",
+      "failureMode": "执行 agy plugin install 热升级正在运行的原生守护进程时抛出 EBUSY/EPERM，造成插件目录新旧文件混杂的半升级损坏态。",
+      "affectedPlugins": ["P-DP", "P-SF", "P-CC"]
+    },
+    {
+      "id": "C-03",
+      "title": "DWM 透明分层穿透与 WDA_EXCLUDEFROMCAPTURE 截屏边界 (DWM Layered Click-Through & Capture Exclusion)",
+      "category": "os_win32",
+      "severity": "hard_physical",
+      "immutable": true,
+      "description": "全屏透明叠层需依赖 WS_EX_LAYERED + WS_EX_TRANSPARENT + WS_EX_NOACTIVATE 保证点击穿透与零抢焦，并依赖 SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE) 对常规截图隐身；但当用户主动关闭 excludeFromCapture（如 OBS 录屏演示）或调用方采用 GDI CAPTUREBLT / compound_eye / watch_diff 且桌宠未排除截屏时，叠层像素仍可能落入截屏缓冲。",
+      "failureMode": "叠层截获鼠标/抢走输入焦点，或 AI 视觉截屏拍进特效光束/桌宠导致坐标识别漂移与误点击。",
+      "affectedPlugins": ["P-DP", "P-SF", "P-CC"]
+    },
+    {
+      "id": "C-04",
+      "title": "注入标志识别与零键录/零 OS 注入安全红线 (LLMHF_INJECTED/LLKHF_INJECTED vs Zero Keylog & Zero Injection)",
+      "category": "security_privacy",
+      "severity": "security_redline",
+      "immutable": true,
+      "description": "在 Win32 低级钩子回调中，stage-fx 仅允许检查 LLMHF_INJECTED / LLKHF_INJECTED 位区分 AI 与人类操作，严禁读取或传输 vkCode / scanCode（零键录）；同时全生态唯有 computer-control (P-CC) 可调用 SendInput 等 OS 注入 API，支柱 1–4 严格禁止任何 OS 键鼠注入。",
+      "failureMode": "一旦支柱 1–4 引入 SendInput 或保存按键码，即突破隐私与主权不可逆红线，构成安全事故。",
+      "affectedPlugins": ["P-DP", "P-SF", "P-PD", "P-CC"]
+    },
+    {
+      "id": "C-05",
+      "title": "Win32 全局系统光标替换的崩溃/SIGKILL 粘滞风险 (Global OS Cursor Replacement Crash & SIGKILL Risk)",
+      "category": "os_win32",
+      "severity": "hard_physical",
+      "immutable": true,
+      "description": "stage-fx 在 cursorMode=\"hidden\" 时通过 SetSystemCursor 全局替换 13 个 Win32 会话级系统光标资源；该状态作用域覆盖整个 Windows 桌面会话，若进程遭 SIGKILL / TerminateProcess（包括自家 overlay-client.mjs:210 超时 child.kill()），Rust Drop 与 panic hook 均不执行，操作系统不会自动复原。",
+      "failureMode": "进程 panic、崩溃或遭强杀时漏调 SPI_SETCURSORS，导致用户整个 Windows 桌面的鼠标光标永久隐身直至注销。",
+      "affectedPlugins": ["P-SF"]
+    },
+    {
+      "id": "C-06",
+      "title": "Antigravity sidecar_sdk 精确路径 Map 路由限制 (sidecar_sdk Exact-Path Map Routing)",
+      "category": "host_antigravity",
+      "severity": "host_contract",
+      "immutable": true,
+      "description": "Antigravity 宿主 sidecar_sdk/index.mjs 采用严格字符串键的 Map 查找路由（无通配符、无正则路由），要求每个代理 API 与 /assets/* 静态文件都在 sidecars/canvas/main.mjs 启动阶段显式注册。",
+      "failureMode": "UI 或守护进程新增/修改路由而侧栏代理清单漏同步，或运行后新增静态资产，导致在独立浏览器正常而 IDE 侧栏内静默 404。",
+      "affectedPlugins": ["P-LC", "P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "C-07",
+      "title": "sidecar_sdk 认证令牌、仅 JSON POST 与 preload.js 窄栏样式覆写 (sidecar_sdk Token, JSON-Only POST & #fafafa / ~480px Aux-Pane)",
+      "category": "host_antigravity",
+      "severity": "host_contract",
+      "immutable": true,
+      "description": "Antigravity sidecar_sdk 强制以 X-Sidecar-Token 鉴权并在 POST 处理中直接调用 JSON.parse（非 JSON 载荷抛 HTTP 500、代理易丢失 POST query 参数），同时 preload.js 向 body 注入 #fafafa 浅色背景，且侧栏 Aux-Pane 实际可视宽度常仅约 480px。",
+      "failureMode": "页面被强刷为浅灰白底破坏可读性、窄栏横向溢出挤压控件、二进制图集无法直接 POST 上传、或卸载时 sendBeacon 因缺令牌 401。",
+      "affectedPlugins": ["P-LC", "P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "C-08",
+      "title": "WebView2 透明 Canvas2D 帧率预算与非叠加合成约束 (WebView2 30/60fps Canvas Compositing & Non-Stacking FX)",
+      "category": "rendering_graphics",
+      "severity": "hard_physical",
+      "immutable": true,
+      "description": "桌面常驻（340×310 @ 30Hz）与全屏特效（60fps）的透明 WebView2 画布受限于透明层 DWM 合成开销与有限舞台几何边界；若角色内置精灵特效与通用舞台光环/阴影底座/施法光束同时无条件绘制，会引发像素溢出裁切与视觉双叠污浊。",
+      "failureMode": "帧率掉帧、角色光效在舞台边缘硬切断，或出现双阴影/双施法光柱重叠污染画面。",
+      "affectedPlugins": ["P-LC", "P-DP", "P-SF"]
+    },
+    {
+      "id": "C-09",
+      "title": "范畴论零源码耦合与纯内核边界不变量 (Category-Theoretic Zero Source Coupling Across Pillars 1–4)",
+      "category": "architecture_boundary",
+      "severity": "architectural_invariant",
+      "immutable": true,
+      "description": "架构不变量严格规定：支柱 1–3（P-LC / P-DP / P-SF）彼此之间零源码引用、零内部状态共享、零直连 IPC；P-PD 仅可通过单向公开 HTTP/SSE 回环态射访问三端，绝不允许反向依赖；所有 kernel/ 目录保持纯函数无 DOM/OS I/O。",
+      "failureMode": "引入跨仓 import 或硬编码耦合后，单插件无法独立安装运行，版本演化迅速陷入循环依赖与回归地狱。",
+      "affectedPlugins": ["P-LC", "P-DP", "P-SF", "P-PD", "P-CC"]
+    },
+    {
+      "id": "C-10",
+      "title": "UTF-8 无 BOM 跨语言读写与 NTFS 无锁写竞争约束 (UTF-8 No-BOM & Cross-Process Preference Write Contention)",
+      "category": "persistence_io",
+      "severity": "hard_physical",
+      "immutable": true,
+      "description": "Node.js ESM 与 Rust serde_json 共同消费的规范与配置文件必须严格 UTF-8 无 BOM（含 BOM 将致 serde_json 解析失败）；多进程对共享偏好文件（如 ext_prefs_pet-stage-fx.json 或 settings.json）进行并发读改写且缺乏跨进程锁或版本 CAS 时，Windows NTFS 的 renameSync 还可能触发 EPERM。",
+      "failureMode": "配置文件因 BOM 解析崩溃、并发写入造成后写覆盖先写静默丢配置、remove_file+rename 非原子回退毁损 settings.json，或残留 .tmp 文件。",
+      "affectedPlugins": ["P-LC", "P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "C-11",
+      "title": "零外部 npm 运行时依赖约束 (Zero External npm Dependencies)",
+      "category": "architecture_boundary",
+      "severity": "architectural_invariant",
+      "immutable": true,
+      "description": "全部 Node.js 插件的运行时服务器、Sidecar 代理、纯函数内核及形式化检验工具链均强制基于原生 Node >= 20 ESM 与标准库实现，禁止引入任何第三方 npm 运行时包。",
+      "failureMode": "引入外部 npm 依赖将破坏离线分发、引入安装构建步骤与供应链漂移，并使插件目录同步体积暴涨。",
+      "affectedPlugins": ["P-LC", "P-DP", "P-SF", "P-PD", "P-CC"]
+    },
+    {
+      "id": "C-12",
+      "title": "本地回环固定端口冲突与多入口分脑约束 (Loopback Single-Instance Port Collision & Multi-Entrypoint Split-Brain)",
+      "category": "concurrency_lifecycle",
+      "severity": "hard_physical",
+      "immutable": true,
+      "description": "原生守护进程分别占用固定回环端口（:19530 / :19520 / :19540），且同一插件同时具备 Antigravity Sidecar 一键拉起与 MCP 工具调用两条入口；若两条入口未共享同一端口与全局单实例互斥协议，进程将发生端口冲突或绕过按端口命名的 Mutex 形成双实例分脑。",
+      "failureMode": "同时存在两个全屏透明 stage-fx-overlay.exe 进程与重复全局低级钩子，MCP 写入孤立临时端口，Sidecar 与 Director 完全不可见。",
+      "affectedPlugins": ["P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "C-13",
+      "title": "live-canvas 临时端口发现与离线桥接失效约束 (Ephemeral live-canvas Bridge Absence & Stale bridge.json)",
+      "category": "concurrency_lifecycle",
+      "severity": "host_contract",
+      "immutable": true,
+      "description": "live-canvas 绑定临时端口 127.0.0.1:0 并把当前端口与 64-hex X-LC-Token 写入 plugin_data/live-canvas/bridge.json；在 IDE 未打开画布、进程尚未就绪或进程异常强杀时，bridge.json 可能不存在或残留已死亡 PID 与失效端口。",
+      "failureMode": "编排器轮询撞上陈旧 bridge.json 造成每次 900–1800ms 队头阻塞卡顿，或在线/离线写入切换边界引发数据竞争。",
+      "affectedPlugins": ["P-LC", "P-PD"]
+    },
+    {
+      "id": "C-14",
+      "title": "SIGKILL 不可捕获终止与跨进程租约孤儿约束 (Non-Trappable SIGKILL & Orphaned In-Memory Leases)",
+      "category": "concurrency_lifecycle",
+      "severity": "hard_physical",
+      "immutable": true,
+      "description": "操作系统级强杀（SIGKILL / Task Manager 结束进程 / 宿主异常崩溃）不会触发 Node.js 的 SIGINT/SIGTERM/beforeExit 清理钩子；跨进程施加在 desktop-pet 内存中的隐匿/淡化租约若无被控端独立易失覆写层与服务端 TTL 自动过期机制，必然成为永久孤儿。",
+      "failureMode": "pet-director 崩溃后 desktop-pet 永远停留在 visible:false 或 opacity:0.35，甚至被用户拖拽/托盘触发的 save_settings() 永久写入磁盘。",
+      "affectedPlugins": ["P-DP", "P-PD"]
+    },
+    {
+      "id": "C-15",
+      "title": "多端轮询镜像同步下的分布式回声与延迟振荡约束 (Polling Mirror Echo & Latency Oscillation)",
+      "category": "concurrency_lifecycle",
+      "severity": "hard_physical",
+      "immutable": true,
+      "description": "pet-director 通过周期轮询（pollIntervalMs 可配至 10000ms）感知各端选角变化并执行镜像投递；在跨进程网络延迟、局部 POST 失败以及固定时长抑制窗（2500ms）小于轮询周期的条件下，乐观更新本地观测快照极易把陈旧目标误判为用户主动修改。",
+      "failureMode": "目标端镜像投递失败后，下一轮轮询把目标端旧值反向同步回源端，导致用户刚换好的角色被“逆向回退”回旧外观。",
+      "affectedPlugins": ["P-LC", "P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "C-16a",
+      "title": "跨语言实时线缆/Hook/RPC 协议契约漂移 (Cross-Language Live Wire, Hook & RPC Schema Drift)",
+      "category": "architecture_boundary",
+      "severity": "architectural_invariant",
+      "immutable": false,
+      "description": "零源码耦合使 Rust 原生宿主（stage-fx / desktop-pet / cua-engine）与 Node.js 编排器/钩子/MCP 之间缺乏编译期共享类型；若依赖手造假 Mock 而无真实宿主黄金快照契约回放，HTTP JSON 字段名（aiSessionActive vs aiControlActive）、宿主 Hook 字段大小写（hookEventName vs hook_event_name）与 RPC 方法名（clear_preempt vs resume）将发生生产级静默断裂。",
+      "failureMode": "mock 烟测全绿而实机生产功能 100% 静默失灵（覆盖 PYF-01 / PYF-16 NEW-01 / PYF-17 NEW-02 三处 P0 级实时协议断裂）。",
+      "affectedPlugins": ["P-PD", "P-SF", "P-DP", "P-CC"]
+    },
+    {
+      "id": "C-16b",
+      "title": "多仓名册分类法、传统别名与预设枚举规范漂移 (Multi-Repo Taxonomy, Alias & Preset Spec Drift)",
+      "category": "architecture_boundary",
+      "severity": "architectural_invariant",
+      "immutable": false,
+      "description": "四支柱独立克隆维护 5×22 开放生命体名册 JSON、传统别名表、Rust 托盘硬编码列表与 6 套导演预设，缺乏跨仓声明式规范一致性门禁与 (classId, variantId) 合法性强制校验。",
+      "failureMode": "prism-spirit / cyber-cat / gemini 在导演与支柱 1–3 映成不同角色；6 套预设中 24 个视觉枚举字段被 applyPreset 静默丢弃；theme_only 跨类退化为 mirror_all（PYF-04 / PYF-18）。",
+      "affectedPlugins": ["P-LC", "P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "C-16c",
+      "title": "跨语言静态红线审计范围与目录盲区漂移 (Static Audit Scope & Language Coverage Drift)",
+      "category": "architecture_boundary",
+      "severity": "architectural_invariant",
+      "immutable": false,
+      "description": "各仓各自拷贝维护 tools/kg-audit.mjs 目录白名单与文件后缀正则，在 Rust 原生迁移、Sidecar 新增及目录重命名后未同步更新，且缺少“最小命中文件数”Fail-Closed 元断言。",
+      "failureMode": "stage-fx 仅扫 3,928 行死 C# 跳过全部 4,595 行活 Rust；pet-director 扫描不存在的 daemon/ 目录；desktop-pet/stage-fx 漏扫 sidecars/ 与 ui/，审计器空扫反而输出 0 violations = PASS 假绿（PYF-05）。",
+      "affectedPlugins": ["P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "C-17",
+      "title": "本地回环未鉴权 HTTP 跨站攻击面 (Localhost Unauthenticated CORS Wildcard Surface)",
+      "category": "security_privacy",
+      "severity": "security_redline",
+      "immutable": false,
+      "description": "监听于 127.0.0.1 的本地控制服务若直接返回 Access-Control-Allow-Origin: * 且缺少 Origin 校验或回环令牌，用户浏览器内打开的任意恶意公网页面均可通过 fetch() 发起跨站请求操控本地守护进程。",
+      "failureMode": "恶意网页静默调用 /api/quit 停服、调用 /api/open-settings 弹窗，或通过 POST /api/config(customAtlasPath) + GET /api/custom-atlas 跨站窃取本地任意图片文件（P1 安全红线 PYF-12）。",
+      "affectedPlugins": ["P-DP", "P-SF", "P-PD"]
+    },
+    {
+      "id": "C-18",
+      "title": "冷启动会话解耦：IDE Sidecar 自动复活与 Session 1 原生守护进程离线不对称 (Cold-Boot Session Asymmetry)",
+      "category": "concurrency_lifecycle",
+      "severity": "host_contract",
+      "immutable": true,
+      "description": "操作系统冷重启并打开 Antigravity IDE 时，宿主会依据 sidecar.json (restart_policy=\"always\") 自动启动侧栏进程（其中 live-canvas 内嵌宿主即在线），但分离式原生守护进程（:19530、:19520）与导演进程（:19540）默认不随开机或侧栏启动自动拉起。",
+      "failureMode": "重启后仅 live-canvas 在线，其余三端（P-DP / P-SF / P-PD）停在 503 离线横幅，activity.json 钩子事件积压不被消费，需用户在三个侧栏逐一点击启动。",
+      "affectedPlugins": ["P-DP", "P-SF", "P-PD"]
+    }
+  ]
+}
