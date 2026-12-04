@@ -25,5 +25,13 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
+      - name: Setup Python and Pillow (for create-pet atlas skill verification)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow for create-pet atlas test
+        run: python -m pip install --quiet pillow
+
       - name: Run zero-dependency smoke & zero-coupling tests
         run: npm test

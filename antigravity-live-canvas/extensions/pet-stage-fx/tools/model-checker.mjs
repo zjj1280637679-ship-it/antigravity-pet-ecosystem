@@ -16,7 +16,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { createExtPrefsStore } from '../../../server/host-runtime.mjs';
-import { loadCanonicalSpecs, renderSpecsBundleSource } from './sync-specs.mjs';
+import { loadCanonicalSpecs, normalizeEol, renderSpecsBundleSource } from './sync-specs.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EXT_ROOT = path.resolve(__dirname, '..');
@@ -53,7 +53,7 @@ function auditSpecs(specs) {
   const canonical = loadCanonicalSpecs();
   const expectedBundle = renderSpecsBundleSource(canonical);
   const actualBundle = fs.readFileSync(path.join(EXT_ROOT, 'core', 'specs-bundle.js'), 'utf8');
-  if (actualBundle !== expectedBundle) {
+  if (normalizeEol(actualBundle) !== normalizeEol(expectedBundle)) {
     errors.push('core/specs-bundle.js is out of sync with specs/*.json');
   }
 

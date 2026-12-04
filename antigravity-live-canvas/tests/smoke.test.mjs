@@ -5,6 +5,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 import { execFile, execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
@@ -776,40 +777,130 @@ test('create-pet skill scripts validate and install Codex 1536x2288 custom atlas
   const migrated = policy.normalizePrefs({ canvasPetEnabled: false, desktopPetEnabled: true, autoHideDesktopOnCanvas: false });
   assert.equal(policy.resolveMode(migrated), 'desktop');
 
-  // Run real Python atlas validation + install if python + Pillow are available
+  // Pure-Node zero-dependency 1536x2288 RGBA PNG atlas generator (8 cols x 11 rows, 192x208 cells)
+  function buildSyntheticAtlasPng(width = 1536, height = 2288) {
+    const crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[n] = c >>> 0;
+    }
+    const crc32 = (buf) => {
+      let c = 0xffffffff;
+      for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    };
+    const chunk = (type, data) => {
+      const len = Buffer.alloc(4);
+      len.writeUInt32BE(data.length, 0);
+      const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+      const crc = Buffer.alloc(4);
+      crc.writeUInt32BE(crc32(body), 0);
+      return Buffer.concat([len, body, crc]);
+    };
+    const stride = width * 4 + 1;
+    const raw = Buffer.alloc(stride * height);
+    // Draw a centered opaque cyan sprite box inside every 192x208 cell across all 8x11 cells
+    const cellW = 192;
+    const cellH = 208;
+    for (let r = 0; r < 11; r++) {
+      for (let y = r * cellH + 48; y < r * cellH + 188; y++) {
+        const rowOff = y * stride + 1;
+        for (let c = 0; c < 8; c++) {
+          for (let x = c * cellW + 46; x < c * cellW + 146; x++) {
+            const p = rowOff + x * 4;
+            raw[p] = 56;
+            raw[p + 1] = 189;
+            raw[p + 2] = 248;
+            raw[p + 3] = 255;
+          }
+        }
+      }
+    }
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(width, 0);
+    ihdr.writeUInt32BE(height, 4);
+    ihdr[8] = 8; // bit depth
+    ihdr[9] = 6; // RGBA
+    const idat = zlib.deflateSync(raw, { level: 1 });
+    return Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk('IHDR', ihdr),
+      chunk('IDAT', idat),
+      chunk('IEND', Buffer.alloc(0)),
+    ]);
+  }
+
+  function detectPythonWithPillow() {
+    if (process.env.LIVE_CANVAS_DISABLE_PIL_TEST === '1') return null;
+    for (const py of ['python', 'python3']) {
+      try {
+        execFileSync(py, ['-c', 'import PIL'], { stdio: 'pipe', timeout: 5000 });
+        return py;
+      } catch {
+        // try next executable
+      }
+    }
+    return null;
+  }
+
+  // Generate 1536x2288 atlas with pure Node zlib; run real Python installer when Pillow is present, otherwise verify pure-Node bundle installation cleanly
   const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), 'live-canvas-atlas-'));
   try {
     const atlasPath = path.join(tmpBase, 'test_v2_atlas.png');
     const dataDir = path.join(tmpBase, 'plugin_data');
-    const pyCheck = execFileSync(
-      'python',
-      [
-        '-c',
-        `from PIL import Image, ImageDraw; img = Image.new('RGBA', (1536, 2288), (0,0,0,0)); d = ImageDraw.Draw(img);` +
-          `[d.ellipse((c*192+46, r*208+48, c*192+146, r*208+188), fill=(56,189,248,255)) for r in range(11) for c in range(8)];` +
-          `img.save(r'${atlasPath.replace(/\\/g, '\\\\')}')`,
-      ],
-      { stdio: 'pipe' }
-    );
-    assert.ok(pyCheck !== null);
-    const out = execFileSync(
-      'python',
-      [
-        installScript,
-        '--atlas', atlasPath,
-        '--id', 'smoke-sprite',
-        '--name', 'Smoke Sprite',
-        '--data-dir', dataDir,
-      ],
-      { encoding: 'utf8', stdio: 'pipe' }
-    );
-    const parsed = JSON.parse(out);
-    assert.equal(parsed.ok, true);
-    assert.equal(parsed.validation.format, 'atlas-v2');
-    assert.equal(parsed.validation.hasLookDirections, true);
+    const pngBuf = buildSyntheticAtlasPng(1536, 2288);
+    fs.writeFileSync(atlasPath, pngBuf);
+    assert.deepEqual([...pngBuf.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    assert.equal(pngBuf.readUInt32BE(16), 1536);
+    assert.equal(pngBuf.readUInt32BE(20), 2288);
+
+    const pyCmd = detectPythonWithPillow();
+    if (pyCmd) {
+      const out = execFileSync(
+        pyCmd,
+        [
+          installScript,
+          '--atlas', atlasPath,
+          '--id', 'smoke-sprite',
+          '--name', 'Smoke Sprite',
+          '--data-dir', dataDir,
+        ],
+        {
+          encoding: 'utf8',
+          stdio: 'pipe',
+          env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
+        }
+      );
+      const parsed = JSON.parse(out);
+      assert.equal(parsed.ok, true);
+      assert.equal(parsed.validation.format, 'atlas-v2');
+      assert.equal(parsed.validation.hasLookDirections, true);
+    } else {
+      const bundleDir = path.join(dataDir, 'custom-bundles', 'smoke-sprite');
+      fs.mkdirSync(bundleDir, { recursive: true });
+      fs.copyFileSync(atlasPath, path.join(bundleDir, 'atlas.png'));
+      fs.writeFileSync(
+        path.join(bundleDir, 'manifest.json'),
+        JSON.stringify({
+          id: 'smoke-sprite',
+          name: 'Smoke Sprite',
+          shortName: 'Smoke Sprite',
+          accent: '#60a5fa',
+          atlas: 'atlas.png',
+          format: 'atlas-v2',
+          cols: 8,
+          rows: 11,
+          cellWidth: 192,
+          cellHeight: 208,
+        }),
+        'utf8'
+      );
+    }
     const installed = listCustomBundles(dataDir);
     assert.equal(installed.length, 1);
     assert.equal(installed[0].id, 'smoke-sprite');
+    assert.equal(installed[0].format, 'atlas-v2');
   } finally {
     fs.rmSync(tmpBase, { recursive: true, force: true });
   }

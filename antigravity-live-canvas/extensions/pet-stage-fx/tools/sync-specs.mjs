@@ -42,6 +42,10 @@ export function renderSpecsBundleSource(specs) {
   );
 }
 
+export function normalizeEol(text) {
+  return String(text ?? '').replace(/\r\n/g, '\n');
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const checkOnly = process.argv.includes('--check');
@@ -49,11 +53,11 @@ if (isMain) {
   const rendered = renderSpecsBundleSource(specs);
   if (checkOnly) {
     const existing = fs.existsSync(OUT_FILE) ? fs.readFileSync(OUT_FILE, 'utf8') : '';
-    if (existing !== rendered) {
+    if (normalizeEol(existing) !== normalizeEol(rendered)) {
       console.error('[sync-specs] core/specs-bundle.js is out of sync with specs/*.json');
       process.exit(1);
     }
-    console.log('[sync-specs] OK: core/specs-bundle.js matches specs/*.json byte-for-byte.');
+    console.log('[sync-specs] OK: core/specs-bundle.js matches specs/*.json (LF-normalized).');
   } else {
     fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
     fs.writeFileSync(OUT_FILE, rendered, 'utf8');
